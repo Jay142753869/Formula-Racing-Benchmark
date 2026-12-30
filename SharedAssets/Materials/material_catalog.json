@@ -1,0 +1,682 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Unified PBR material parameter & texture binding table shared by Unity URP, Unity HDRP, and UE5.",
+  "materials": {
+    "MAT_CarPaint_Gloss": {
+      "base_color_rgba": [
+        0.78,
+        0.08,
+        0.11,
+        1.0
+      ],
+      "metallic": 0.25,
+      "roughness": 0.14,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_CarPaint_Matte": {
+      "base_color_rgba": [
+        0.1,
+        0.11,
+        0.13,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.58,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_CarbonFiber": {
+      "base_color_rgba": [
+        0.11,
+        0.115,
+        0.125,
+        1.0
+      ],
+      "metallic": 0.08,
+      "roughness": 0.34,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/carbon_albedo.png",
+        "normal": "SharedAssets/Textures/carbon_normal.png",
+        "roughness": "SharedAssets/Textures/carbon_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Metal_Dark": {
+      "base_color_rgba": [
+        0.2,
+        0.21,
+        0.23,
+        1.0
+      ],
+      "metallic": 0.88,
+      "roughness": 0.32,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Rim_Alloy": {
+      "base_color_rgba": [
+        0.62,
+        0.64,
+        0.68,
+        1.0
+      ],
+      "metallic": 0.92,
+      "roughness": 0.22,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Rubber_Tire": {
+      "base_color_rgba": [
+        0.08,
+        0.08,
+        0.085,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.68,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/tire_albedo.png",
+        "normal": "SharedAssets/Textures/tire_normal.png",
+        "roughness": "SharedAssets/Textures/tire_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Glass_Visor": {
+      "base_color_rgba": [
+        0.05,
+        0.08,
+        0.12,
+        0.88
+      ],
+      "metallic": 0.15,
+      "roughness": 0.06,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Emissive_RainLight": {
+      "base_color_rgba": [
+        0.95,
+        0.06,
+        0.04,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "emissive_rgb": [
+        1.0,
+        0.08,
+        0.04
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Asphalt": {
+      "base_color_rgba": [
+        0.24,
+        0.24,
+        0.25,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.78,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/asphalt_albedo.png",
+        "normal": "SharedAssets/Textures/asphalt_normal.png",
+        "roughness": "SharedAssets/Textures/asphalt_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Kerb_RedWhite": {
+      "base_color_rgba": [
+        0.85,
+        0.85,
+        0.85,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.65,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/kerb_albedo.png",
+        "normal": "SharedAssets/Textures/kerb_normal.png",
+        "roughness": "SharedAssets/Textures/kerb_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Grass": {
+      "base_color_rgba": [
+        0.26,
+        0.38,
+        0.17,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/grass_albedo.png",
+        "normal": "SharedAssets/Textures/grass_normal.png",
+        "roughness": "SharedAssets/Textures/grass_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Gravel": {
+      "base_color_rgba": [
+        0.55,
+        0.52,
+        0.47,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/gravel_albedo.png",
+        "normal": "SharedAssets/Textures/gravel_normal.png",
+        "roughness": "SharedAssets/Textures/gravel_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Concrete_Wall": {
+      "base_color_rgba": [
+        0.6,
+        0.6,
+        0.58,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.82,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/concrete_wall_albedo.png",
+        "normal": "SharedAssets/Textures/concrete_wall_normal.png",
+        "roughness": "SharedAssets/Textures/concrete_wall_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Metal_Guardrail": {
+      "base_color_rgba": [
+        0.66,
+        0.68,
+        0.7,
+        1.0
+      ],
+      "metallic": 0.82,
+      "roughness": 0.42,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/guardrail_albedo.png",
+        "normal": "SharedAssets/Textures/guardrail_normal.png",
+        "roughness": "SharedAssets/Textures/guardrail_roughness.png",
+        "metallic": "SharedAssets/Textures/guardrail_metallic.png",
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_CatchFence": {
+      "base_color_rgba": [
+        0.55,
+        0.57,
+        0.6,
+        1.0
+      ],
+      "metallic": 0.65,
+      "roughness": 0.45,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "MASK",
+      "alpha_cutoff": 0.4,
+      "double_sided": true,
+      "textures": {
+        "albedo": "SharedAssets/Textures/catchfence_albedo.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": "SharedAssets/Textures/catchfence_alpha.png",
+        "emissive": null
+      }
+    },
+    "MAT_PitBuilding": {
+      "base_color_rgba": [
+        0.75,
+        0.77,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.25,
+      "roughness": 0.48,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/pit_building_albedo.png",
+        "normal": "SharedAssets/Textures/pit_building_normal.png",
+        "roughness": "SharedAssets/Textures/pit_building_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": "SharedAssets/Textures/pit_building_emissive.png"
+      }
+    },
+    "MAT_Grandstand": {
+      "base_color_rgba": [
+        0.54,
+        0.56,
+        0.6,
+        1.0
+      ],
+      "metallic": 0.2,
+      "roughness": 0.62,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/concrete_wall_albedo.png",
+        "normal": "SharedAssets/Textures/concrete_wall_normal.png",
+        "roughness": "SharedAssets/Textures/concrete_wall_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Gantry": {
+      "base_color_rgba": [
+        0.28,
+        0.3,
+        0.34,
+        1.0
+      ],
+      "metallic": 0.78,
+      "roughness": 0.38,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Floodlight": {
+      "base_color_rgba": [
+        0.48,
+        0.5,
+        0.54,
+        1.0
+      ],
+      "metallic": 0.8,
+      "roughness": 0.36,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Tree_Bark": {
+      "base_color_rgba": [
+        0.26,
+        0.2,
+        0.15,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Tree_Foliage": {
+      "base_color_rgba": [
+        0.24,
+        0.39,
+        0.18,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "MASK",
+      "alpha_cutoff": 0.45,
+      "double_sided": true,
+      "textures": {
+        "albedo": "SharedAssets/Textures/foliage_albedo.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": "SharedAssets/Textures/foliage_alpha.png",
+        "emissive": null
+      }
+    },
+    "MAT_BrakeBoard_50": {
+      "base_color_rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/brake_board_50.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_BrakeBoard_100": {
+      "base_color_rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/brake_board_100.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_BrakeBoard_150": {
+      "base_color_rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/brake_board_150.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_SponsorBoard": {
+      "base_color_rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.05,
+      "roughness": 0.42,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/sponsor_atlas.png",
+        "normal": null,
+        "roughness": null,
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    },
+    "MAT_Terrain_Distant": {
+      "base_color_rgba": [
+        0.28,
+        0.36,
+        0.21,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "emissive_rgb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_mode": "OPAQUE",
+      "alpha_cutoff": 0.5,
+      "double_sided": false,
+      "textures": {
+        "albedo": "SharedAssets/Textures/grass_albedo.png",
+        "normal": "SharedAssets/Textures/grass_normal.png",
+        "roughness": "SharedAssets/Textures/grass_roughness.png",
+        "metallic": null,
+        "alpha": null,
+        "emissive": null
+      }
+    }
+  }
+}

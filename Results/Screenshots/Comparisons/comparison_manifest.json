@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0.0",
+  "shots_total": 10,
+  "panels_found": 0,
+  "panels_not_tested": 30,
+  "contact_sheet": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\00_all_shots_contact_sheet.png",
+  "comparisons": [
+    {
+      "shot_id": "01_sunny_cockpit",
+      "weather": "sunny_noon",
+      "camera": "cockpit",
+      "cars": 1,
+      "track_dist_m": 180.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\01_sunny_cockpit_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "02_sunny_tcam",
+      "weather": "sunny_noon",
+      "camera": "tcam",
+      "cars": 1,
+      "track_dist_m": 180.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\02_sunny_tcam_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "03_sunny_chase",
+      "weather": "sunny_noon",
+      "camera": "chase",
+      "cars": 1,
+      "track_dist_m": 180.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\03_sunny_chase_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "04_car_showcase",
+      "weather": "sunny_noon",
+      "camera": "showcase",
+      "cars": 1,
+      "track_dist_m": 30.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\04_car_showcase_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "05_sunset_straight",
+      "weather": "sunset_dusk",
+      "camera": "tcam",
+      "cars": 1,
+      "track_dist_m": 260.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\05_sunset_straight_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "06_tree_shadows",
+      "weather": "sunny_noon",
+      "camera": "tcam",
+      "cars": 1,
+      "track_dist_m": 980.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\06_tree_shadows_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "07_wet_track",
+      "weather": "overcast_wet",
+      "camera": "tcam",
+      "cars": 5,
+      "track_dist_m": 240.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\07_wet_track_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "08_night_race",
+      "weather": "night_race",
+      "camera": "tcam",
+      "cars": 10,
+      "track_dist_m": 2120.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\08_night_race_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "09_grid_22_start",
+      "weather": "sunny_noon",
+      "camera": "tcam",
+      "cars": 22,
+      "track_dist_m": 15.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\09_grid_22_start_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    },
+    {
+      "shot_id": "10_high_speed_320",
+      "weather": "sunny_noon",
+      "camera": "tcam",
+      "cars": 5,
+      "track_dist_m": 520.0,
+      "output_png": "D:\\f1\\Formula-Racing-Benchmark\\Results\\Screenshots\\Comparisons\\10_high_speed_320_comparison.png",
+      "engines": {
+        "unity_urp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "unity_hdrp": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        },
+        "ue5": {
+          "status": "NOT_TESTED",
+          "source_path": null
+        }
+      }
+    }
+  ]
+}

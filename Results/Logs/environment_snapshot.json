@@ -1,0 +1,152 @@
+{
+    "schema_version":  "1.0.0",
+    "timestamp_utc":  "2026-12-30T07:01:40Z",
+    "repo_root":  "D:\\f1\\Formula-Racing-Benchmark",
+    "hardware":  {
+                     "device_manufacturer":  "LENOVO",
+                     "device_model":  "83DG",
+                     "os_caption":  "Windows 11 Home China",
+                     "os_version":  "10.0.26300.0",
+                     "os_build":  "26300",
+                     "os_arch":  "64-bit",
+                     "cpu_name":  "Intel(R) Core(TM) i7-14700HX",
+                     "cpu_cores":  20,
+                     "cpu_logical_processors":  28,
+                     "ram_total_gb":  15.78,
+                     "ram_free_gb":  4.53,
+                     "gpu_name":  "NVIDIA GeForce RTX 4070 Laptop GPU",
+                     "gpu_driver":  "621.14",
+                     "vram_total_mib":  8188,
+                     "vram_used_mib":  2692,
+                     "vram_free_mib":  5257,
+                     "vram_used_pct":  32.9,
+                     "high_idle_vram_warning":  true,
+                     "gpu_util_pct":  26,
+                     "gpu_temp_c":  52.12,
+                     "gpu_power_w":  10.08,
+                     "display_resolution":  "1707x1067",
+                     "display_refresh_hz":  null,
+                     "disks":  {
+                                   "C:":  {
+                                              "total_gb":  300,
+                                              "free_gb":  48.17,
+                                              "used_gb":  251.83
+                                          },
+                                   "D:":  {
+                                              "total_gb":  651.64,
+                                              "free_gb":  265.78,
+                                              "used_gb":  385.86
+                                          }
+                               },
+                     "power_plan":  {
+                                        "guid":  "381b4222-f694-41f0-9685-ff5bb260df2e",
+                                        "name":  "平衡",
+                                        "raw_output":  "电源方案 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (平衡)",
+                                        "is_high_performance":  false,
+                                        "power_plan_warning":  true
+                                    }
+                 },
+    "toolchains":  {
+                       "unity":  {
+                                     "unity_hub_installed":  false,
+                                     "unity_hub_path":  null,
+                                     "editors_total":  0,
+                                     "unity6_count":  0,
+                                     "preferred_unity6_exe":  null,
+                                     "preferred_unity6_ver":  null,
+                                     "editors":  [
+
+                                                 ]
+                                 },
+                       "ue5":  {
+                                   "epic_launcher_installed":  true,
+                                   "epic_launcher_path":  "C:\\Program Files (x86)\\Epic Games\\Launcher",
+                                   "launcher_dat_exists":  false,
+                                   "ue5_count":  0,
+                                   "preferred_ue5_root":  null,
+                                   "preferred_ue5_version":  null,
+                                   "preferred_editor_cmd":  null,
+                                   "preferred_run_uat":  null,
+                                   "installations":  [
+
+                                                     ]
+                               },
+                       "vs2022_msvc":  {
+                                           "vswhere_path":  null,
+                                           "vs2022_found":  false,
+                                           "msvc_cl_found":  false,
+                                           "msvc_cl_path":  null,
+                                           "msbuild_path":  null,
+                                           "instances":  [
+
+                                                         ]
+                                       },
+                       "presentmon":  {
+                                          "installed":  true,
+                                          "exe_path":  "C:\\Program Files\\NVIDIA Corporation\\FrameViewSDK\\bin\\PresentMon_x64.exe",
+                                          "version":  "1.9.12728.0"
+                                      },
+                       "nvidia_smi":  {
+                                          "installed":  true,
+                                          "exe_path":  "C:\\Windows\\system32\\nvidia-smi.exe",
+                                          "version":  "621.14"
+                                      },
+                       "python":  {
+                                      "installed":  true,
+                                      "exe_path":  "C:\\Users\\Jay14\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+                                      "version":  "Python 3.10.11"
+                                  },
+                       "python_pkgs":  {
+                                           "numpy":  true,
+                                           "PIL":  true,
+                                           "matplotlib":  true,
+                                           "pandas":  true,
+                                           "psutil":  true,
+                                           "scipy":  true
+                                       },
+                       "git":  {
+                                   "installed":  true,
+                                   "exe_path":  "D:\\Program Files\\Git\\cmd\\git.exe",
+                                   "version":  "git version 2.50.1.windows.1"
+                               },
+                       "blender":  {
+                                       "installed":  false,
+                                       "exe_path":  null,
+                                       "version":  null
+                                   },
+                       "renderdoccmd":  {
+                                            "installed":  false,
+                                            "exe_path":  null,
+                                            "version":  null
+                                        }
+                   },
+    "packaged_builds":  {
+                            "unity_urp":  {
+                                              "built":  false,
+                                              "exe_path":  null
+                                          },
+                            "unity_hdrp":  {
+                                               "built":  false,
+                                               "exe_path":  null
+                                           },
+                            "ue5":  {
+                                        "built":  false,
+                                        "exe_path":  null
+                                    }
+                        },
+    "readiness":  {
+                      "asset_generation":  true,
+                      "unity_urp_editor":  false,
+                      "unity_hdrp_editor":  false,
+                      "ue5_editor_and_cpp":  false,
+                      "presentmon_nvml":  true,
+                      "analysis_and_charts":  true
+                  },
+    "warnings":  [
+                     "HIGH_IDLE_VRAM: Current idle GPU VRAM usage is 2692 MiB / 8188 MiB (32.9%), exceeding the 2560 MiB (2.5 GB) pre-benchmark threshold. Close Wallpaper Engine / browsers before benchmarking.",
+                     "BALANCED_POWER_PLAN: Active Windows power plan is \u0027平衡\u0027 (381b4222-f694-41f0-9685-ff5bb260df2e). Switch to High Performance / Ultimate Performance and keep AC plugged in before running benchmarks.",
+                     "UNITY6_NOT_INSTALLED: No Unity 6 (6000.x) Editor detected. Unity-URP and Unity-HDRP headless setup/build/benchmark are blocked until installed.",
+                     "UE5_NOT_INSTALLED: No Unreal Engine 5.x installation detected (Epic Launcher installed=True). UE5 setup/build/benchmark are blocked until installed.",
+                     "VS2022_MSVC_NOT_INSTALLED: Visual Studio 2022 MSVC C++ compiler (cl.exe) not found. Required for UE5 C++ compilation and Unity IL2CPP builds."
+                 ]
+}

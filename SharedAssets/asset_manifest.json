@@ -1,0 +1,2057 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-30T07:01:26.825747+00:00",
+  "generator": "Tools/AssetGenerator/generate_all.py",
+  "coordinate_frame_meshes": "right_handed_y_up_z_forward_minus_x_right_meters_gltf2",
+  "coordinate_frame_json": "left_handed_y_up_z_forward_plus_x_right_meters",
+  "car_assembly_mounts_canonical_m": {
+    "wheel_fl": [
+      -0.78,
+      0.36,
+      1.7
+    ],
+    "wheel_fr": [
+      0.78,
+      0.36,
+      1.7
+    ],
+    "wheel_rl": [
+      -0.78,
+      0.36,
+      -1.7
+    ],
+    "wheel_rr": [
+      0.78,
+      0.36,
+      -1.7
+    ],
+    "steering_wheel_pos": [
+      0.0,
+      0.5,
+      0.54
+    ],
+    "steering_wheel_pitch_deg": -14.0
+  },
+  "material_catalog": "SharedAssets/Materials/material_catalog.json",
+  "circuit_data": "SharedAssets/Tracks/circuit_data.json",
+  "validation_passed": true,
+  "summary": {
+    "mesh_pairs_obj_glb": 49,
+    "texture_and_hdr_files": 55,
+    "total_triangles_all_meshes": 194354,
+    "circuit": {
+      "name": "Apex Sovereign Circuit",
+      "total_length_m": 2250.0,
+      "main_straight_length_m": 658.0,
+      "road_width_m": 13.0,
+      "sector_count": 6,
+      "sample_count": 1125,
+      "prop_counts": {
+        "pit_buildings": 3,
+        "grandstands": 7,
+        "gantries": 4,
+        "floodlights": 34,
+        "trees": 242,
+        "brake_boards": 9,
+        "billboards": 24,
+        "reflection_probes": 18
+      },
+      "grid_slot_count": 22
+    }
+  },
+  "cars": {
+    "formula_car_body_lod0": {
+      "obj": "SharedAssets/Cars/formula_car_body_lod0.obj",
+      "mtl": "SharedAssets/Cars/formula_car_body_lod0.mtl",
+      "glb": "SharedAssets/Cars/formula_car_body_lod0.glb",
+      "vertices": 23563,
+      "triangles": 25846,
+      "materials": [
+        "MAT_CarPaint_Gloss",
+        "MAT_CarbonFiber",
+        "MAT_Metal_Dark",
+        "MAT_CarPaint_Matte",
+        "MAT_Glass_Visor",
+        "MAT_Emissive_RainLight"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.95,
+        0.03,
+        -2.7054
+      ],
+      "bbox_max_rh": [
+        0.95,
+        1.05,
+        2.6991
+      ],
+      "dimensions_m": [
+        1.9,
+        1.02,
+        5.4046
+      ],
+      "obj_size_bytes": 3062206,
+      "glb_size_bytes": 915316,
+      "obj_sha256": "655b3e99945fe9264d75bedc34f558f58329507537de7bb0c3a54af746481d0b",
+      "glb_sha256": "f79ec1a07f129aa7e19d67655abeebe0a87cfd7b73606a20d4060216af5a1a13"
+    },
+    "formula_car_body_lod1": {
+      "obj": "SharedAssets/Cars/formula_car_body_lod1.obj",
+      "mtl": "SharedAssets/Cars/formula_car_body_lod1.mtl",
+      "glb": "SharedAssets/Cars/formula_car_body_lod1.glb",
+      "vertices": 11398,
+      "triangles": 9330,
+      "materials": [
+        "MAT_CarPaint_Gloss",
+        "MAT_CarbonFiber",
+        "MAT_Metal_Dark",
+        "MAT_CarPaint_Matte",
+        "MAT_Glass_Visor",
+        "MAT_Emissive_RainLight"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.95,
+        0.03,
+        -2.7054
+      ],
+      "bbox_max_rh": [
+        0.95,
+        1.05,
+        2.6975
+      ],
+      "dimensions_m": [
+        1.9,
+        1.02,
+        5.4029
+      ],
+      "obj_size_bytes": 1286516,
+      "glb_size_bytes": 426924,
+      "obj_sha256": "0365ba6c9f1ad7f77174f13c2e078dd7eda910ff7901b106c263acabc75304d5",
+      "glb_sha256": "443b806f8c97ecf3d5f8b0a99689721d221f1df747655a0e2da8f1c4ef10296b"
+    },
+    "formula_car_body_lod2": {
+      "obj": "SharedAssets/Cars/formula_car_body_lod2.obj",
+      "mtl": "SharedAssets/Cars/formula_car_body_lod2.mtl",
+      "glb": "SharedAssets/Cars/formula_car_body_lod2.glb",
+      "vertices": 6022,
+      "triangles": 3878,
+      "materials": [
+        "MAT_CarPaint_Gloss",
+        "MAT_CarbonFiber",
+        "MAT_CarPaint_Matte",
+        "MAT_Metal_Dark",
+        "MAT_Glass_Visor",
+        "MAT_Emissive_RainLight"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.95,
+        0.03,
+        -2.7054
+      ],
+      "bbox_max_rh": [
+        0.95,
+        1.0481,
+        2.6844
+      ],
+      "dimensions_m": [
+        1.9,
+        1.0181,
+        5.3898
+      ],
+      "obj_size_bytes": 623108,
+      "glb_size_bytes": 222168,
+      "obj_sha256": "6772c0a10af73ebc843356b6985f727ce99ac76ce4c35fceb1b772cbd941fca0",
+      "glb_sha256": "da963411688f77a42cb700a7ae9c5b3ea3d0f088be3075a768584b81cc178a89"
+    },
+    "formula_steering_wheel": {
+      "obj": "SharedAssets/Cars/formula_steering_wheel.obj",
+      "mtl": "SharedAssets/Cars/formula_steering_wheel.mtl",
+      "glb": "SharedAssets/Cars/formula_steering_wheel.glb",
+      "vertices": 1363,
+      "triangles": 644,
+      "materials": [
+        "MAT_CarbonFiber",
+        "MAT_Rubber_Tire",
+        "MAT_Glass_Visor",
+        "MAT_Emissive_RainLight",
+        "MAT_Metal_Dark",
+        "MAT_CarPaint_Gloss"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1529,
+        -0.0809,
+        -0.0329
+      ],
+      "bbox_max_rh": [
+        0.1529,
+        0.0825,
+        0.046
+      ],
+      "dimensions_m": [
+        0.3059,
+        0.1634,
+        0.0789
+      ],
+      "obj_size_bytes": 128852,
+      "glb_size_bytes": 53688,
+      "obj_sha256": "5235c135a446ed184736af9a07667723c2d696f57862afc95868925e2ede4abe",
+      "glb_sha256": "afc1628d3dfa437792b5a59bc81dcd41fcbc17224d5695400cfb2bf75837ddf1"
+    },
+    "formula_wheel_front_lod0": {
+      "obj": "SharedAssets/Cars/formula_wheel_front_lod0.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_front_lod0.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_front_lod0.glb",
+      "vertices": 3537,
+      "triangles": 3304,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss",
+        "MAT_Metal_Dark"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1525,
+        -0.36,
+        -0.36
+      ],
+      "bbox_max_rh": [
+        0.1525,
+        0.36,
+        0.36
+      ],
+      "dimensions_m": [
+        0.305,
+        0.72,
+        0.72
+      ],
+      "obj_size_bytes": 404393,
+      "glb_size_bytes": 137244,
+      "obj_sha256": "498b3faa4305ebd20da371ee23d019f158b4ef7dfb11e42c7fce32e1a17550bc",
+      "glb_sha256": "e88561591dc5397dc595e87bedd0004edea440fdcd10e3932c05fc2bc5fd8470"
+    },
+    "formula_wheel_front_lod1": {
+      "obj": "SharedAssets/Cars/formula_wheel_front_lod1.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_front_lod1.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_front_lod1.glb",
+      "vertices": 1497,
+      "triangles": 1284,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss",
+        "MAT_Metal_Dark"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1525,
+        -0.36,
+        -0.36
+      ],
+      "bbox_max_rh": [
+        0.1525,
+        0.36,
+        0.36
+      ],
+      "dimensions_m": [
+        0.305,
+        0.72,
+        0.72
+      ],
+      "obj_size_bytes": 161626,
+      "glb_size_bytes": 59824,
+      "obj_sha256": "8a92cd865035baa5a13385c328cd9407f4cc1773cc8c2aa6686d0ff40202671c",
+      "glb_sha256": "7dcbf8bf224499f7bd58a9d1f4744968407dde5715cef81091c1c5d397e6d389"
+    },
+    "formula_wheel_front_lod2": {
+      "obj": "SharedAssets/Cars/formula_wheel_front_lod2.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_front_lod2.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_front_lod2.glb",
+      "vertices": 414,
+      "triangles": 496,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1525,
+        -0.36,
+        -0.351
+      ],
+      "bbox_max_rh": [
+        0.1525,
+        0.36,
+        0.351
+      ],
+      "dimensions_m": [
+        0.305,
+        0.72,
+        0.7019
+      ],
+      "obj_size_bytes": 48852,
+      "glb_size_bytes": 19472,
+      "obj_sha256": "d25a9c19b20dc774e4ae73146dad97c0d9ac5a6044931d60e2c7c2600e36fbcf",
+      "glb_sha256": "0be8c5a4875a4915a1d4449bfd88d74d670f31229188b6984b6c41fedfaab6bf"
+    },
+    "formula_wheel_rear_lod0": {
+      "obj": "SharedAssets/Cars/formula_wheel_rear_lod0.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_rear_lod0.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_rear_lod0.glb",
+      "vertices": 3537,
+      "triangles": 3304,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss",
+        "MAT_Metal_Dark"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1875,
+        -0.36,
+        -0.36
+      ],
+      "bbox_max_rh": [
+        0.1875,
+        0.36,
+        0.36
+      ],
+      "dimensions_m": [
+        0.375,
+        0.72,
+        0.72
+      ],
+      "obj_size_bytes": 404338,
+      "glb_size_bytes": 137220,
+      "obj_sha256": "99c8c05dcec01d3a54eb8f0977e6aabc6dbfec563bcf0465a89b810e0f96743e",
+      "glb_sha256": "22d4dc702fa2b8570a475a1b4c50b69f6c5d8de538eac939840e4185d5eea83d"
+    },
+    "formula_wheel_rear_lod1": {
+      "obj": "SharedAssets/Cars/formula_wheel_rear_lod1.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_rear_lod1.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_rear_lod1.glb",
+      "vertices": 1497,
+      "triangles": 1284,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss",
+        "MAT_Metal_Dark"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1875,
+        -0.36,
+        -0.36
+      ],
+      "bbox_max_rh": [
+        0.1875,
+        0.36,
+        0.36
+      ],
+      "dimensions_m": [
+        0.375,
+        0.72,
+        0.72
+      ],
+      "obj_size_bytes": 161643,
+      "glb_size_bytes": 59800,
+      "obj_sha256": "f0aa3c7827b0dd5fd62a5c3f9b1aa072289a14cb49bac96b490a411b7a1c9296",
+      "glb_sha256": "3cf287c8d2c1b93f66ffe0268b1faef033dbdee14f7fcebc5987c2cc418ff6a0"
+    },
+    "formula_wheel_rear_lod2": {
+      "obj": "SharedAssets/Cars/formula_wheel_rear_lod2.obj",
+      "mtl": "SharedAssets/Cars/formula_wheel_rear_lod2.mtl",
+      "glb": "SharedAssets/Cars/formula_wheel_rear_lod2.glb",
+      "vertices": 414,
+      "triangles": 496,
+      "materials": [
+        "MAT_Rubber_Tire",
+        "MAT_Rim_Alloy",
+        "MAT_CarPaint_Gloss"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.1875,
+        -0.36,
+        -0.351
+      ],
+      "bbox_max_rh": [
+        0.1875,
+        0.36,
+        0.351
+      ],
+      "dimensions_m": [
+        0.375,
+        0.72,
+        0.7019
+      ],
+      "obj_size_bytes": 48846,
+      "glb_size_bytes": 19448,
+      "obj_sha256": "ff8c3ea98164fb6c04704b479e365c54c16d06d4f44606e0d561f380eb1beccc",
+      "glb_sha256": "21ca6dfea6fa32fa2aeab20ec2559497ccad25f644acab555197eaee614ac443"
+    }
+  },
+  "tracks": {
+    "track_asphalt_s0": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s0.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s0.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s0.glb",
+      "vertices": 6095,
+      "triangles": 11188,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -24.25,
+        -0.0541,
+        -0.3977
+      ],
+      "bbox_max_rh": [
+        8.2471,
+        0.1105,
+        680.0978
+      ],
+      "dimensions_m": [
+        32.4971,
+        0.1646,
+        680.4955
+      ],
+      "obj_size_bytes": 1104763,
+      "glb_size_bytes": 361148,
+      "obj_sha256": "e425c2894b657457aa52cbb4c62d32b16bb76e9790c6c88610d23ee5d3b9e7cd",
+      "glb_sha256": "7c5adf2ffb814183fb6ceb01261550bc8e83444cf1a4649e6a2ec12bfa8f8965"
+    },
+    "track_asphalt_s1": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s1.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s1.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s1.glb",
+      "vertices": 1665,
+      "triangles": 3080,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -122.1196,
+        -0.0247,
+        679.7337
+      ],
+      "bbox_max_rh": [
+        8.4018,
+        4.1282,
+        806.4404
+      ],
+      "dimensions_m": [
+        130.5214,
+        4.1529,
+        126.7067
+      ],
+      "obj_size_bytes": 293182,
+      "glb_size_bytes": 99860,
+      "obj_sha256": "d43fe98fec47a3ce59ca1355dc5ab77c53de146508ec1aae22d117eb460a878f",
+      "glb_sha256": "9ff6d4f7386338c55d373f1e6c41ac659bf8ce2ef4943232bd55938ff07d365f"
+    },
+    "track_asphalt_s2": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s2.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s2.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s2.glb",
+      "vertices": 2640,
+      "triangles": 4900,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -322.1502,
+        3.2376,
+        539.3102
+      ],
+      "bbox_max_rh": [
+        -121.0757,
+        12.9119,
+        806.6738
+      ],
+      "dimensions_m": [
+        201.0744,
+        9.6744,
+        267.3636
+      ],
+      "obj_size_bytes": 478467,
+      "glb_size_bytes": 157580,
+      "obj_sha256": "8bc6ab92433dacae735755ad4f6aa4fe26916a7c6d30d44172e9fd7a751a05e4",
+      "glb_sha256": "99dec80bbbac93cde71ea7075b2cf635dc1dd6cc613d4d8c5c946c97f998ea2d"
+    },
+    "track_asphalt_s3": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s3.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s3.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s3.glb",
+      "vertices": 2040,
+      "triangles": 3780,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -323.943,
+        9.6055,
+        325.879
+      ],
+      "bbox_max_rh": [
+        -174.6594,
+        14.3045,
+        541.5258
+      ],
+      "dimensions_m": [
+        149.2836,
+        4.699,
+        215.6467
+      ],
+      "obj_size_bytes": 366699,
+      "glb_size_bytes": 122064,
+      "obj_sha256": "2012b8daf78fac9d6817a4f9190a78b978e94233507050c85de74bd3834ff551",
+      "glb_sha256": "8ad6cb0343b8e95d9f64a45b73a455012e461307ae72d91ae48df7c0afda9745"
+    },
+    "track_asphalt_s4": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s4.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s4.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s4.glb",
+      "vertices": 2265,
+      "triangles": 4200,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -234.7423,
+        2.3549,
+        103.3786
+      ],
+      "bbox_max_rh": [
+        -139.8562,
+        10.4563,
+        329.4461
+      ],
+      "dimensions_m": [
+        94.8861,
+        8.1014,
+        226.0675
+      ],
+      "obj_size_bytes": 409072,
+      "glb_size_bytes": 135388,
+      "obj_sha256": "439cbf92179300e133e73eecbf182d7f75570b20ae566322266adc7d1f3f518c",
+      "glb_sha256": "d60e8be49f04a999b08a7a3089338901bbc83096e724413a3774f44d5cc3844a"
+    },
+    "track_asphalt_s5": {
+      "obj": "SharedAssets/Tracks/track_asphalt_s5.obj",
+      "mtl": "SharedAssets/Tracks/track_asphalt_s5.mtl",
+      "glb": "SharedAssets/Tracks/track_asphalt_s5.glb",
+      "vertices": 3240,
+      "triangles": 6020,
+      "materials": [
+        "MAT_Asphalt"
+      ],
+      "has_vertex_colors": true,
+      "bbox_min_rh": [
+        -180.3717,
+        -0.2707,
+        -119.5856
+      ],
+      "bbox_max_rh": [
+        8.2971,
+        2.8568,
+        106.8324
+      ],
+      "dimensions_m": [
+        188.6688,
+        3.1275,
+        226.418
+      ],
+      "obj_size_bytes": 588671,
+      "glb_size_bytes": 193108,
+      "obj_sha256": "98290c9feaab9d40effa7764f7a774b2c9920f413b04a57651b1dfc2bbf4fd60",
+      "glb_sha256": "6974747f501953c25f00789d3958468373ac8689d708f4e1810591448a07104a"
+    },
+    "track_barriers_s0": {
+      "obj": "SharedAssets/Tracks/track_barriers_s0.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s0.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s0.glb",
+      "vertices": 16332,
+      "triangles": 5444,
+      "materials": [
+        "MAT_Concrete_Wall",
+        "MAT_CatchFence",
+        "MAT_Metal_Guardrail"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -21.3756,
+        -0.3194,
+        -1.2494
+      ],
+      "bbox_max_rh": [
+        20.863,
+        4.587,
+        680.4882
+      ],
+      "dimensions_m": [
+        42.2387,
+        4.9064,
+        681.7375
+      ],
+      "obj_size_bytes": 1545443,
+      "glb_size_bytes": 558576,
+      "obj_sha256": "77de247ba3b9c3af3312af02f5e8f4b95e3c0fcd60985d6aa4434f812299d820",
+      "glb_sha256": "0d8b750d389ba87dc0aeefa5a867ef71f61a2b60301f1f2364a6da2d46673d73"
+    },
+    "track_barriers_s1": {
+      "obj": "SharedAssets/Tracks/track_barriers_s1.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s1.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s1.glb",
+      "vertices": 5304,
+      "triangles": 1768,
+      "materials": [
+        "MAT_Metal_Guardrail",
+        "MAT_CatchFence",
+        "MAT_Concrete_Wall"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -123.1365,
+        -0.6479,
+        679.3337
+      ],
+      "bbox_max_rh": [
+        20.7627,
+        9.0631,
+        818.7419
+      ],
+      "dimensions_m": [
+        143.8991,
+        9.711,
+        139.4082
+      ],
+      "obj_size_bytes": 500259,
+      "glb_size_bytes": 183604,
+      "obj_sha256": "eccfbd76f87284ca8e12411245313e16a85ebcab947d9866bf0e57285d927a06",
+      "glb_sha256": "e494bbe45bf495b62c5f32aa74173c7aeb71f0303315ab5381b2f3130097261e"
+    },
+    "track_barriers_s2": {
+      "obj": "SharedAssets/Tracks/track_barriers_s2.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s2.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s2.glb",
+      "vertices": 6300,
+      "triangles": 2100,
+      "materials": [
+        "MAT_Metal_Guardrail"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -334.325,
+        2.2411,
+        537.2025
+      ],
+      "bbox_max_rh": [
+        -120.0619,
+        14.3478,
+        819.0201
+      ],
+      "dimensions_m": [
+        214.2631,
+        12.1067,
+        281.8176
+      ],
+      "obj_size_bytes": 603455,
+      "glb_size_bytes": 215520,
+      "obj_sha256": "b252b3afb0661013895a28bca9e53b94277179f392cda1922a844aae1a3c2a5a",
+      "glb_sha256": "a9494f2b8010993246dbb565563c912eb70e1ab98da08cac0fadeb46bd34dbee"
+    },
+    "track_barriers_s3": {
+      "obj": "SharedAssets/Tracks/track_barriers_s3.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s3.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s3.glb",
+      "vertices": 4860,
+      "triangles": 1620,
+      "materials": [
+        "MAT_Metal_Guardrail"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -336.2998,
+        8.6472,
+        322.412
+      ],
+      "bbox_max_rh": [
+        -162.7947,
+        15.8204,
+        543.6403
+      ],
+      "dimensions_m": [
+        173.5052,
+        7.1733,
+        221.2283
+      ],
+      "obj_size_bytes": 467615,
+      "glb_size_bytes": 166556,
+      "obj_sha256": "6ede22853e69d4f3eb64655da93694354adad7f2c7d33153d0ca149693e64caf",
+      "glb_sha256": "3819c2a3a8585c25ac7b07643e79253b992a8534cb7fb228e1eb3ac138a8fe98"
+    },
+    "track_barriers_s4": {
+      "obj": "SharedAssets/Tracks/track_barriers_s4.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s4.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s4.glb",
+      "vertices": 9072,
+      "triangles": 3024,
+      "materials": [
+        "MAT_Concrete_Wall",
+        "MAT_CatchFence",
+        "MAT_Metal_Guardrail"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -243.9451,
+        1.4883,
+        100.9286
+      ],
+      "bbox_max_rh": [
+        -130.6377,
+        15.3626,
+        331.9883
+      ],
+      "dimensions_m": [
+        113.3074,
+        13.8743,
+        231.0597
+      ],
+      "obj_size_bytes": 866188,
+      "glb_size_bytes": 311724,
+      "obj_sha256": "71128e2eeaab5309d973ef74f7ee2c570992e94f4048b79a8a0c7bc3f5096f09",
+      "glb_sha256": "82dabe5d3319bcb34d926bf9107d6b1cb5ae3a82c61bc896780e1264d650661d"
+    },
+    "track_barriers_s5": {
+      "obj": "SharedAssets/Tracks/track_barriers_s5.obj",
+      "mtl": "SharedAssets/Tracks/track_barriers_s5.mtl",
+      "glb": "SharedAssets/Tracks/track_barriers_s5.glb",
+      "vertices": 10326,
+      "triangles": 3442,
+      "materials": [
+        "MAT_Metal_Guardrail",
+        "MAT_CatchFence"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -192.729,
+        -1.3491,
+        -131.9326
+      ],
+      "bbox_max_rh": [
+        20.6562,
+        7.1486,
+        110.1608
+      ],
+      "dimensions_m": [
+        213.3852,
+        8.4977,
+        242.0934
+      ],
+      "obj_size_bytes": 979661,
+      "glb_size_bytes": 353404,
+      "obj_sha256": "4f20fe82f8d7a4fa81bc75f30fe03af8cd21fc6cc52c4df144201831d3bf9803",
+      "glb_sha256": "d0c715d189e16f13099ea03c6e4c25fefc7b94fb1ec617d3d5457923d7e5a0b4"
+    },
+    "track_distant_terrain": {
+      "obj": "SharedAssets/Tracks/track_distant_terrain.obj",
+      "mtl": "SharedAssets/Tracks/track_distant_terrain.mtl",
+      "glb": "SharedAssets/Tracks/track_distant_terrain.glb",
+      "vertices": 16384,
+      "triangles": 32258,
+      "materials": [
+        "MAT_Terrain_Distant"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -1467.0051,
+        -4.0,
+        -993.3205
+      ],
+      "bbox_max_rh": [
+        1232.9949,
+        325.1861,
+        1706.6796
+      ],
+      "dimensions_m": [
+        2700.0,
+        329.1861,
+        2700.0
+      ],
+      "obj_size_bytes": 2958351,
+      "glb_size_bytes": 719156,
+      "obj_sha256": "e4e088ca01165238f1e86cb0369f3bfcc70318811b2f3d974f5728041a21427f",
+      "glb_sha256": "fcf4ed140b3681ea5e16afc39fda82c0ed3319768035d711b97120d4452401d2"
+    },
+    "track_kerbs_s0": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s0.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s0.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s0.glb",
+      "vertices": 16320,
+      "triangles": 5440,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -8.8056,
+        -0.0853,
+        -0.4803
+      ],
+      "bbox_max_rh": [
+        9.5967,
+        0.1302,
+        680.1357
+      ],
+      "dimensions_m": [
+        18.4023,
+        0.2156,
+        680.616
+      ],
+      "obj_size_bytes": 1525731,
+      "glb_size_bytes": 556200,
+      "obj_sha256": "9d84400cddba614adb6df0f61afae2e00c2bac8313a2d35ba0fd2374bc7022fe",
+      "glb_sha256": "c2dbb09ac59b3a5cd825ada9cf5db7deb3c34672fdd61894e4f9776a00b467a6"
+    },
+    "track_kerbs_s1": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s1.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s1.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s1.glb",
+      "vertices": 5280,
+      "triangles": 1760,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -122.2285,
+        -0.0587,
+        679.696
+      ],
+      "bbox_max_rh": [
+        9.7519,
+        4.2511,
+        807.7843
+      ],
+      "dimensions_m": [
+        131.9804,
+        4.3098,
+        128.0883
+      ],
+      "obj_size_bytes": 495863,
+      "glb_size_bytes": 180832,
+      "obj_sha256": "1c9011ebe7e63150e7e99334f249d8e2500b4cba9def270df140f23fbd96beb6",
+      "glb_sha256": "a762038cabfe58c9daf3b2ecc9a385698dcbd78fa401f963a928a8597f40ad58"
+    },
+    "track_kerbs_s2": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s2.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s2.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s2.glb",
+      "vertices": 8400,
+      "triangles": 2800,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -323.4801,
+        3.1251,
+        539.08
+      ],
+      "bbox_max_rh": [
+        -120.9678,
+        12.9757,
+        808.0225
+      ],
+      "dimensions_m": [
+        202.5123,
+        9.8506,
+        268.9426
+      ],
+      "obj_size_bytes": 801216,
+      "glb_size_bytes": 286912,
+      "obj_sha256": "b2f032332827f95362eb5613d9bf6fa8cc07de325e28f2677765b0deae5cd7c6",
+      "glb_sha256": "7af7611d293ee8addfd209fb31b8da94902d3a8504ec8b55a372d569cecf6c3a"
+    },
+    "track_kerbs_s3": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s3.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s3.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s3.glb",
+      "vertices": 6480,
+      "triangles": 2160,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -325.2928,
+        9.4972,
+        325.5102
+      ],
+      "bbox_max_rh": [
+        -173.3633,
+        14.3821,
+        541.7557
+      ],
+      "dimensions_m": [
+        151.9294,
+        4.8849,
+        216.2455
+      ],
+      "obj_size_bytes": 621544,
+      "glb_size_bytes": 221628,
+      "obj_sha256": "2a50a763c9597fdc922ee6fb0c2782fa42f4aa924d12f846b7f26d2993a92f0c",
+      "glb_sha256": "9ad15b31e1faa572b955f25baf6f5794802bf38bbc148fab806657655d84a88b"
+    },
+    "track_kerbs_s4": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s4.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s4.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s4.glb",
+      "vertices": 7200,
+      "triangles": 2400,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -236.0896,
+        2.2302,
+        103.0199
+      ],
+      "bbox_max_rh": [
+        -138.5065,
+        10.5525,
+        329.8182
+      ],
+      "dimensions_m": [
+        97.5831,
+        8.3223,
+        226.7983
+      ],
+      "obj_size_bytes": 687403,
+      "glb_size_bytes": 246112,
+      "obj_sha256": "9a9278f3843676216b6d156ec1acb276bd5afe8c7ea43a783ea21ebecd449796",
+      "glb_sha256": "23b0409388fc3b48ffc874e9e5ca9c46744c7f4cb7ec292261c822521825d42c"
+    },
+    "track_kerbs_s5": {
+      "obj": "SharedAssets/Tracks/track_kerbs_s5.obj",
+      "mtl": "SharedAssets/Tracks/track_kerbs_s5.mtl",
+      "glb": "SharedAssets/Tracks/track_kerbs_s5.glb",
+      "vertices": 10320,
+      "triangles": 3440,
+      "materials": [
+        "MAT_Kerb_RedWhite"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -181.7215,
+        -0.3884,
+        -120.9344
+      ],
+      "bbox_max_rh": [
+        9.6471,
+        2.8967,
+        107.191
+      ],
+      "dimensions_m": [
+        191.3687,
+        3.2852,
+        228.1254
+      ],
+      "obj_size_bytes": 976673,
+      "glb_size_bytes": 352200,
+      "obj_sha256": "8f51e4475ad0234b697856a48f545271f9d32296231542bf4e761bbc42344132",
+      "glb_sha256": "371e0abe24f629158b79a573f24ceba522ce7043ec877f00777d099ac0703b1c"
+    },
+    "track_runoff_s0": {
+      "obj": "SharedAssets/Tracks/track_runoff_s0.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s0.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s0.glb",
+      "vertices": 7502,
+      "triangles": 12240,
+      "materials": [
+        "MAT_Grass"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -56.9371,
+        -1.1582,
+        -2.4782
+      ],
+      "bbox_max_rh": [
+        42.2401,
+        0.104,
+        681.053
+      ],
+      "dimensions_m": [
+        99.1772,
+        1.2622,
+        683.5311
+      ],
+      "obj_size_bytes": 1145611,
+      "glb_size_bytes": 314812,
+      "obj_sha256": "f9f8e8e90f9b36841540cf78020ebc84eab24555f4d03fa5fbf7daf144f400a5",
+      "glb_sha256": "f3cb8233900d6464219629370ce1ac6ca9a890c80bc61c2bc4a46442400c7c88"
+    },
+    "track_runoff_s1": {
+      "obj": "SharedAssets/Tracks/track_runoff_s1.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s1.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s1.glb",
+      "vertices": 2442,
+      "triangles": 3960,
+      "materials": [
+        "MAT_Gravel",
+        "MAT_Grass"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -124.8679,
+        -2.8843,
+        678.7846
+      ],
+      "bbox_max_rh": [
+        42.4092,
+        5.728,
+        840.3055
+      ],
+      "dimensions_m": [
+        167.2771,
+        8.6123,
+        161.5209
+      ],
+      "obj_size_bytes": 363644,
+      "glb_size_bytes": 104152,
+      "obj_sha256": "79022a7033ca23c0b7f88ee519744801c1414f342dad260e2f0bafec0a28cefe",
+      "glb_sha256": "73bd2b9405c81d3ae8b41fe6ad7a432797ab2693c0d53f22768816b1effc1dfa"
+    },
+    "track_runoff_s2": {
+      "obj": "SharedAssets/Tracks/track_runoff_s2.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s2.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s2.glb",
+      "vertices": 3872,
+      "triangles": 6300,
+      "materials": [
+        "MAT_Grass"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -355.6569,
+        0.1303,
+        533.5089
+      ],
+      "bbox_max_rh": [
+        -118.3637,
+        13.5544,
+        840.6583
+      ],
+      "dimensions_m": [
+        237.2931,
+        13.4242,
+        307.1494
+      ],
+      "obj_size_bytes": 589212,
+      "glb_size_bytes": 163008,
+      "obj_sha256": "52949f73d20cdb9654e5f3b9956dc78f1bf9c3e43ee05a91c4669e2530d2c97a",
+      "glb_sha256": "ffebf0eb4cccd224398cf58c71aba3a3f7e96e00e789c322c0a7fc1753510fa1"
+    },
+    "track_runoff_s3": {
+      "obj": "SharedAssets/Tracks/track_runoff_s3.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s3.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s3.glb",
+      "vertices": 2992,
+      "triangles": 4860,
+      "materials": [
+        "MAT_Gravel",
+        "MAT_Grass"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -357.9481,
+        6.6036,
+        316.6138
+      ],
+      "bbox_max_rh": [
+        -142.0055,
+        15.1717,
+        547.3134
+      ],
+      "dimensions_m": [
+        215.9426,
+        8.5681,
+        230.6996
+      ],
+      "obj_size_bytes": 453541,
+      "glb_size_bytes": 127152,
+      "obj_sha256": "e30935da8f875dbab9828823b30eb1b79a89784eab980b36f29bf5994f60cfd2",
+      "glb_sha256": "3c014255fa15db0ec3aace8d9543b7dc9067ef9ad1b713c39ca57cb12023a76a"
+    },
+    "track_runoff_s4": {
+      "obj": "SharedAssets/Tracks/track_runoff_s4.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s4.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s4.glb",
+      "vertices": 3322,
+      "triangles": 5400,
+      "materials": [
+        "MAT_Grass",
+        "MAT_Gravel"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -268.6966,
+        -1.0693,
+        94.343
+      ],
+      "bbox_max_rh": [
+        -105.8526,
+        11.905,
+        338.8395
+      ],
+      "dimensions_m": [
+        162.844,
+        12.9744,
+        244.4965
+      ],
+      "obj_size_bytes": 504959,
+      "glb_size_bytes": 140960,
+      "obj_sha256": "992885b0b80779684f70fae5e4a9c10834052ee8bad95ad82110e4b0dd8e7369",
+      "glb_sha256": "fa0a55d14b6539842d8ea5818e2c3b9c314c14faf2e2f5bc80961a088d688003"
+    },
+    "track_runoff_s5": {
+      "obj": "SharedAssets/Tracks/track_runoff_s5.obj",
+      "mtl": "SharedAssets/Tracks/track_runoff_s5.mtl",
+      "glb": "SharedAssets/Tracks/track_runoff_s5.glb",
+      "vertices": 4752,
+      "triangles": 7740,
+      "materials": [
+        "MAT_Grass"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -214.3775,
+        -3.6476,
+        -153.5714
+      ],
+      "bbox_max_rh": [
+        42.3053,
+        3.1084,
+        115.8628
+      ],
+      "dimensions_m": [
+        256.6828,
+        6.756,
+        269.4342
+      ],
+      "obj_size_bytes": 723781,
+      "glb_size_bytes": 199808,
+      "obj_sha256": "382f0ac4270c02a64710cd783f0bfd6d51ec9e39a905e085f11c3e71f99c12fe",
+      "glb_sha256": "7732b8aa69785f98a1676d497c942a6c1b879e3d430f50e9fae31ffaf620a1ab"
+    }
+  },
+  "environment": {
+    "prop_billboard": {
+      "obj": "SharedAssets/Environment/prop_billboard.obj",
+      "mtl": "SharedAssets/Environment/prop_billboard.mtl",
+      "glb": "SharedAssets/Environment/prop_billboard.glb",
+      "vertices": 150,
+      "triangles": 50,
+      "materials": [
+        "MAT_Metal_Dark",
+        "MAT_SponsorBoard"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -4.0,
+        0.0,
+        -0.003
+      ],
+      "bbox_max_rh": [
+        4.0,
+        1.65,
+        0.22
+      ],
+      "dimensions_m": [
+        8.0,
+        1.65,
+        0.223
+      ],
+      "obj_size_bytes": 12931,
+      "glb_size_bytes": 7260,
+      "obj_sha256": "6594e728dab71248e26ddb6def1214ed588bda61c838bf54a6ee5456badaa616",
+      "glb_sha256": "498776a6d248f69df9f9fa4f58ab257ad0a9cb88196029c39ddcaa72bac9682c"
+    },
+    "prop_brake_board_100": {
+      "obj": "SharedAssets/Environment/prop_brake_board_100.obj",
+      "mtl": "SharedAssets/Environment/prop_brake_board_100.mtl",
+      "glb": "SharedAssets/Environment/prop_brake_board_100.glb",
+      "vertices": 114,
+      "triangles": 38,
+      "materials": [
+        "MAT_Metal_Dark",
+        "MAT_BrakeBoard_100"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.6,
+        0.0,
+        -0.003
+      ],
+      "bbox_max_rh": [
+        0.6,
+        1.35,
+        0.055
+      ],
+      "dimensions_m": [
+        1.2,
+        1.35,
+        0.058
+      ],
+      "obj_size_bytes": 9857,
+      "glb_size_bytes": 6092,
+      "obj_sha256": "d6c2a5099bd6065af70fb1409383848e785bc5c2772030fc326625208585a39a",
+      "glb_sha256": "b5423d74d28ffe8745ed95be184d3355c053c466df9865249166a8a8e3e99442"
+    },
+    "prop_brake_board_150": {
+      "obj": "SharedAssets/Environment/prop_brake_board_150.obj",
+      "mtl": "SharedAssets/Environment/prop_brake_board_150.mtl",
+      "glb": "SharedAssets/Environment/prop_brake_board_150.glb",
+      "vertices": 114,
+      "triangles": 38,
+      "materials": [
+        "MAT_Metal_Dark",
+        "MAT_BrakeBoard_150"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.6,
+        0.0,
+        -0.003
+      ],
+      "bbox_max_rh": [
+        0.6,
+        1.35,
+        0.055
+      ],
+      "dimensions_m": [
+        1.2,
+        1.35,
+        0.058
+      ],
+      "obj_size_bytes": 9857,
+      "glb_size_bytes": 6092,
+      "obj_sha256": "931b9f0d58ebe8f49110f709a20e9ac4d484e9d9128ab4985555dc20a220f940",
+      "glb_sha256": "b47931fe3b06c9f6a8729c7d8fbb34aad561ec543b494cee70f059997e7ca208"
+    },
+    "prop_brake_board_50": {
+      "obj": "SharedAssets/Environment/prop_brake_board_50.obj",
+      "mtl": "SharedAssets/Environment/prop_brake_board_50.mtl",
+      "glb": "SharedAssets/Environment/prop_brake_board_50.glb",
+      "vertices": 114,
+      "triangles": 38,
+      "materials": [
+        "MAT_Metal_Dark",
+        "MAT_BrakeBoard_50"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -0.6,
+        0.0,
+        -0.003
+      ],
+      "bbox_max_rh": [
+        0.6,
+        1.35,
+        0.055
+      ],
+      "dimensions_m": [
+        1.2,
+        1.35,
+        0.058
+      ],
+      "obj_size_bytes": 9850,
+      "glb_size_bytes": 6088,
+      "obj_sha256": "c7aa0ec86abea01259a36effd229f1fcf4dcfea7ec9693ec3aafe92f61ad2298",
+      "glb_sha256": "02f1a41b178010a83f2fc6d99268f7e6010c15527c984e9086f81d3e69ebd250"
+    },
+    "prop_floodlight_tower": {
+      "obj": "SharedAssets/Environment/prop_floodlight_tower.obj",
+      "mtl": "SharedAssets/Environment/prop_floodlight_tower.mtl",
+      "glb": "SharedAssets/Environment/prop_floodlight_tower.glb",
+      "vertices": 1037,
+      "triangles": 420,
+      "materials": [
+        "MAT_Floodlight",
+        "MAT_Concrete_Wall",
+        "MAT_Metal_Dark",
+        "MAT_Emissive_RainLight"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -2.9,
+        0.0,
+        -0.8
+      ],
+      "bbox_max_rh": [
+        2.9,
+        22.4692,
+        2.5259
+      ],
+      "dimensions_m": [
+        5.8,
+        22.4692,
+        3.3259
+      ],
+      "obj_size_bytes": 93234,
+      "glb_size_bytes": 39852,
+      "obj_sha256": "d99dffd026a6eec1beaa963db4bda8e7ab33005e000fde0eb030a6e7e94fe098",
+      "glb_sha256": "9e038c8a0ccd637c0081a02b2df8b99becdfeb02ef0a8ec1e0cd41f32e2d9c04"
+    },
+    "prop_gantry_bridge": {
+      "obj": "SharedAssets/Environment/prop_gantry_bridge.obj",
+      "mtl": "SharedAssets/Environment/prop_gantry_bridge.mtl",
+      "glb": "SharedAssets/Environment/prop_gantry_bridge.glb",
+      "vertices": 840,
+      "triangles": 280,
+      "materials": [
+        "MAT_Gantry",
+        "MAT_Concrete_Wall",
+        "MAT_SponsorBoard",
+        "MAT_Metal_Dark",
+        "MAT_Emissive_RainLight"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -11.85,
+        0.0,
+        -1.4
+      ],
+      "bbox_max_rh": [
+        11.85,
+        8.9,
+        1.4
+      ],
+      "dimensions_m": [
+        23.7,
+        8.9,
+        2.8
+      ],
+      "obj_size_bytes": 73806,
+      "glb_size_bytes": 33668,
+      "obj_sha256": "dbaf03d44fa2fab0046cc25deb08a5988eb29ad5e62af2d4178c6cb2ffa755b1",
+      "glb_sha256": "5b4211cf6eeb38b367a68177d9a7ee1317972e4b06e657ef549d3f0190584621"
+    },
+    "prop_grandstand": {
+      "obj": "SharedAssets/Environment/prop_grandstand.obj",
+      "mtl": "SharedAssets/Environment/prop_grandstand.mtl",
+      "glb": "SharedAssets/Environment/prop_grandstand.glb",
+      "vertices": 1332,
+      "triangles": 444,
+      "materials": [
+        "MAT_Grandstand",
+        "MAT_CarPaint_Gloss",
+        "MAT_Concrete_Wall",
+        "MAT_Metal_Dark",
+        "MAT_SponsorBoard"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -3.075,
+        0.0,
+        -22.7
+      ],
+      "bbox_max_rh": [
+        11.8296,
+        15.125,
+        22.7
+      ],
+      "dimensions_m": [
+        14.9046,
+        15.125,
+        45.4
+      ],
+      "obj_size_bytes": 118729,
+      "glb_size_bytes": 50328,
+      "obj_sha256": "f57cace0db195ded3bc766ae9e771c8fbee2300d4740da65b5765fe4833dd6bc",
+      "glb_sha256": "67e827fa3bea6b118970aa72095bd5b8fe249c08123b5ed477bfaebb4a4e7441"
+    },
+    "prop_pit_building": {
+      "obj": "SharedAssets/Environment/prop_pit_building.obj",
+      "mtl": "SharedAssets/Environment/prop_pit_building.mtl",
+      "glb": "SharedAssets/Environment/prop_pit_building.glb",
+      "vertices": 924,
+      "triangles": 308,
+      "materials": [
+        "MAT_PitBuilding",
+        "MAT_Metal_Dark",
+        "MAT_Glass_Visor",
+        "MAT_Concrete_Wall"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -7.0,
+        0.0,
+        -28.5
+      ],
+      "bbox_max_rh": [
+        11.4,
+        21.8,
+        28.5
+      ],
+      "dimensions_m": [
+        18.4,
+        21.8,
+        57.0
+      ],
+      "obj_size_bytes": 81168,
+      "glb_size_bytes": 35360,
+      "obj_sha256": "61358679d3a1d6caab0385fce75e521922c93dd77d44a25b7f290ee0ccce028f",
+      "glb_sha256": "96272ced404848a33f952ad0c92f53319e53c64c0346688e414022ebb24eaf31"
+    },
+    "prop_tree_conifer_lod0": {
+      "obj": "SharedAssets/Environment/prop_tree_conifer_lod0.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_conifer_lod0.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_conifer_lod0.glb",
+      "vertices": 1116,
+      "triangles": 408,
+      "materials": [
+        "MAT_Tree_Bark",
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -2.9837,
+        0.0,
+        -2.8158
+      ],
+      "bbox_max_rh": [
+        2.9658,
+        12.1,
+        2.679
+      ],
+      "dimensions_m": [
+        5.9495,
+        12.1,
+        5.4948
+      ],
+      "obj_size_bytes": 98604,
+      "glb_size_bytes": 40440,
+      "obj_sha256": "438660391c3fa8818cfb3b023dacb9f7a5641162a53ef2e0d36571bccd46a734",
+      "glb_sha256": "e03fb40a4a10f1c2620c0ac6b394689d9c497e196ef5af5d7fc9f90d4a6fde07"
+    },
+    "prop_tree_conifer_lod1": {
+      "obj": "SharedAssets/Environment/prop_tree_conifer_lod1.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_conifer_lod1.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_conifer_lod1.glb",
+      "vertices": 220,
+      "triangles": 100,
+      "materials": [
+        "MAT_Tree_Bark",
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -3.027,
+        0.0,
+        -2.9974
+      ],
+      "bbox_max_rh": [
+        2.7679,
+        12.1,
+        2.9636
+      ],
+      "dimensions_m": [
+        5.7949,
+        12.1,
+        5.961
+      ],
+      "obj_size_bytes": 19828,
+      "glb_size_bytes": 9908,
+      "obj_sha256": "2211b41e531fcb2fb0a1e6c636574193c48f521d41baa80610e1a8a932a25d42",
+      "glb_sha256": "9625351dab01fdf4b476733b121d3e2796a5ca0d37d123e52d5dffa3b0fe8879"
+    },
+    "prop_tree_conifer_lod2": {
+      "obj": "SharedAssets/Environment/prop_tree_conifer_lod2.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_conifer_lod2.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_conifer_lod2.glb",
+      "vertices": 36,
+      "triangles": 12,
+      "materials": [
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -2.6,
+        0.0,
+        -2.2517
+      ],
+      "bbox_max_rh": [
+        2.6,
+        12.2,
+        2.2517
+      ],
+      "dimensions_m": [
+        5.2,
+        12.2,
+        4.5033
+      ],
+      "obj_size_bytes": 3280,
+      "glb_size_bytes": 2548,
+      "obj_sha256": "8e82b77a43bb2ad52bce88800d941736d7cffa37a5a33a7f42539d189d2ffc9a",
+      "glb_sha256": "a796d7d6e6ce1d352fda72fe18668f6b825770e2a401d29c9e51114c0db0bcb8"
+    },
+    "prop_tree_deciduous_lod0": {
+      "obj": "SharedAssets/Environment/prop_tree_deciduous_lod0.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_deciduous_lod0.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_deciduous_lod0.glb",
+      "vertices": 1020,
+      "triangles": 824,
+      "materials": [
+        "MAT_Tree_Bark",
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -3.7386,
+        -0.0156,
+        -3.6838
+      ],
+      "bbox_max_rh": [
+        3.636,
+        10.3529,
+        3.3946
+      ],
+      "dimensions_m": [
+        7.3747,
+        10.3685,
+        7.0785
+      ],
+      "obj_size_bytes": 107403,
+      "glb_size_bytes": 39884,
+      "obj_sha256": "93061f1d9dd67b37bbf8344ad47cd0903c01cc04591f05220df1ff7af9d00831",
+      "glb_sha256": "10b6042f0b92fe797380c5e90f58f942d2d282dc2bf63510c8423024c1df4f0d"
+    },
+    "prop_tree_deciduous_lod1": {
+      "obj": "SharedAssets/Environment/prop_tree_deciduous_lod1.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_deciduous_lod1.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_deciduous_lod1.glb",
+      "vertices": 256,
+      "triangles": 192,
+      "materials": [
+        "MAT_Tree_Bark",
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -3.7535,
+        -0.016,
+        -2.6043
+      ],
+      "bbox_max_rh": [
+        3.3518,
+        9.7277,
+        2.6905
+      ],
+      "dimensions_m": [
+        7.1053,
+        9.7438,
+        5.2948
+      ],
+      "obj_size_bytes": 25969,
+      "glb_size_bytes": 11636,
+      "obj_sha256": "a7b8ca2da39261f7f4bfe74e6b95266425401f84c48ebce3b928327a112f8448",
+      "glb_sha256": "8b8a27fe67d7b25177b33a3e7039ed7e386c0b29e1f05490c3ef2d64f998595e"
+    },
+    "prop_tree_deciduous_lod2": {
+      "obj": "SharedAssets/Environment/prop_tree_deciduous_lod2.obj",
+      "mtl": "SharedAssets/Environment/prop_tree_deciduous_lod2.mtl",
+      "glb": "SharedAssets/Environment/prop_tree_deciduous_lod2.glb",
+      "vertices": 36,
+      "triangles": 12,
+      "materials": [
+        "MAT_Tree_Foliage"
+      ],
+      "has_vertex_colors": false,
+      "bbox_min_rh": [
+        -3.4,
+        0.2,
+        -2.9445
+      ],
+      "bbox_max_rh": [
+        3.4,
+        10.6,
+        2.9445
+      ],
+      "dimensions_m": [
+        6.8,
+        10.4,
+        5.889
+      ],
+      "obj_size_bytes": 3288,
+      "glb_size_bytes": 2568,
+      "obj_sha256": "d56ce44adbce46f012d25eeeccbe31b318049b60367cd68dd5dba1cf23a35c2a",
+      "glb_sha256": "f59f5c23c3e2b7dbfc0fa6a836ebd9ed743021971b24e01461fa051aacb6e386"
+    }
+  },
+  "textures": {
+    "asphalt_albedo.png": {
+      "path": "SharedAssets/Textures/asphalt_albedo.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 3475180,
+      "sha256": "11189cc2831e22ee78574598cc96d248616d873318d1b210fcfb8351fc831cc1"
+    },
+    "asphalt_ao.png": {
+      "path": "SharedAssets/Textures/asphalt_ao.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "size_bytes": 1980176,
+      "sha256": "5e3adc6b2909ac7477b91b3443a133619335a0acfd029449dcc6281a87e08e97"
+    },
+    "asphalt_normal.png": {
+      "path": "SharedAssets/Textures/asphalt_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 7360678,
+      "sha256": "e7d867f6ad7e09946ba9cd3798f3e92ddc5a9283b2666c7653ebe7527d5ba95e"
+    },
+    "asphalt_puddle_mask.png": {
+      "path": "SharedAssets/Textures/asphalt_puddle_mask.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "size_bytes": 280997,
+      "sha256": "7998207aae1bdd14edb755b3b9da5f7e6fb0da44820fa6d1e4b26cfda74ef4c5"
+    },
+    "asphalt_roughness.png": {
+      "path": "SharedAssets/Textures/asphalt_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "size_bytes": 1507315,
+      "sha256": "a9d64b94ea3451862d3393106ff08c506839131191923902e10fd306d521896a"
+    },
+    "asphalt_rubber_mask.png": {
+      "path": "SharedAssets/Textures/asphalt_rubber_mask.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "size_bytes": 705915,
+      "sha256": "6cd3e0a06de07d44e151af018c896d4fee7ae26020f2eb4808d1c09afcdc709a"
+    },
+    "asphalt_ue_orm.png": {
+      "path": "SharedAssets/Textures/asphalt_ue_orm.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "size_bytes": 4056968,
+      "sha256": "dc9a454e2c29f8787b25dfe65282a69dfe8dd2a40e552f5b4c8925aab525cc5b"
+    },
+    "asphalt_unity_maskmap.png": {
+      "path": "SharedAssets/Textures/asphalt_unity_maskmap.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA",
+      "size_bytes": 7119096,
+      "sha256": "f46771c7da5f0c482e3ef920cfa666b02b05e6239cdf434f83455c604b6eb85f"
+    },
+    "brake_board_100.png": {
+      "path": "SharedAssets/Textures/brake_board_100.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 9883,
+      "sha256": "5cd15d1d55c9a877c3f263b657cd243764104fbfe2242752b24e8e9fa4a4dfb8"
+    },
+    "brake_board_150.png": {
+      "path": "SharedAssets/Textures/brake_board_150.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 12727,
+      "sha256": "0cd473543ad3c1d3f7c1e1ad9b164a7011d7e17611d9bedd5c64611637c4189b"
+    },
+    "brake_board_50.png": {
+      "path": "SharedAssets/Textures/brake_board_50.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 12810,
+      "sha256": "844321d5fee7d6b5bcd48700d1a7a73cd2e86b19b6f86e31594eb38a6bef6671"
+    },
+    "carbon_albedo.png": {
+      "path": "SharedAssets/Textures/carbon_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 33860,
+      "sha256": "a1697d036f2726522035ca02542a5db0ba590a45b2fc8885a9fcb2d05b1f7276"
+    },
+    "carbon_ao.png": {
+      "path": "SharedAssets/Textures/carbon_ao.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 12064,
+      "sha256": "9ffbc22805bbef17c0b6d11686aae9e8cc1fbe482126481caad99b32a487dc41"
+    },
+    "carbon_normal.png": {
+      "path": "SharedAssets/Textures/carbon_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 30785,
+      "sha256": "077cbd1fb0c22fa7e4e43e8b24120e859dd672bd016bb4a25edbe01543c39520"
+    },
+    "carbon_roughness.png": {
+      "path": "SharedAssets/Textures/carbon_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 12061,
+      "sha256": "625818c5c04022c608b0f21c5595f5f4b4488c431e10cb702fedef02f497754a"
+    },
+    "carbon_ue_orm.png": {
+      "path": "SharedAssets/Textures/carbon_ue_orm.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 30324,
+      "sha256": "f763d0f69db4cb1e4b1d6bc8de625367941ec2c7d3abeb5a0a52c1b8192d7f56"
+    },
+    "carbon_unity_maskmap.png": {
+      "path": "SharedAssets/Textures/carbon_unity_maskmap.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 57528,
+      "sha256": "c54712a861a0d29b4fc16ac488507d6ef0b21e65c478970ebe4d3f109cd7e00a"
+    },
+    "catchfence_albedo.png": {
+      "path": "SharedAssets/Textures/catchfence_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 41306,
+      "sha256": "cb362d7753ecf2f73bfaa4173cedf1479206a3e28a5b4ea40efd9f6e748aaf90"
+    },
+    "catchfence_alpha.png": {
+      "path": "SharedAssets/Textures/catchfence_alpha.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 10802,
+      "sha256": "45090ab7ddc5c797deb0b16cd159c2280126bcd2fd01ea648c55284b1c94b87f"
+    },
+    "concrete_wall_albedo.png": {
+      "path": "SharedAssets/Textures/concrete_wall_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 609144,
+      "sha256": "b53ec3ff4b8b70b88e0d31582c5c6c1c0f56ecacae9585a5091b6f89a7033cc7"
+    },
+    "concrete_wall_normal.png": {
+      "path": "SharedAssets/Textures/concrete_wall_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 657910,
+      "sha256": "d84974370c6cabd940df47c93fb66105aa659bb983a71cd0a33dce53da60ee17"
+    },
+    "concrete_wall_roughness.png": {
+      "path": "SharedAssets/Textures/concrete_wall_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 282235,
+      "sha256": "1eb87423330989db17cb45384d9ef86d72cfbc335b4316aa6ba189739cdeee69"
+    },
+    "foliage_albedo.png": {
+      "path": "SharedAssets/Textures/foliage_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 89816,
+      "sha256": "498ee1baa0431e4260b8a9f9852510d5c9f0f7b1fb30c99b4578323494170b09"
+    },
+    "foliage_alpha.png": {
+      "path": "SharedAssets/Textures/foliage_alpha.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 11362,
+      "sha256": "52809c391ab703134eabb42cbbe847df5543969a33a91d91ce049e1c2c50b59d"
+    },
+    "grass_albedo.png": {
+      "path": "SharedAssets/Textures/grass_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 791429,
+      "sha256": "0281873124e76b9d09c84935f8ecf154a6993366d5b0eefcff7a1c1b34031965"
+    },
+    "grass_normal.png": {
+      "path": "SharedAssets/Textures/grass_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 2061022,
+      "sha256": "e15614fc9282a3453c7484dd43f4406b39b38e2227eec97fdf2bc9389c1f7e79"
+    },
+    "grass_roughness.png": {
+      "path": "SharedAssets/Textures/grass_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 321963,
+      "sha256": "a57e2f68bef2410e8d8ffd5e068bc436131a5fec729881a8cd8715063f149b3d"
+    },
+    "gravel_albedo.png": {
+      "path": "SharedAssets/Textures/gravel_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 1107138,
+      "sha256": "dc5950326286ee8018794ed7d4f5c897e3c7e243b41685a38e9e393bbaf49c3c"
+    },
+    "gravel_normal.png": {
+      "path": "SharedAssets/Textures/gravel_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 1730251,
+      "sha256": "2ae762fb2f8f7c6034a4f86025dfc42e6b36a3188bb689ee2c01b9cd1610c438"
+    },
+    "gravel_roughness.png": {
+      "path": "SharedAssets/Textures/gravel_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 293780,
+      "sha256": "c0f1cd6defc77d5f2a25362db5bf9281c62efa0c25a4223523ea0ba40a10ad65"
+    },
+    "guardrail_albedo.png": {
+      "path": "SharedAssets/Textures/guardrail_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 512373,
+      "sha256": "20260f0469f613358920a882b5eb6a8f6f1a66d459b04ae6c1286cef6b867a15"
+    },
+    "guardrail_metallic.png": {
+      "path": "SharedAssets/Textures/guardrail_metallic.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 160140,
+      "sha256": "d89ecbda98866cc91a4df999c1d2c6a9b9ea12ce9c887027823c153e8bec8b57"
+    },
+    "guardrail_normal.png": {
+      "path": "SharedAssets/Textures/guardrail_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 325801,
+      "sha256": "99d907c2489f61a4b3fbfb87e5119f4b45f5fa913028e7cf19e0b98ad3abe6fc"
+    },
+    "guardrail_roughness.png": {
+      "path": "SharedAssets/Textures/guardrail_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 213419,
+      "sha256": "6d0f7db2b7bec2ec30eb371e2e1e3c67eed07fa2feed6610a639fa0c6d3610b1"
+    },
+    "kerb_albedo.png": {
+      "path": "SharedAssets/Textures/kerb_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 474454,
+      "sha256": "b5621b80f8def601d5403b184e776bc0e4b2c99811fb28bfbceae5145b88c09d"
+    },
+    "kerb_normal.png": {
+      "path": "SharedAssets/Textures/kerb_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 238064,
+      "sha256": "5143875eb487b8d1795ba2506017941c9f31345d79eb8109c5ada075b821ec27"
+    },
+    "kerb_roughness.png": {
+      "path": "SharedAssets/Textures/kerb_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 197920,
+      "sha256": "7809bfc446aa41d4f500467ae3075757c120b9d6832fd473765e229efe95a083"
+    },
+    "pit_building_albedo.png": {
+      "path": "SharedAssets/Textures/pit_building_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 142791,
+      "sha256": "c9f8b94fb88ef965507d5014d018b73f85a8688cfcf5e8fb844bb917a7b3a63a"
+    },
+    "pit_building_emissive.png": {
+      "path": "SharedAssets/Textures/pit_building_emissive.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 4530,
+      "sha256": "19aced1d71d51f7b5915624bfcf9c16016fd52ba74138b71f22f5f207905b1c7"
+    },
+    "pit_building_normal.png": {
+      "path": "SharedAssets/Textures/pit_building_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 89426,
+      "sha256": "b0481d630631d8526e6f71a74c7927cf29efc3f746c0c593ea305bc76c01eca9"
+    },
+    "pit_building_roughness.png": {
+      "path": "SharedAssets/Textures/pit_building_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 94967,
+      "sha256": "f5f18c23a137b44f3b13f7de5038a847e9c9421ad2b686639f5282d53f8bd783"
+    },
+    "sky_night_race.hdr": {
+      "width": 2048,
+      "height": 1024,
+      "max_luminance": 2.844,
+      "mean_luminance": 0.0248,
+      "size_bytes": 8523915,
+      "path": "SharedAssets/Textures/sky_night_race.hdr",
+      "sha256": "2b0796164112fbb7a8bec179a4ca6e7a4bea96ffd0ffc10b80d4524f49547067"
+    },
+    "sky_night_race.png": {
+      "path": "SharedAssets/Textures/sky_night_race.png",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 20123,
+      "sha256": "95da555e9d5106f6a7f52f3a0a5d60023ca29d957f4f0ae7b370c0b3c22728c0"
+    },
+    "sky_overcast_wet.hdr": {
+      "width": 2048,
+      "height": 1024,
+      "max_luminance": 4.469,
+      "mean_luminance": 0.5462,
+      "size_bytes": 8523915,
+      "path": "SharedAssets/Textures/sky_overcast_wet.hdr",
+      "sha256": "128a68511d06530ec765b4ae9e339d22cef4dfc6ae7ffa0aeb5b4a79a0cad7ba"
+    },
+    "sky_overcast_wet.png": {
+      "path": "SharedAssets/Textures/sky_overcast_wet.png",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 74716,
+      "sha256": "11ee61da8304b3b477001ebb638c2e4274bd03e90026be219b48e26b29673a14"
+    },
+    "sky_sunny_noon.hdr": {
+      "width": 2048,
+      "height": 1024,
+      "max_luminance": 182.0,
+      "mean_luminance": 1.0446,
+      "size_bytes": 8523915,
+      "path": "SharedAssets/Textures/sky_sunny_noon.hdr",
+      "sha256": "b12c02e050c2c35fb7c246f1ea35d8451b88328fd8c49a5bafab4cd2e21172f1"
+    },
+    "sky_sunny_noon.png": {
+      "path": "SharedAssets/Textures/sky_sunny_noon.png",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 46523,
+      "sha256": "267a9f055b9507c1809658c0308fe143b3bb11ef6480887e28ae7f1d3d322bd7"
+    },
+    "sky_sunset_dusk.hdr": {
+      "width": 2048,
+      "height": 1024,
+      "max_luminance": 115.5,
+      "mean_luminance": 0.3864,
+      "size_bytes": 8523915,
+      "path": "SharedAssets/Textures/sky_sunset_dusk.hdr",
+      "sha256": "bf92f8762d2dcb8ebc91f5d011c195a1dc938983b9fd0805b79e4ce62df69da7"
+    },
+    "sky_sunset_dusk.png": {
+      "path": "SharedAssets/Textures/sky_sunset_dusk.png",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "size_bytes": 143906,
+      "sha256": "6f7f944ba037e557d9575691ff3bde5ed70bf53ca9ec199e273206d022791016"
+    },
+    "sponsor_atlas.png": {
+      "path": "SharedAssets/Textures/sponsor_atlas.png",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 90491,
+      "sha256": "6bc5dc96d144ca3d2064fc34d9b5e1046624d78f7a69d6200e99ad25b140a9c6"
+    },
+    "tire_albedo.png": {
+      "path": "SharedAssets/Textures/tire_albedo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 421044,
+      "sha256": "0b7bac9119ce3a1ad372949a99ae53849529bd69f9735557b3395acdda4f1283"
+    },
+    "tire_normal.png": {
+      "path": "SharedAssets/Textures/tire_normal.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 1345366,
+      "sha256": "187c9fa5f9f2a31bb9e5e55690c1d9efafacfc6356b31ca2b7dd477ef0228756"
+    },
+    "tire_roughness.png": {
+      "path": "SharedAssets/Textures/tire_roughness.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "size_bytes": 169535,
+      "sha256": "ba3f67f987cfb6fd04ef550d76d74ad9597d512d5a2b7fa0065e7497e96d46ca"
+    },
+    "tire_ue_orm.png": {
+      "path": "SharedAssets/Textures/tire_ue_orm.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "size_bytes": 674848,
+      "sha256": "6382af57cb2a06f1a8e3611997645167641345bcdc2e68a2ddae2c44561d3dc1"
+    },
+    "tire_unity_maskmap.png": {
+      "path": "SharedAssets/Textures/tire_unity_maskmap.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "size_bytes": 1129131,
+      "sha256": "92464e0775cc7f9abb31adf1b4a8f3a0511bc1b6323ad67d85c9c6f99f3fcbd3"
+    }
+  },
+  "previews": [
+    "SharedAssets/Previews/car_multiview_preview.png",
+    "SharedAssets/Previews/circuit_layout_and_telemetry_preview.png",
+    "SharedAssets/Previews/textures_and_skies_contact_sheet.png"
+  ]
+}
