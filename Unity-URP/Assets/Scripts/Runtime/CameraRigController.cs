@@ -22,6 +22,7 @@ namespace FormulaBenchmark.URP
         private string m_ActiveCameraId = "tcam";
         private CameraPresetData m_ActivePreset;
         private bool m_InteractiveHotkeysEnabled;
+        private bool m_ConfigLoaded;
 
         public string ActiveCameraId => m_ActiveCameraId;
         public Camera TargetCamera => targetCamera;
@@ -31,7 +32,7 @@ namespace FormulaBenchmark.URP
             EnsureInitialized();
         }
 
-        public void EnsureInitialized()
+        private void EnsureConfigLoaded()
         {
             if (targetCamera == null)
             {
@@ -45,7 +46,16 @@ namespace FormulaBenchmark.URP
             {
                 m_Config = CameraConfigData.LoadDefaultOrFile();
             }
-            if (m_ActivePreset == null)
+            m_ConfigLoaded = true;
+        }
+
+        public void EnsureInitialized()
+        {
+            if (!m_ConfigLoaded || m_Config == null || targetCamera == null)
+            {
+                EnsureConfigLoaded();
+            }
+            if (m_ActivePreset == null && m_Config != null)
             {
                 SetCameraMode(m_Config.primary_benchmark_camera);
             }
@@ -58,7 +68,7 @@ namespace FormulaBenchmark.URP
 
         public void SetCameraMode(string cameraId)
         {
-            EnsureInitialized();
+            EnsureConfigLoaded();
             if (string.IsNullOrEmpty(cameraId))
             {
                 cameraId = m_Config.primary_benchmark_camera;

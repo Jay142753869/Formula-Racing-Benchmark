@@ -94,6 +94,10 @@ namespace FormulaBenchmark.URP.Editor
                 {
                     SetupProject();
                 }
+                else
+                {
+                    SanitizeAssetsForReleaseBuild();
+                }
 
                 string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
                 string buildDir = Path.Combine(repoRoot, "Builds", "Unity-URP");
@@ -229,16 +233,202 @@ namespace FormulaBenchmark.URP.Editor
                     instProp.enumValueIndex = keepAllIdx;
                 }
 
+                // Never put "Universal Render Pipeline/Lit" in AlwaysIncludedShaders:
+                // Unity 6 rejects builds with >7M unstripped URP/Lit variants. Scene materials already pull stripped URP/Lit variants.
+                RemoveAlwaysIncludedShader(gfxSo, "Universal Render Pipeline/Lit");
                 EnsureAlwaysIncludedShaders(gfxSo, new[]
                 {
                     "FormulaBenchmark/AsphaltURP",
                     "FormulaBenchmark/CarPaintURP",
                     "FormulaBenchmark/CarbonURP",
-                    "Universal Render Pipeline/Lit",
-                    "Skybox/Panoramic"
+                    "Skybox/Panoramic",
+                    "Hidden/CubeCopy",
+                    "Hidden/CubeBlur",
+                    "Hidden/CubeBlend"
                 });
 
                 gfxSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SanitizeAssetsForReleaseBuild()
+        {
+            // Ensure URP/Lit is not in AlwaysIncludedShaders, include built-in CubeCopy/Blur/Blend for Reflection Probes,
+            // and strip unused URP asset variant flags.
+            UnityEngine.Object[] gfxAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (gfxAssets != null && gfxAssets.Length > 0)
+            {
+                var gfxSo = new SerializedObject(gfxAssets[0]);
+                RemoveAlwaysIncludedShader(gfxSo, "Universal Render Pipeline/Lit");
+                EnsureAlwaysIncludedShaders(gfxSo, new[]
+                {
+                    "Hidden/CubeCopy",
+                    "Hidden/CubeBlur",
+                    "Hidden/CubeBlend"
+                });
+                gfxSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Ensure Both Input Handlers (Legacy + Input System) so interactive double-click hotkeys work in Unity 6
+            UnityEngine.Object[] psAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (psAssets != null && psAssets.Length > 0)
+            {
+                var psSo = new SerializedObject(psAssets[0]);
+                SerializedProperty inputProp = psSo.FindProperty("activeInputHandler");
+                if (inputProp != null && inputProp.propertyType == SerializedPropertyType.Integer)
+                {
+                    inputProp.intValue = 2; // Both
+                }
+                psSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            string[] urpAssets =
+            {
+                $"{SettingsRoot}/URP_Performance.asset",
+                $"{SettingsRoot}/URP_Balanced.asset",
+                $"{SettingsRoot}/URP_Quality.asset",
+                $"{SettingsRoot}/URP_Ultra.asset"
+            };
+            foreach (string assetPath in urpAssets)
+            {
+                UniversalRenderPipelineAsset urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+                if (urpAsset == null) continue;
+                var so = new SerializedObject(urpAsset);
+                SetBoolProp(so, "m_SupportsLightCookies", false);
+                SetBoolProp(so, "m_SupportsTerrainHoles", false);
+                SetBoolProp(so, "m_MixedLightingSupported", false);
+                SetBoolProp(so, "m_EnableLODCrossFade", false);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(urpAsset);
+            }
+
+            // Ensure CatchFence & TreeFoliage use double-sided AlphaClip cutout, GlassVisor uses transparency,
+            // and 50/100/150m brake boards bind their crisp generated textures.
+            ConfigureAlphaClipMaterial($"{MaterialsRoot}/MAT_CatchFence.mat", 0.45f);
+            ConfigureAlphaClipMaterial($"{MaterialsRoot}/MAT_Tree_Foliage.mat", 0.45f);
+            ConfigureTransparentGlassMaterial($"{MaterialsRoot}/MAT_Glass_Visor.mat");
+            BindBrakeBoardTexture($"{MaterialsRoot}/MAT_BrakeBoard_50.mat", "brake_board_50");
+            BindBrakeBoardTexture($"{MaterialsRoot}/MAT_BrakeBoard_100.mat", "brake_board_100");
+            BindBrakeBoardTexture($"{MaterialsRoot}/MAT_BrakeBoard_150.mat", "brake_board_150");
+
+            // Fix steering wheel mount (asset_manifest.json: [0, 0.50, 0.54], -14 deg) and left-wheel 180-deg outward mirroring
+            SanitizeCarPrefab();
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BindBrakeBoardTexture(string matPath, string key)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) return;
+            Texture2D tex = FindImportedTexture(key, "albedo");
+            if (tex == null) tex = FindImportedTexture(key);
+            if (tex != null && mat.HasProperty("_BaseMap"))
+            {
+                mat.SetTexture("_BaseMap", tex);
+                mat.SetColor("_BaseColor", Color.white);
+                EditorUtility.SetDirty(mat);
+            }
+        }
+
+        private static void SanitizeCarPrefab()
+        {
+            if (!File.Exists(CarPrefabPath)) return;
+            GameObject prefabRoot = PrefabUtility.LoadPrefabContents(CarPrefabPath);
+            if (prefabRoot == null) return;
+            try
+            {
+                FormulaCarController ctrl = prefabRoot.GetComponent<FormulaCarController>();
+                if (ctrl != null)
+                {
+                    if (ctrl.steeringWheelTransform != null)
+                    {
+                        ctrl.steeringWheelTransform.localPosition = new Vector3(0.0f, 0.50f, 0.54f);
+                        ctrl.steeringWheelTransform.localRotation = Quaternion.Euler(-14.0f, 0.0f, 0.0f);
+                    }
+                    MirrorLeftWheelChildren(ctrl.frontLeftWheelMesh);
+                    MirrorLeftWheelChildren(ctrl.rearLeftWheelMesh);
+                }
+
+                LODGroup lg = prefabRoot.GetComponent<LODGroup>();
+                if (lg != null)
+                {
+                    lg.fadeMode = LODFadeMode.None;
+                    lg.animateCrossFading = false;
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(prefabRoot, CarPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
+        private static void MirrorLeftWheelChildren(Transform spinRoot)
+        {
+            if (spinRoot == null) return;
+            for (int i = 0; i < spinRoot.childCount; i++)
+            {
+                Transform child = spinRoot.GetChild(i);
+                child.localRotation = Quaternion.Euler(0.0f, 180.0f, 0.0f);
+            }
+        }
+
+        private static void SetBoolProp(SerializedObject so, string propName, bool val)
+        {
+            SerializedProperty p = so.FindProperty(propName);
+            if (p != null && p.propertyType == SerializedPropertyType.Boolean)
+            {
+                p.boolValue = val;
+            }
+        }
+
+        private static void ConfigureAlphaClipMaterial(string matPath, float cutoff)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) return;
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 1f);
+            if (mat.HasProperty("_Cutoff")) mat.SetFloat("_Cutoff", cutoff);
+            if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", 0f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(mat);
+        }
+
+        private static void ConfigureTransparentGlassMaterial(string matPath)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) return;
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            if (mat.HasProperty("_BaseColor"))
+            {
+                Color c = mat.GetColor("_BaseColor");
+                c.a = Mathf.Clamp(c.a, 0.25f, 0.55f);
+                mat.SetColor("_BaseColor", c);
+            }
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+        }
+
+        private static void RemoveAlwaysIncludedShader(SerializedObject gfxSo, string shaderName)
+        {
+            SerializedProperty prop = gfxSo.FindProperty("m_AlwaysIncludedShaders");
+            if (prop == null || !prop.isArray) return;
+            for (int i = prop.arraySize - 1; i >= 0; i--)
+            {
+                Shader s = prop.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+                if (s != null && string.Equals(s.name, shaderName, StringComparison.Ordinal))
+                {
+                    prop.DeleteArrayElementAtIndex(i);
+                }
             }
         }
 

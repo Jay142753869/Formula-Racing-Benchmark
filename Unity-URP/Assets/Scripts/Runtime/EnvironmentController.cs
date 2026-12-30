@@ -154,11 +154,12 @@ namespace FormulaBenchmark.URP
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = preset.ambient_color_rgb * 1.15f;
-            RenderSettings.ambientEquatorColor = preset.ambient_color_rgb * 0.85f;
-            RenderSettings.ambientGroundColor = preset.ambient_color_rgb * 0.35f;
-            RenderSettings.ambientIntensity = preset.sky_intensity_multiplier * m_AmbientIntensityScale;
-            RenderSettings.reflectionIntensity = Mathf.Clamp(preset.sky_intensity_multiplier, 0.2f, 1.0f);
+            float ambientBoost = preset.track_lights_on ? 1.85f : (m_ActiveWeatherId == "sunset_dusk" ? 1.55f : 1.15f);
+            RenderSettings.ambientSkyColor = preset.ambient_color_rgb * ambientBoost;
+            RenderSettings.ambientEquatorColor = preset.ambient_color_rgb * (ambientBoost * 0.80f);
+            RenderSettings.ambientGroundColor = preset.ambient_color_rgb * (ambientBoost * 0.42f);
+            RenderSettings.ambientIntensity = Mathf.Max(preset.sky_intensity_multiplier, preset.track_lights_on ? 0.35f : 0.75f) * m_AmbientIntensityScale;
+            RenderSettings.reflectionIntensity = Mathf.Clamp(preset.sky_intensity_multiplier, 0.35f, 1.0f);
 
             // 3. Distance Atmospheric Fog
             RenderSettings.fog = preset.fog_enabled;
@@ -263,11 +264,11 @@ namespace FormulaBenchmark.URP
                     fl.enabled = preset.track_lights_on;
                     fl.type = LightType.Spot;
                     fl.color = floodColor;
-                    fl.intensity = preset.floodlight_urp_intensity;
-                    fl.range = preset.floodlight_range_m;
-                    fl.spotAngle = preset.floodlight_spot_angle_deg;
-                    fl.innerSpotAngle = preset.floodlight_spot_angle_deg * 0.6f;
-                    // Keep primary floodlights shadowless or selective for 60+ FPS Forward+ multi-light scaling
+                    // URP SpotLights use inverse-square falloff; scale tower intensity cleanly for 15-22m mounting height
+                    fl.intensity = preset.floodlight_urp_intensity * 10.0f;
+                    fl.range = Mathf.Max(preset.floodlight_range_m, 85.0f);
+                    fl.spotAngle = Mathf.Max(preset.floodlight_spot_angle_deg, 96.0f);
+                    fl.innerSpotAngle = fl.spotAngle * 0.55f;
                     fl.shadows = LightShadows.None;
                 }
             }

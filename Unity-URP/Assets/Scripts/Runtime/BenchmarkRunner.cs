@@ -295,20 +295,41 @@ namespace FormulaBenchmark.URP
             float dist = hero != null ? hero.TrackDistanceM : 0f;
             int sector = hero != null ? hero.CurrentSectorId : 0;
 
-            GUI.Box(new Rect(14, 14, 420, 148), "Formula-Racing-Benchmark | Unity 6 URP");
-            GUI.Label(new Rect(24, 38, 400, 22), $"FPS: {m_SmoothedFps:F1}   Speed: {speed:F0} km/h   Dist: {dist:F0}m (S{sector})");
-            GUI.Label(new Rect(24, 60, 400, 22), $"Cars: {(raceGridManager != null ? raceGridManager.ActiveCarCount : 0)}   Cam: {cam}   Weather: {weather}");
-            GUI.Label(new Rect(24, 82, 400, 22), $"Quality: {qual}   Ablation: {ablat}   Manual(M): {(hero != null && hero.IsManualMode ? "ON" : "OFF")}");
-            GUI.Label(new Rect(24, 106, 400, 22), "Keys: [1-5/C] Cam | [F1-F4] Weather | [F5-F8] Quality | [M] Drive");
+            GUI.Box(new Rect(14, 14, 470, 152), "Formula-Racing-Benchmark | Unity 6 URP");
+            GUI.Label(new Rect(24, 38, 450, 22), $"FPS: {m_SmoothedFps:F1}   Speed: {speed:F0} km/h   Dist: {dist:F0}m (S{sector})");
+            GUI.Label(new Rect(24, 60, 450, 22), $"Cars: {(raceGridManager != null ? raceGridManager.ActiveCarCount : 0)}   Cam: {cam}   Weather: {weather}");
+            GUI.Label(new Rect(24, 82, 450, 22), $"Quality: {qual}   Ablation: {ablat}   Manual(M): {(hero != null && hero.IsManualMode ? "ON" : "OFF")}");
+            GUI.Label(new Rect(24, 106, 450, 22), "Keys: [1-5/C] Cam | [F1-F4] Weather | [F5-F8] Quality | [N] Cars | [M] Drive | [H] HUD | [Esc] Quit");
             if (!string.IsNullOrEmpty(m_StatusBanner))
             {
-                GUI.Label(new Rect(24, 128, 400, 22), m_StatusBanner);
+                GUI.Label(new Rect(24, 128, 450, 22), m_StatusBanner);
             }
         }
 
         private void HandleInteractiveHotkeys()
         {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                QuitApplication(0);
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.H))
+            {
+                showInteractiveHud = !showInteractiveHud;
+            }
+
             cameraRigController?.HandleInteractiveInput();
+
+            if (Input.GetKeyDown(KeyCode.N) && raceGridManager != null)
+            {
+                int current = raceGridManager.ActiveCarCount;
+                int next = current < 5 ? 5 : (current < 10 ? 10 : (current < 22 ? 22 : 1));
+                string scen = next == 1 ? "single_tt" : (next == 5 ? "pack_5" : (next == 10 ? "pack_10" : "grid_22"));
+                float dist = raceGridManager.HeroCar != null ? raceGridManager.HeroCar.TrackDistanceM : 0f;
+                raceGridManager.SpawnScenarioGrid(scen, next, dist, true);
+                m_StatusBanner = $"Grid switched to {next} car(s) ({scen})";
+            }
 
             if (Input.GetKeyDown(KeyCode.F1)) environmentController?.ApplyWeather("sunny_noon");
             else if (Input.GetKeyDown(KeyCode.F2)) environmentController?.ApplyWeather("sunset_dusk");
@@ -685,7 +706,9 @@ namespace FormulaBenchmark.URP
                 : m_Args.outputDir;
 
             string folderName = Path.GetFileName(baseOut.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-            string shotsDir = (!string.IsNullOrEmpty(folderName) && folderName.IndexOf("screenshot", StringComparison.OrdinalIgnoreCase) >= 0)
+            string shotsDir = (!string.IsNullOrEmpty(baseOut) &&
+                (baseOut.IndexOf("screenshot", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 (!string.IsNullOrEmpty(folderName) && folderName.IndexOf("shots", StringComparison.OrdinalIgnoreCase) >= 0)))
                 ? baseOut
                 : Path.Combine(baseOut, "screenshots");
 
