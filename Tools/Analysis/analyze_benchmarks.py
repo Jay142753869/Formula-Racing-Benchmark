@@ -34,6 +34,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from Analysis.batch_evidence import Batch, require
+
+
 ENGINES: List[Tuple[str, str, str]] = [
     ("unity_urp", "Unity 6 URP", "#0284c7"),
     ("unity_hdrp", "Unity 6 HDRP", "#7c3aed"),
@@ -45,17 +49,17 @@ ENGINE_COLORS: Dict[str, str] = {k: color for k, _, color in ENGINES}
 
 METRIC_SEMANTICS_NOTES: Dict[str, str] = {
     "unity_urp": (
-        "FPS/FrameTime/Stutter from external PresentMon (apples-to-apples). "
+        "FPS/FrameTime/Stutter from external PresentMon. "
         "Draw Calls = Unity Batches/SetPass Calls; Triangles = Unity Triangles Count; "
         "CPU/GPU internal times from ProfilerRecorder."
     ),
     "unity_hdrp": (
-        "FPS/FrameTime/Stutter from external PresentMon (apples-to-apples). "
+        "FPS/FrameTime/Stutter from external PresentMon. "
         "Draw Calls = Unity Batches/SetPass Calls; Triangles = Unity Triangles Count; "
         "CPU/GPU internal times from ProfilerRecorder."
     ),
     "ue5": (
-        "FPS/FrameTime/Stutter from external PresentMon (apples-to-apples). "
+        "FPS/FrameTime/Stutter from external PresentMon. "
         "Draw Calls = GNumDrawCallsRHI; Triangles = GNumPrimitivesDrawnRHI "
         "(CAUTION: when Nanite is enabled in Quality/Ultra tiers, RHI Primitives are NOT "
         "equivalent to traditional triangle counts and must NOT be compared 1:1 with Unity). "
@@ -175,7 +179,7 @@ def parse_system_telemetry_csv(csv_path: Path) -> Dict[str, Optional[float]]:
 
     def _stats(col: str) -> Tuple[Optional[float], Optional[float]]:
         arr = _to_float_series(df, col)
-        if arr is None or len(arr) == 0:
+        if arr is None or len(arr) != len(df) or not np.all(np.isfinite(arr) & (arr >= 0)):
             return None, None
         return float(np.mean(arr)), float(np.max(arr))
 
@@ -191,8 +195,8 @@ def parse_system_telemetry_csv(csv_path: Path) -> Dict[str, Optional[float]]:
     return {
         "vram_mean_mb": vram_mean,
         "vram_peak_mb": vram_peak,
-        "ram_mean_mb": proc_ram_mean if proc_ram_mean is not None else sys_ram_mean,
-        "ram_peak_mb": proc_ram_peak if proc_ram_peak is not None else sys_ram_peak,
+        "ram_mean_mb": proc_ram_mean,
+        "ram_peak_mb": proc_ram_peak,
         "sys_ram_mean_mb": sys_ram_mean,
         "sys_ram_peak_mb": sys_ram_peak,
         "gpu_util_mean_pct": gpu_util_mean,
@@ -255,107 +259,63 @@ def compute_frame_metrics(
 
 
 def analyze_single_run_dir(
-    run_dir: Path,
-    stutter_threshold_ms: float = 33.33,
-    stutter_spike_factor: float = 2.0,
-) -> Optional[Dict[str, Any]]:
-    """Analyze a single run directory containing presentmon.csv / engine_frames.csv / system_telemetry.csv."""
-    if not run_dir.is_dir():
-        return None
+    run_dir: Path, meta: dict, stutter_threshold_ms: float, stutter_spike_factor: float,
+) -> Dict[str, Any]:
+    """Analyze validated, cropped PresentMon frames only. Engine counters are diagnostics."""
+    from Benchmark.validate_capture import validate_capture
 
-    pm_path = run_dir / "presentmon.csv"
-    eng_path = run_dir / "engine_frames.csv"
-    tel_path = run_dir / "system_telemetry.csv"
-    sum_path = run_dir / "run_summary.json"
+    ft = np.asarray(validate_capture(run_dir, meta), dtype=float)
+    if ft.ndim != 1 or not len(ft) or not np.all(np.isfinite(ft) & (ft > 0)):
+        raise ValueError("Invalid PresentMon window")
+    metrics = compute_frame_metrics(ft, stutter_threshold_ms, stutter_spike_factor)
+    eng = parse_engine_frames_csv(run_dir / "engine_frames.csv")
+    tel = parse_system_telemetry_csv(run_dir / "system_telemetry_window.csv")
 
-    pm_data = parse_presentmon_csv(pm_path) if pm_path.is_file() and pm_path.stat().st_size > 0 else None
-    eng_data = parse_engine_frames_csv(eng_path) if eng_path.is_file() and eng_path.stat().st_size > 0 else None
-    tel_data = parse_system_telemetry_csv(tel_path) if tel_path.is_file() and tel_path.stat().st_size > 0 else None
-    run_summary: Dict[str, Any] = {}
-    if sum_path.is_file() and sum_path.stat().st_size > 0:
-        try:
-            run_summary = json.loads(sum_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            run_summary = {}
+    def counter(name: str, reducer=np.mean) -> Optional[float]:
+        values = eng[name]
+        if (values is None or len(values) != len(eng["frame_times_ms"])
+                or not np.all(np.isfinite(values) & (values > 0))):
+            return None
+        return float(reducer(values))
 
-    if pm_data is not None and len(pm_data["frame_times_ms"]) > 0:
-        ft = pm_data["frame_times_ms"]
-        ts = pm_data["timestamps_s"]
-        ft_source = pm_data["format"]
-    elif eng_data is not None and eng_data["frame_times_ms"] is not None and len(eng_data["frame_times_ms"]) > 0:
-        ft = eng_data["frame_times_ms"]
-        ts = eng_data["timestamps_s"]
-        ft_source = "engine_internal_fallback"
-    else:
-        return None
-
-    metrics = compute_frame_metrics(
-        ft,
-        stutter_threshold_ms=stutter_threshold_ms,
-        stutter_spike_factor=stutter_spike_factor,
-    )
-
-    # CPU & GPU frame times
-    cpu_time_ms: Optional[float] = None
-    gpu_time_ms: Optional[float] = None
-    render_thread_ms: Optional[float] = None
-    draw_calls_mean: Optional[float] = None
-    triangles_mean: Optional[float] = None
-
-    if eng_data is not None:
-        if eng_data["cpu_time_ms"] is not None:
-            cpu_time_ms = float(np.mean(eng_data["cpu_time_ms"]))
-        if eng_data["gpu_time_ms"] is not None:
-            gpu_time_ms = float(np.mean(eng_data["gpu_time_ms"]))
-        if eng_data["render_thread_ms"] is not None:
-            render_thread_ms = float(np.mean(eng_data["render_thread_ms"]))
-        if eng_data["draw_calls"] is not None:
-            draw_calls_mean = float(np.mean(eng_data["draw_calls"]))
-        if eng_data["triangles"] is not None:
-            triangles_mean = float(np.mean(eng_data["triangles"]))
-
-    if cpu_time_ms is None and pm_data is not None and pm_data["cpu_busy_ms"] is not None:
-        cpu_time_ms = float(np.mean(pm_data["cpu_busy_ms"]))
-    if gpu_time_ms is None and pm_data is not None and pm_data["gpu_busy_ms"] is not None:
-        gpu_time_ms = float(np.mean(pm_data["gpu_busy_ms"]))
-
-    # VRAM / RAM / GPU temp / util
-    vram_peak_mb: Optional[float] = tel_data["vram_peak_mb"] if tel_data else None
-    vram_mean_mb: Optional[float] = tel_data["vram_mean_mb"] if tel_data else None
-    ram_peak_mb: Optional[float] = tel_data["ram_peak_mb"] if tel_data else None
-    ram_mean_mb: Optional[float] = tel_data["ram_mean_mb"] if tel_data else None
-    gpu_temp_peak_c: Optional[float] = tel_data["gpu_temp_peak_c"] if tel_data else None
-    gpu_util_mean_pct: Optional[float] = tel_data["gpu_util_mean_pct"] if tel_data else None
-    gpu_power_mean_w: Optional[float] = tel_data["gpu_power_mean_w"] if tel_data else None
-
-    if eng_data is not None:
-        if vram_peak_mb is None and eng_data["vram_mb"] is not None:
-            vram_peak_mb = float(np.max(eng_data["vram_mb"]))
-            vram_mean_mb = float(np.mean(eng_data["vram_mb"]))
-        if ram_peak_mb is None and eng_data["ram_mb"] is not None:
-            ram_peak_mb = float(np.max(eng_data["ram_mb"]))
-            ram_mean_mb = float(np.mean(eng_data["ram_mb"]))
-
+    metrics.update(tel)
     metrics.update({
         "run_dir": str(run_dir),
-        "frame_time_source": ft_source,
-        "cpu_time_ms": cpu_time_ms,
-        "gpu_time_ms": gpu_time_ms,
-        "render_thread_ms": render_thread_ms,
-        "draw_calls_mean": draw_calls_mean,
-        "triangles_mean": triangles_mean,
-        "vram_peak_mb": vram_peak_mb,
-        "vram_mean_mb": vram_mean_mb,
-        "ram_peak_mb": ram_peak_mb,
-        "ram_mean_mb": ram_mean_mb,
-        "gpu_temp_peak_c": gpu_temp_peak_c,
-        "gpu_util_mean_pct": gpu_util_mean_pct,
-        "gpu_power_mean_w": gpu_power_mean_w,
-        "scene_load_time_s": run_summary.get("scene_load_time_s"),
-        "shader_compile_time_s": run_summary.get("shader_compile_time_s"),
+        "run_id": meta["run_id"],
+        "frame_time_source": meta["source"],
+        "cpu_time_ms": counter("cpu_time_ms"),
+        "gpu_time_ms": counter("gpu_time_ms"),
+        "render_thread_ms": counter("render_thread_ms"),
+        "draw_calls_mean": counter("draw_calls"),
+        "triangles_mean": counter("triangles"),
+        "engine_vram_peak_mb": counter("vram_mb", np.max),
+        "engine_ram_peak_mb": counter("ram_mb", np.max),
         "_series_ft_ms": ft,
-        "_series_t_s": ts,
+        "_series_t_s": np.cumsum(ft) / 1000.0,
     })
+    if meta["suite"] == "ablation":
+        summary = json.loads((run_dir / "run_summary.json").read_text(encoding="utf-8-sig"))
+        evidence = summary.get("ablation_evidence")
+        if evidence is None:
+            # A manual frame inspection may be recorded without touching sealed data.
+            review_path = run_dir / "ablation_review.json"
+            review = json.loads(review_path.read_text(encoding="utf-8-sig"))
+            require(review, {"run_id": meta["run_id"], "summary_sha256": meta["sha256"]["run_summary.json"]})
+            from Benchmark.validate_capture import digest
+            artifact = run_dir / "feature_capture.png"
+            if not review.get("reviewer") or digest(artifact) != review.get("capture_sha256"):
+                raise ValueError("Unbound ablation review")
+            from PIL import Image
+            with Image.open(artifact) as frame:
+                if frame.format != "PNG":
+                    raise ValueError("Invalid feature capture")
+                frame.verify()
+            evidence = review["ablation_evidence"]
+        require(evidence, {"verified": True, "flag": meta["config"]["ablation"]})
+        actual = evidence["effective_features"]
+        if not isinstance(actual, dict) or not actual or not all(type(v) is bool for v in actual.values()):
+            raise ValueError("Missing effective feature states")
+        metrics["_evidence"] = evidence
     return metrics
 
 
@@ -377,6 +337,9 @@ AGGREGATED_METRIC_KEYS = [
     "vram_mean_mb",
     "ram_peak_mb",
     "ram_mean_mb",
+    "engine_vram_peak_mb",
+    "engine_ram_peak_mb",
+    "sys_ram_peak_mb",
     "gpu_temp_peak_c",
     "gpu_util_mean_pct",
     "gpu_power_mean_w",
@@ -390,7 +353,13 @@ def aggregate_repeats(run_metrics_list: Sequence[Dict[str, Any]]) -> Dict[str, A
     if not run_metrics_list:
         raise ValueError("run_metrics_list cannot be empty")
 
+    if len({r.get("frame_time_source") for r in run_metrics_list}) != 1:
+        raise ValueError("Mixed frame time sources")
+    if any(r.get("_evidence") != run_metrics_list[0].get("_evidence") for r in run_metrics_list):
+        raise ValueError("Different effective features across repeats")
     agg: Dict[str, Any] = {
+        "_evidence": run_metrics_list[0].get("_evidence"),
+        "run_ids": ",".join(r.get("run_id", "") for r in run_metrics_list),
         "n_runs": len(run_metrics_list),
         "frame_time_source": run_metrics_list[0].get("frame_time_source", "unknown"),
     }
@@ -401,15 +370,15 @@ def aggregate_repeats(run_metrics_list: Sequence[Dict[str, Any]]) -> Dict[str, A
             for r in run_metrics_list
             if r.get(key) is not None and not (isinstance(r[key], float) and math.isnan(r[key]))
         ]
-        if not vals:
+        if len(vals) != len(run_metrics_list):
             agg[f"{key}_mean"] = None
             agg[f"{key}_std"] = None
             agg[f"{key}_cv_pct"] = None
             continue
         arr = np.asarray(vals, dtype=np.float64)
         mean_v = float(np.mean(arr))
-        std_v = float(np.std(arr, ddof=1)) if arr.size > 1 else 0.0
-        cv_v = (100.0 * std_v / abs(mean_v)) if abs(mean_v) > 1e-12 else 0.0
+        std_v = float(np.std(arr, ddof=1)) if arr.size > 1 else None
+        cv_v = (100.0 * std_v / abs(mean_v)) if std_v is not None and abs(mean_v) > 1e-12 else None
         agg[f"{key}_mean"] = mean_v
         agg[f"{key}_std"] = std_v
         agg[f"{key}_cv_pct"] = cv_v
@@ -418,6 +387,38 @@ def aggregate_repeats(run_metrics_list: Sequence[Dict[str, Any]]) -> Dict[str, A
     agg["_series_ft_ms"] = run_metrics_list[0].get("_series_ft_ms")
     agg["_series_t_s"] = run_metrics_list[0].get("_series_t_s")
     return agg
+
+
+def _valid_pair(rec: dict, base: dict, case: dict) -> bool:
+    if not case.get("supported", True) or rec.get("batch_id") != base.get("batch_id"):
+        return False
+    flag = case["flag"]
+    for row, expected in ((base, "none"), (rec, flag)):
+        proof = row.get("_evidence") or {}
+        if proof.get("verified") is not True or proof.get("flag") != expected:
+            return False
+    if flag == "none":
+        return rec is base
+    before = (base.get("_evidence") or {}).get("effective_features", {})
+    evidence = rec.get("_evidence") or {}
+    after = evidence.get("effective_features", {})
+    changed = evidence.get("changed_features", [])
+    if (not before or before.keys() != after.keys() or not isinstance(changed, list)
+            or not changed or not all(isinstance(k, str) for k in changed)):
+        return False
+    actual = {k for k in before if before[k] != after[k]}
+    # Names follow the CLI (no_ssao -> ssao). Composite flags have two targets.
+    targets = {
+        "no_nanite_vsm": {"nanite", "vsm"},
+        "no_lumen_both": {"lumen_gi", "lumen_refl"},
+        "hwrt_on": {"hwrt"},
+    }.get(flag, {flag.removeprefix("no_")})
+    if rec.get("engine") == "unity_hdrp" and flag == "no_probes":
+        targets.add("planar_reflection")
+    return (actual == set(changed) and len(actual) == len(changed)
+            and targets.issubset(actual)
+            and all(after[k] is (flag == "hwrt_on") for k in targets)
+            and (case.get("coupled", False) or len(actual) == 1))
 
 
 def compute_ablation_deltas(
@@ -455,7 +456,7 @@ def compute_ablation_deltas(
                     return None
                 return a - b
 
-            if case_ready and base_ready and rec is not None and base_rec is not None:
+            if case_ready and base_ready and _valid_pair(rec, base_rec, case):
                 c_gpu = rec.get("gpu_time_ms_mean")
                 b_gpu = base_rec.get("gpu_time_ms_mean")
                 c_ft = rec.get("avg_frame_time_ms_mean")
@@ -471,6 +472,7 @@ def compute_ablation_deltas(
                     "engine": engine_key,
                     "engine_label": engine_label,
                     "case_id": cid,
+                    "batch_id": (rec or {}).get("batch_id"),
                     "flag": flag,
                     "coupled": coupled,
                     "status": "COMPLETED",
@@ -491,6 +493,7 @@ def compute_ablation_deltas(
                     "engine": engine_key,
                     "engine_label": engine_label,
                     "case_id": cid,
+                    "batch_id": (rec or {}).get("batch_id"),
                     "flag": flag,
                     "coupled": coupled,
                     "status": "NOT_TESTED",
@@ -509,17 +512,37 @@ def compute_ablation_deltas(
     return rows
 
 
-def discover_run_dirs(raw_engine_dir: Path, test_id: str) -> List[Path]:
-    """Find run_1, run_2, ... (or direct CSVs) inside Results/RawData/<engine>/<test_id>/."""
-    test_dir = raw_engine_dir / test_id
-    if not test_dir.is_dir():
-        return []
-    sub_runs = sorted([p for p in test_dir.iterdir() if p.is_dir() and p.name.startswith("run_")])
-    if sub_runs:
-        return sub_runs
-    if (test_dir / "presentmon.csv").is_file() or (test_dir / "engine_frames.csv").is_file():
-        return [test_dir]
-    return []
+def _read_cell(batch: Batch, row: dict, rules: dict, repeats: int,
+               stutter_ms: float, stutter_factor: float) -> dict:
+    engine, test_id = row["engine"], row["test_id"]
+    entries = batch.entries(engine, test_id)
+    if not entries:
+        raise ValueError("No ledger entry")
+    if any(e.get("status") != "COMPLETED" for e in entries):
+        raise ValueError("At least one planned run did not complete, see batch ledger")
+    if row["cpu_sim_load"]:
+        raise ValueError("Synthetic load is engine-specific, retained for diagnostics only")
+    directory = batch.root / engine / test_id
+    expected = {f"run_{i}" for i in range(1, repeats + 1)}
+    if (len(entries) != repeats or {e.get("repeat") for e in entries} != set(range(1, repeats + 1))
+            or {p.name for p in directory.glob("run_*")} != expected):
+        raise ValueError("Missing, extra or duplicate repeats")
+    width, height = map(int, row["resolution"].split("x"))
+    config = {k: row[k] for k in ("suite", "experiment", "weather", "cars", "camera",
+                                   "quality", "ablation", "cpu_sim_load")}
+    config.update(id=test_id, width=width, height=height, capture_shots=0, repeats=repeats,
+                  scenario={1: "single_tt", 5: "pack_5", 10: "pack_10", 22: "grid_22"}[row["cars"]])
+    parsed = []
+    for i, entry in enumerate(sorted(entries, key=lambda e: e["repeat"]), 1):
+        run_dir = directory / f"run_{i}"
+        meta = batch.check(run_dir, entry, {
+            "engine": engine, "test_id": test_id, "repeat": i, "suite": row["suite"],
+            "experiment": row["experiment"], "seed": rules["fixed_seed"],
+            "warmup_seconds": rules["warmup_seconds"], "duration_seconds": rules["capture_seconds"],
+            "source": "PresentMon", "pm_exit_code": 0, "sidecar_exit_code": 0,
+        }, config)
+        parsed.append(analyze_single_run_dir(run_dir, meta, stutter_ms, stutter_factor))
+    return aggregate_repeats(parsed)
 
 
 def _fmt_mean_sd(mean_v: Optional[float], std_v: Optional[float], n_runs: int, decimals: int = 1) -> str:
@@ -583,13 +606,19 @@ def generate_charts(
                 match = next((r for r in completed_core if r["engine"] == ekey and r["test_id"] == tid), None)
                 if match and match["avg_fps_mean"] is not None:
                     avgs.append(match["avg_fps_mean"])
-                    sds.append(match["avg_fps_std"] or 0.0)
+                    sds.append(match["avg_fps_std"] if match["avg_fps_std"] is not None else np.nan)
                     low1s.append(match["fps_1pct_low_mean"] or np.nan)
                 else:
-                    avgs.append(0.0)
-                    sds.append(0.0)
+                    avgs.append(np.nan)
+                    sds.append(np.nan)
                     low1s.append(np.nan)
-            bars = ax.bar(x + offset, avgs, width, yerr=sds, capsize=3, label=f"{elabel} (Avg FPS)", color=ecolor, alpha=0.88)
+            if not np.any(np.isfinite(avgs)):
+                continue
+            bars = ax.bar(x + offset, avgs, width, label=f"{elabel} (Avg FPS)", color=ecolor, alpha=0.88)
+            valid_sd = np.isfinite(sds)
+            if valid_sd.any():
+                ax.errorbar((x + offset)[valid_sd], np.asarray(avgs)[valid_sd],
+                            yerr=np.asarray(sds)[valid_sd], fmt="none", ecolor="black", capsize=3)
             valid_low_x = [xi + offset for xi, lv in zip(x, low1s) if not np.isnan(lv)]
             valid_low_y = [lv for lv in low1s if not np.isnan(lv)]
             if valid_low_x:
@@ -627,7 +656,7 @@ def generate_charts(
             t_s = r["_series_t_s"]
             if t_s is None or len(t_s) != len(ft):
                 t_s = np.cumsum(ft) / 1000.0
-            ax.plot(t_s, ft, label=f"{ENGINE_LABELS[ekey]} (Avg {r['avg_frame_time_ms_mean']:.2f} ms)",
+            ax.plot(t_s, ft, label=f"{ENGINE_LABELS[ekey]} (run 1, {np.mean(ft):.2f} ms)",
                     color=ENGINE_COLORS[ekey], linewidth=1.0, alpha=0.88)
 
         for ms_val, lbl, col in [
@@ -639,7 +668,7 @@ def generate_charts(
             ax.axhline(ms_val, linestyle=":", linewidth=1.1, color=col, label=lbl)
 
         ax.set_title(f"Frame Time Curve — {tid}")
-        ax.set_xlabel("Capture Elapsed Time (s)")
+        ax.set_xlabel("Cumulative Present Interval (s)")
         ax.set_ylabel("Frame Time (ms)")
         ax.legend(ncol=3, fontsize=8, loc="upper right")
         fig.tight_layout()
@@ -666,22 +695,22 @@ def generate_charts(
             rams = []
             for tid in test_ids:
                 match = next((r for r in mem_rows if r["engine"] == ekey and r["test_id"] == tid), None)
-                vrams.append((match["vram_peak_mb_mean"] / 1024.0) if (match and match["vram_peak_mb_mean"]) else 0.0)
-                rams.append((match["ram_peak_mb_mean"] / 1024.0) if (match and match["ram_peak_mb_mean"]) else 0.0)
+                vrams.append((match["vram_peak_mb_mean"] / 1024.0) if (match and match["vram_peak_mb_mean"] is not None) else np.nan)
+                rams.append((match["ram_peak_mb_mean"] / 1024.0) if (match and match["ram_peak_mb_mean"] is not None) else np.nan)
             ax1.bar(x + offset, vrams, width, label=elabel, color=ecolor, alpha=0.88)
             ax2.bar(x + offset, rams, width, label=elabel, color=ecolor, alpha=0.88)
 
-        ax1.axhline(6.5, linestyle="--", color="#ea580c", linewidth=1.3, label="Target Budget (6.5 GB)")
-        ax1.axhline(8.0, linestyle="-", color="#dc2626", linewidth=1.4, label="RTX 4070 Ceiling (8.0 GB)")
-        ax1.set_title("Peak GPU VRAM Usage (GB)")
-        ax1.set_ylabel("VRAM (GB)")
+        ax1.axhline(6.5, linestyle="--", color="#ea580c", linewidth=1.3, label="Target Budget (6.5 GiB)")
+        ax1.axhline(8.0, linestyle="-", color="#dc2626", linewidth=1.4, label="RTX 4070 Ceiling (8.0 GiB)")
+        ax1.set_title("Device-wide VRAM peak per run (GiB, mean)")
+        ax1.set_ylabel("VRAM (GiB)")
         ax1.set_xticks(x)
         ax1.set_xticklabels(test_ids, rotation=28, ha="right", fontsize=8)
         ax1.legend(fontsize=8)
 
-        ax2.axhline(8.0, linestyle="--", color="#dc2626", linewidth=1.3, label="Process RAM Budget (8.0 GB)")
-        ax2.set_title("Peak Process RAM Usage (GB)")
-        ax2.set_ylabel("RAM (GB)")
+        ax2.axhline(8.0, linestyle="--", color="#dc2626", linewidth=1.3, label="Process RAM Budget (8.0 GiB)")
+        ax2.set_title("Process RSS peak per run (GiB, mean)")
+        ax2.set_ylabel("RAM (GiB)")
         ax2.set_xticks(x)
         ax2.set_xticklabels(test_ids, rotation=28, ha="right", fontsize=8)
         ax2.legend(fontsize=8)
@@ -736,9 +765,14 @@ def generate_charts(
 
     # 5. Quality Tier Comparison (performance / balanced / quality / ultra)
     tiers_order = ["performance", "balanced", "quality", "ultra"]
-    tier_rows = [r for r in completed_core if r.get("quality") in tiers_order]
-    if tier_rows:
+    by_workload = {}
+    for r in completed_core:
+        key = tuple(r[k] for k in ("weather", "cars", "camera", "resolution", "cpu_sim_load"))
+        by_workload.setdefault(key, []).append(r)
+    for key, tier_rows in by_workload.items():
         present_tiers = [t for t in tiers_order if any(r["quality"] == t for r in tier_rows)]
+        if not any(len({r["quality"] for r in tier_rows if r["engine"] == e}) >= 2 for e in ENGINE_LABELS):
+            continue
         fig, ax = plt.subplots(figsize=(9.5, 5.0))
         x = np.arange(len(present_tiers))
         width = 0.25
@@ -747,18 +781,19 @@ def generate_charts(
             vals = []
             for t in present_tiers:
                 t_recs = [r["avg_fps_mean"] for r in tier_rows if r["engine"] == ekey and r["quality"] == t and r["avg_fps_mean"]]
-                vals.append(float(np.mean(t_recs)) if t_recs else 0.0)
+                vals.append(t_recs[0] if len(t_recs) == 1 else np.nan)
             ax.bar(x + offset, vals, width, label=elabel, color=ecolor, alpha=0.88)
 
         for target_fps, col in [(60, "#dc2626"), (90, "#ea580c"), (120, "#16a34a")]:
             ax.axhline(target_fps, linestyle="--", linewidth=1.1, color=col, alpha=0.8)
-        ax.set_title("Quality Tier Comparison — Mean Avg FPS per Tier")
+        weather, cars, camera, resolution, load = key
+        ax.set_title(f"Quality tiers — {weather}, {cars} cars, {camera}, {resolution}, CPU load {load}")
         ax.set_ylabel("Average FPS")
         ax.set_xticks(x)
         ax.set_xticklabels([t.capitalize() for t in present_tiers])
         ax.legend(fontsize=8.5)
         fig.tight_layout()
-        out_p = charts_dir / "quality_tier_comparison.png"
+        out_p = charts_dir / ("quality_tier_comparison_" + "_".join(map(str, key)) + ".png")
         fig.savefig(out_p, dpi=300)
         plt.close(fig)
         generated.append(out_p)
@@ -776,13 +811,10 @@ def generate_charts(
             f"{a['flag']} [COUPLED]" if a["coupled"] else a["flag"]
             for a in eng_ab
         ]
-        # Prefer delta_gpu_ms if populated, else fallback to delta_ft_ms
-        use_gpu = any(a["delta_gpu_ms"] is not None for a in eng_ab)
-        deltas_ms = [
-            (a["delta_gpu_ms"] if (use_gpu and a["delta_gpu_ms"] is not None) else (a["delta_ft_ms"] or 0.0))
-            for a in eng_ab
-        ]
-        deltas_fps = [a["delta_fps"] or 0.0 for a in eng_ab]
+        # Never mix GPU time and external frame intervals on one axis.
+        use_gpu = all(a["delta_gpu_ms"] is not None for a in eng_ab)
+        deltas_ms = [a["delta_gpu_ms" if use_gpu else "delta_ft_ms"] for a in eng_ab]
+        deltas_fps = [a["delta_fps"] for a in eng_ab]
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, max(4.5, 0.6 * len(eng_ab) + 1.8)))
         y = np.arange(len(labels))
@@ -815,6 +847,13 @@ def generate_charts(
 
 
 MASTER_CSV_COLUMNS = [
+    "batch_id",
+    "run_ids",
+    "reason",
+    "expected_runs",
+    "engine_vram_peak_mb_mean",
+    "engine_ram_peak_mb_mean",
+    "sys_ram_peak_mb_mean",
     "engine",
     "engine_label",
     "suite",
@@ -859,6 +898,7 @@ MASTER_CSV_COLUMNS = [
 ]
 
 ABLATION_CSV_COLUMNS = [
+    "batch_id",
     "engine",
     "engine_label",
     "case_id",
@@ -928,6 +968,7 @@ def write_markdown_summary(
     lines: List[str] = [
         "# Formula-Racing-Benchmark — 自动统计汇总附录 (`BENCHMARK_SUMMARY_AUTO.md`)",
         "",
+        f"> 数据批次 `{master_rows[0]['batch_id'] if master_rows else ''}`。每项纳入的 run_id 和排除原因见主表 CSV。",
         f"> 生成时间：`{now_utc}`  ",
         f"> 已实测完成矩阵单元：**{completed_count} / {total_count}**（所有未执行或引擎未安装的条目均严格标注为 `NOT_TESTED`，严禁填入估算值）",
         "",
@@ -941,7 +982,7 @@ def write_markdown_summary(
             hw = snap.get("hardware", {})
             rd = snap.get("readiness", {})
             lines.extend([
-                "## 1. 环境快照摘要（实测采集）",
+                "## 1. 当前环境快照（可能晚于测试批次）",
                 "",
                 f"- **CPU**: `{hw.get('cpu_name', 'N/A')}` ({hw.get('cpu_cores', '?')}C / {hw.get('cpu_logical_processors', '?')}T)",
                 f"- **GPU**: `{hw.get('gpu_name', 'N/A')}` (Driver `{hw.get('gpu_driver', 'N/A')}`, VRAM `{hw.get('vram_total_mib', '?')} MiB`)",
@@ -970,7 +1011,7 @@ def write_markdown_summary(
             return "`NOT_TESTED`"
         avg_s = _fmt_mean_sd(rec["avg_fps_mean"], rec["avg_fps_std"], rec["n_runs"], 1)
         low_s = _fmt_mean_sd(rec["fps_1pct_low_mean"], rec["fps_1pct_low_std"], rec["n_runs"], 1)
-        vram_s = f"{rec['vram_peak_mb_mean']:.0f} MB" if rec["vram_peak_mb_mean"] is not None else "N/A"
+        vram_s = f"{rec['vram_peak_mb_mean']:.0f} MiB" if rec["vram_peak_mb_mean"] is not None else "N/A"
         return f"{avg_s} FPS / {low_s} / {vram_s}"
 
     for tid in seen_tids:
@@ -987,7 +1028,7 @@ def write_markdown_summary(
         "",
         f"> **UE5 耦合约束说明**：{ablation_config.get('ue5', {}).get('compatibility_notes', '')}",
         "",
-        "| Engine | Case ID | Flag | Coupled | Status | Avg FPS | ΔGPU ms | ΔFPS | Δ1% Low | ΔVRAM MB |",
+        "| Engine | Case ID | Flag | Coupled | Status | Avg FPS | ΔGPU ms | ΔFPS | Δ1% Low | ΔVRAM MiB |",
         "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ])
 
@@ -1016,8 +1057,9 @@ def write_markdown_summary(
         "",
         "## 4. 跨引擎指标口径差异脚注（Metric Semantics Footnotes）",
         "",
-        "- **帧率、帧时间与卡顿次数**：统一由外部 `PresentMon_x64.exe` 采集（`Avg FPS = 1000 / mean(ft)`、`1% Low = 1000 / P99(ft)`、`0.1% Low = 1000 / P99.9(ft)`、`Stutter: ft > 33.33ms 或 ft > 2.0 × median(ft)`），**三引擎完全同口径**。",
-        "- **VRAM / RAM / GPU 温度**：统一由外部 `nvidia-smi` (1Hz) 与 `psutil` 采集，**三引擎完全同口径**。",
+        "- 帧率、帧时间与卡顿仅统计经校验的 PresentMon 采样窗口。Avg FPS = 1000 / mean(ft)，1% Low = 1000 / P99(ft)，0.1% Low = 1000 / P99.9(ft)。卡顿阈值按 benchmark_matrix.json 执行。",
+        "- VRAM 为整卡占用，RAM 为进程 RSS。引擎估计值和系统 RAM 单独列示。可选计数器缺失时留空，单轮不计算样本标准差和变异系数。",
+        "- 合成 CPU 负载仅作诊断。消融缺少实际开关状态或有效基线时不计算增量。帧时间曲线只绘制第一轮。",
         f"- **Unity URP / HDRP 渲染统计**：{METRIC_SEMANTICS_NOTES['unity_urp']}",
         f"- **Unreal Engine 5 渲染统计**：{METRIC_SEMANTICS_NOTES['ue5']}",
         "",
@@ -1026,9 +1068,9 @@ def write_markdown_summary(
     ])
     if charts:
         for cp in charts:
-            lines.append(f"- `{cp.name}`")
+            lines.append(f"- `{cp.relative_to(results_dir).as_posix()}`")
     else:
-        lines.append("- 当前无已完成的独立 Release 实测采集数据，因此未生成性能图表（`NOT_TESTED`）。")
+        lines.append("- 本次未输出图表。")
 
     out_md = results_dir / "BENCHMARK_SUMMARY_AUTO.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -1042,11 +1084,13 @@ def run_analysis(
     raw_dir: Optional[Path] = None,
     results_dir: Optional[Path] = None,
     generate_plots: bool = True,
+    batch_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     cfg_dir = configs_dir if configs_dir is not None else (repo_root / "Configs")
     res_dir = results_dir if results_dir is not None else (repo_root / "Results")
     raw_root = raw_dir if raw_dir is not None else (res_dir / "RawData")
 
+    batch = Batch(raw_root, batch_id, cfg_dir)
     bench_cfg = json.loads((cfg_dir / "benchmark_matrix.json").read_text(encoding="utf-8"))
     ablation_cfg = json.loads((cfg_dir / "ablation_matrix.json").read_text(encoding="utf-8"))
 
@@ -1069,15 +1113,12 @@ def run_analysis(
         ablation: str,
         resolution_str: str,
         cpu_sim_load: int,
+        repeats: int,
+        supported: bool = True,
     ) -> Dict[str, Any]:
-        run_dirs = discover_run_dirs(raw_root / engine_key, test_id)
-        parsed_runs: List[Dict[str, Any]] = []
-        for rd in run_dirs:
-            res = analyze_single_run_dir(rd, stutter_threshold_ms=stutter_ms, stutter_spike_factor=stutter_factor)
-            if res is not None:
-                parsed_runs.append(res)
-
         row: Dict[str, Any] = {
+            "batch_id": batch.id,
+            "expected_runs": repeats,
             "engine": engine_key,
             "engine_label": engine_label,
             "suite": suite,
@@ -1093,11 +1134,16 @@ def run_analysis(
             "metric_semantics_note": METRIC_SEMANTICS_NOTES[engine_key],
         }
 
-        if parsed_runs:
-            agg = aggregate_repeats(parsed_runs)
+        try:
+            if not supported:
+                raise ValueError("Unsupported experiment")
+            rules = dict(bench_cfg["rules"])
+            if suite == "ablation":
+                rules.update(ablation_cfg["baseline_context"])
+            row.update(_read_cell(batch, row, rules, repeats, stutter_ms, stutter_factor))
             row["status"] = "COMPLETED"
-            row.update(agg)
-        else:
+        except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            row["reason"] = str(exc)
             row["status"] = "NOT_TESTED"
             row["n_runs"] = 0
             row["frame_time_source"] = ""
@@ -1126,6 +1172,7 @@ def run_analysis(
                 ablation="none",
                 resolution_str=f"{res_w}x{res_h}",
                 cpu_sim_load=int(c.get("cpu_sim_load", 0)),
+                repeats=int(c["repeats"]),
             )
             master_rows.append(row)
 
@@ -1153,20 +1200,35 @@ def run_analysis(
                 ablation=str(ac["flag"]),
                 resolution_str=f"{ab_w}x{ab_h}",
                 cpu_sim_load=0,
+                repeats=int(ac.get("repeats", 1)),
+                supported=ac.get("supported", True),
             )
             master_rows.append(row)
             ablation_lookup[(engine_key, str(ac["id"]))] = row
 
+    # An observed variant cannot enter the formal table without a matching, verified baseline.
+    for engine, _, _ in ENGINES:
+        cases = ablation_cfg.get(engine, {}).get("cases", [])
+        base = next((ablation_lookup[engine, c["id"]] for c in cases if c["flag"] == "none"), {})
+        for case in cases:
+            row = ablation_lookup[engine, case["id"]]
+            if row["status"] == "COMPLETED" and not _valid_pair(row, base, case):
+                row.update(status="NOT_TESTED", reason="Unverified ablation pair", n_runs=0,
+                           frame_time_source="", run_ids="", _series_ft_ms=None, _series_t_s=None)
+                for key in AGGREGATED_METRIC_KEYS:
+                    for suffix in ("mean", "std", "cv_pct"):
+                        row[f"{key}_{suffix}"] = None
     ablation_deltas = compute_ablation_deltas(ablation_lookup, ablation_cfg)
     master_csv, ablation_csv = write_master_and_ablation_csvs(master_rows, ablation_deltas, res_dir / "CSV")
 
     charts: List[Path] = []
     if generate_plots:
-        charts = generate_charts(master_rows, ablation_deltas, res_dir / "Charts")
+        charts = generate_charts(master_rows, ablation_deltas, res_dir / "Charts" / batch.id)
 
     summary_md = write_markdown_summary(master_rows, ablation_deltas, ablation_cfg, charts, res_dir)
 
     return {
+        "batch_id": batch.id,
         "total_matrix_cells": len(master_rows),
         "completed_cells": sum(1 for r in master_rows if r["status"] == "COMPLETED"),
         "not_tested_cells": sum(1 for r in master_rows if r["status"] != "COMPLETED"),
@@ -1181,6 +1243,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Statistical benchmark analyzer & chart generator")
     parser.add_argument("--repo-root", default=None, help="Repository root directory")
     parser.add_argument("--configs-dir", default=None, help="Override Configs/ directory")
+    parser.add_argument("--batch-id", help="Select one benchmark batch (default latest)")
     parser.add_argument("--raw-dir", default=None, help="Override Results/RawData/ directory")
     parser.add_argument("--results-dir", default=None, help="Override Results/ output directory")
     parser.add_argument("--no-charts", action="store_true", help="Skip matplotlib chart generation")
@@ -1193,6 +1256,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         raw_dir=Path(args.raw_dir) if args.raw_dir else None,
         results_dir=Path(args.results_dir) if args.results_dir else None,
         generate_plots=not args.no_charts,
+        batch_id=args.batch_id,
     )
     print(json.dumps(summary, indent=2))
     return 0

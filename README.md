@@ -11,6 +11,10 @@
 
 ---
 
+## 接手后的开发状态
+
+三端工程源码、共享资源和采集脚本已入库。本机尚未完成 Unity 与 UE5 构建，保留的报表和对比图仅为未测试占位。镜面基线、车辆回放、排除规则与复算方法见[采集与复算说明](Docs/08_Automation_Report.md)。
+
 ## 目录结构
 
 ```text
@@ -51,7 +55,7 @@ Formula-Racing-Benchmark/
    ```powershell
    .\Generate-Assets.ps1
    ```
-3. **安装所需引擎（如尚未安装，建议安装至 D 盘，当前 D 盘可用 178.6 GB）**：
+3. **安装所需引擎（如尚未安装，建议安装至 D 盘，安装前复核剩余空间）**：
    - Unity Hub + Unity 6 LTS（如 `6000.0.x` / `6000.3.x` / `6000.7.x`），勾选 Windows Build Support (IL2CPP / Mono)。
    - Unreal Engine 5（5.5 / 5.6 / 5.7，通过本机已安装的 Epic Games Launcher 安装）+ Visual Studio 2022（勾选 `使用 C++ 的桌面开发` 与 `使用 C++ 的游戏开发`）。
 4. **自动初始化工程并构建独立 Release 包**：
@@ -76,10 +80,6 @@ Formula-Racing-Benchmark/
 - [01_Technical_Research.md](Docs/01_Technical_Research.md) — Unity 6 URP/HDRP 与 UE5.5–5.7 官方图形管线与自动化深度调研
 - [02_Benchmark_Protocol.md](Docs/02_Benchmark_Protocol.md) — 统一测试协议、公平性控制变量、实验 A/B/C/D 与 100 分评分细则
 - [03_Asset_Design.md](Docs/03_Asset_Design.md) — 原创方程式赛车、Apex Sovereign Circuit 赛道与 PBR 纹理设计及几何验收
-- [04_URP_Report.md](Docs/04_URP_Report.md) — Unity URP 工程实现、优化策略与测试状态报告
-- [05_HDRP_Report.md](Docs/05_HDRP_Report.md) — Unity HDRP 工程实现、优化策略与测试状态报告
-- [06_UE5_Report.md](Docs/06_UE5_Report.md) — Unreal Engine 5 工程实现、回退兼容性与测试状态报告
-- [07_Ablation_Study.md](Docs/07_Ablation_Study.md) — 图形特性消融实验设计、耦合依赖与实测占位表
-- [08_Automation_Report.md](Docs/08_Automation_Report.md) — AI Agent 全链路自动化开发友好度评估与实测闭环
-- [09_Optimization_Guide.md](Docs/09_Optimization_Guide.md) — 面向 8GB VRAM / 16GB RAM 的赛车专用轻量化渲染优化指南
-- [10_Final_Recommendation.md](Docs/10_Final_Recommendation.md) — 最终技术选型分析、未完成项清单与下一步验证路线
+- [08_Automation_Report.md](Docs/08_Automation_Report.md) — 采集、复算与当前验证边界
+
+分引擎报告、实测消融、优化建议和最终选型待构建与实验完成后补充。

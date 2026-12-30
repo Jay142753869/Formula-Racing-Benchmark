@@ -11,6 +11,9 @@ namespace FormulaBenchmark.HDRP
     /// </summary>
     public sealed class AdaptiveMirrorController : MonoBehaviour
     {
+        // Keep capture off until a dedicated experiment matches targets and lens bindings.
+        private static readonly bool MirrorExperimentEnabled = false;
+
         [Header("Mirror Render Settings")]
         public int resolution = 384;
         public int refreshRateHz = 30;
@@ -29,13 +32,14 @@ namespace FormulaBenchmark.HDRP
         private Transform _rightMount;
 
         private float _accumulatedTime;
-        private bool _mirrorsActive = true;
+        private bool _mirrorsActive;
 
         private static readonly int UnlitColorMapId = Shader.PropertyToID("_UnlitColorMap");
         private static readonly int BaseColorMapId = Shader.PropertyToID("_BaseColorMap");
 
         public void ConfigureTier(int targetResolution, int targetRefreshHz)
         {
+            if (!MirrorExperimentEnabled) return;
             int clampedRes = Mathf.Clamp(targetResolution, 128, 1024);
             int clampedHz = Mathf.Clamp(targetRefreshHz, 10, 120);
 
@@ -51,6 +55,7 @@ namespace FormulaBenchmark.HDRP
 
         public void BindToHeroCar(FormulaCarController heroCar)
         {
+            if (!MirrorExperimentEnabled) return;
             if (heroCar == null)
             {
                 _leftMount = null;
@@ -67,12 +72,14 @@ namespace FormulaBenchmark.HDRP
 
         public void SetMirrorsActiveForCamera(string activeCameraId)
         {
+            if (!MirrorExperimentEnabled) return;
             // Mirrors are only visible from onboard cockpit & T-Cam viewpoints
             _mirrorsActive = activeCameraId == "cockpit" || activeCameraId == "tcam";
         }
 
         public void TickMirrors(float deltaTime)
         {
+            if (!MirrorExperimentEnabled) return;
             if (!_mirrorsActive || _leftMount == null || _rightMount == null)
             {
                 return;

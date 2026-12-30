@@ -2,19 +2,19 @@
 """
 Side-by-Side Screenshot Comparison Grid Composer for Formula-Racing-Benchmark.
 
-Scans Results/Screenshots/<engine>/ for the 10 unified shot IDs defined in
+Scans Results/Screenshots/<batch_id>/<engine>/ for the 10 unified shot IDs defined in
 Configs/benchmark_matrix.json (01_sunny_cockpit .. 10_high_speed_320) and composes
 labeled 3-column comparison PNGs (Unity URP | Unity HDRP | Unreal Engine 5) with
-title banners and metric badges.
+capture status, without attaching unrelated performance data.
 
-Missing engine shots are rendered cleanly as "NOT_TESTED — Engine Build Pending"
+Missing engine shots are rendered cleanly as "NOT_TESTED — No verified capture"
 panels; no fake engine imagery or fabricated metrics are ever synthesized.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -22,28 +22,28 @@ from typing import Dict, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from Analysis.batch_evidence import Batch
+
+
 ENGINE_SPECS = [
     {
         "key": "unity_urp",
         "label": "Unity 6 URP",
-        "aliases": ["unity_urp", "Unity-URP", "UnityURP", "urp"],
         "accent": (56, 189, 248),
     },
     {
         "key": "unity_hdrp",
         "label": "Unity 6 HDRP",
-        "aliases": ["unity_hdrp", "Unity-HDRP", "UnityHDRP", "hdrp"],
         "accent": (167, 139, 250),
     },
     {
         "key": "ue5",
         "label": "Unreal Engine 5",
-        "aliases": ["ue5", "UE5", "Unreal-Engine", "UnrealEngine5"],
         "accent": (245, 158, 11),
     },
 ]
 
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 
 
 def _load_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
@@ -71,68 +71,46 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def find_shot_file(screenshots_dir: Path, aliases: List[str], shot_id: str) -> Optional[Path]:
-    """
-    Locate an existing engine screenshot for shot_id across canonical folder aliases.
-    Checks direct <engine_dir>/<shot_id>.<ext> first, then nested <engine_dir>/Screenshots/
-    and <engine_dir>/screenshots/ fallbacks so captured shots are never missed.
-    """
-    candidate_dirs: List[Path] = []
-    for alias in aliases:
-        eng_dir = screenshots_dir / alias
-        if not eng_dir.is_dir():
-            continue
-        candidate_dirs.append(eng_dir)
-        for sub_name in ("Screenshots", "screenshots"):
-            sub_dir = eng_dir / sub_name
-            if sub_dir.is_dir():
-                candidate_dirs.append(sub_dir)
-
-    for search_dir in candidate_dirs:
-        for ext in IMAGE_EXTS:
-            direct = search_dir / f"{shot_id}{ext}"
-            if direct.is_file() and direct.stat().st_size > 0:
-                return direct
-        # Fallback: prefix match (e.g., 01_sunny_cockpit_1920x1200.png)
-        for p in sorted(search_dir.iterdir()):
-            if p.is_file() and p.suffix.lower() in IMAGE_EXTS and p.stem.lower().startswith(shot_id.lower()):
-                if p.stat().st_size > 0:
-                    return p
-    return None
-
-
-def load_metric_badges(master_csv: Optional[Path]) -> Dict[Tuple[str, str], str]:
-    """
-    Build optional (engine_key, weather) -> badge string from REAL COMPLETED rows
-    in benchmark_master_table.csv. Unexecuted rows are ignored.
-    """
-    badges: Dict[Tuple[str, str], str] = {}
-    if master_csv is None or not master_csv.is_file():
-        return badges
+def find_shot_file(directory: Path, shot_id: str, expected_size: tuple) -> Optional[Path]:
+    """Only accept one exact, decodable PNG from the selected run."""
+    candidates = {p for sub in ("", "Screenshots", "screenshots")
+                  if (p := directory / sub / f"{shot_id}.png").is_file()}
+    if len(candidates) != 1:
+        return None
+    path = candidates.pop()
     try:
-        with master_csv.open("r", encoding="utf-8", newline="") as fp:
-            reader = csv.DictReader(fp)
-            for row in reader:
-                if (row.get("status") or "").strip().upper() != "COMPLETED":
-                    continue
-                eng = (row.get("engine") or "").strip()
-                weather = (row.get("weather") or "").strip()
-                fps = (row.get("avg_fps_mean") or "").strip()
-                low1 = (row.get("fps_1pct_low_mean") or "").strip()
-                vram = (row.get("vram_peak_mb_mean") or "").strip()
-                if not eng or not weather or not fps:
-                    continue
-                key = (eng, weather)
-                if key not in badges:
-                    parts = [f"Avg {float(fps):.1f} FPS"]
-                    if low1:
-                        parts.append(f"1% Low {float(low1):.1f}")
-                    if vram:
-                        parts.append(f"VRAM {float(vram):.0f} MB")
-                    badges[key] = " | ".join(parts)
-    except (OSError, ValueError):
-        return {}
-    return badges
+        if directory.resolve() not in path.resolve().parents:
+            return None
+        with Image.open(path) as img:
+            if img.format != "PNG" or img.size != expected_size:
+                return None
+            img.load()
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+    return path
+
+
+def _verified_shots(batch: Batch, shots_dir: Path, cfg: dict) -> dict:
+    runs = {}
+    width, height = cfg["resolutions"]["primary"]
+    for spec in ENGINE_SPECS:
+        key = spec["key"]
+        entries = batch.entries(key, "SCREENSHOT_BATCH")
+        if len(entries) != 1:
+            continue
+        try:
+            runs[key] = batch.check(shots_dir / key, entries[0], {
+                "engine": key, "test_id": "SCREENSHOT_BATCH", "suite": "screenshots",
+                "repeat": 1, "experiment": "Visual", "seed": cfg["rules"]["fixed_seed"],
+            }, {
+                "id": "SCREENSHOT_BATCH", "suite": "screenshots", "capture_shots": 1,
+                "scenario": "showcase", "quality": "quality", "width": width, "height": height,
+                "ablation": "none", "cpu_sim_load": 0, "repeats": 1,
+                "camera": "tcam", "weather": "sunny_noon", "cars": 22,
+            })
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            print(f"Excluded screenshot run {key}: {exc}", file=sys.stderr)
+    return runs
 
 
 def fit_cover_or_contain(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
@@ -180,7 +158,7 @@ def render_not_tested_panel(
     f_meta = _load_font(16, bold=False)
 
     t1 = "NOT_TESTED"
-    t2 = "Engine Build Pending"
+    t2 = "No verified capture"
     t3 = f"{engine_label}  |  {shot_id}.png"
 
     for text, font, color, y_frac in [
@@ -201,7 +179,7 @@ def compose_single_shot_grid(
     shot_meta: Dict[str, object],
     screenshots_dir: Path,
     out_path: Path,
-    metric_badges: Dict[Tuple[str, str], str],
+    runs: dict,
     panel_w: int = 960,
     panel_h: int = 600,
 ) -> Dict[str, object]:
@@ -250,7 +228,16 @@ def compose_single_shot_grid(
         img_y = hdr_y + panel_hdr_h
         accent = spec["accent"]
 
-        shot_file = find_shot_file(screenshots_dir, spec["aliases"], shot_id)
+        run = runs.get(spec["key"])
+        shot_file = None
+        if run:
+            cfg = run["config"]
+            shot_file = find_shot_file(screenshots_dir / spec["key"], shot_id, (cfg["width"], cfg["height"]))
+            hashes = run.get("sha256")
+            if shot_file:
+                expected = hashes.get(shot_file.name) if isinstance(hashes, dict) else None
+                if hashlib.sha256(shot_file.read_bytes()).hexdigest() != str(expected).lower():
+                    shot_file = None
         found = shot_file is not None
 
         # Panel header box
@@ -258,9 +245,7 @@ def compose_single_shot_grid(
         draw.rectangle([px, hdr_y, px + 6, img_y], fill=accent)
         draw.text((px + 18, hdr_y + 13), spec["label"], fill=(248, 250, 252), font=f_panel_hdr)
 
-        badge_text = metric_badges.get((spec["key"], weather))
-        if not badge_text:
-            badge_text = "CAPTURED (No Perf CSV)" if found else "Status: NOT_TESTED"
+        badge_text = "CAPTURED" if found else "NOT_TESTED"
         badge_color = (134, 239, 172) if found else (251, 191, 36)
 
         bbox = draw.textbbox((0, 0), badge_text, font=f_badge)
@@ -271,7 +256,7 @@ def compose_single_shot_grid(
             with Image.open(shot_file) as src_img:
                 panel_img = fit_cover_or_contain(src_img, panel_w, panel_h)
             canvas.paste(panel_img, (px, img_y))
-            engine_statuses[spec["key"]] = {"status": "FOUND", "source_path": str(shot_file)}
+            engine_statuses[spec["key"]] = {"status": "FOUND", "run_id": run["run_id"], "source_path": str(shot_file)}
         else:
             placeholder = render_not_tested_panel(panel_w, panel_h, spec["label"], shot_id, accent)
             canvas.paste(placeholder, (px, img_y))
@@ -350,15 +335,18 @@ def run_compose(
     master_csv: Optional[Path] = None,
     panel_w: int = 960,
     panel_h: int = 600,
+    batch_id: Optional[str] = None,
 ) -> Dict[str, object]:
     cfg_dir = configs_dir if configs_dir is not None else (repo_root / "Configs")
     shots_dir = screenshots_dir if screenshots_dir is not None else (repo_root / "Results" / "Screenshots")
     out_dir = output_dir if output_dir is not None else (shots_dir / "Comparisons")
-    csv_path = master_csv if master_csv is not None else (repo_root / "Results" / "CSV" / "benchmark_master_table.csv")
+    # master_csv remains accepted solely for compatibility with older launchers.
+    batch = Batch(shots_dir.parent / "RawData", batch_id, cfg_dir)
+    shots_dir = shots_dir / batch.id
 
     bench_cfg = json.loads((cfg_dir / "benchmark_matrix.json").read_text(encoding="utf-8"))
     shot_plan = bench_cfg.get("screenshot_capture_plan", [])
-    metric_badges = load_metric_badges(csv_path)
+    runs = _verified_shots(batch, shots_dir, bench_cfg)
 
     records: List[Dict[str, object]] = []
     found_total = 0
@@ -371,7 +359,7 @@ def run_compose(
             shot_meta=shot,
             screenshots_dir=shots_dir,
             out_path=out_png,
-            metric_badges=metric_badges,
+            runs=runs,
             panel_w=panel_w,
             panel_h=panel_h,
         )
@@ -386,7 +374,8 @@ def run_compose(
     compose_contact_sheet(records, contact_sheet_path)
 
     manifest = {
-        "schema_version": "1.0.0",
+        "schema_version": "2.0.0",
+        "batch_id": batch.id,
         "shots_total": len(records),
         "panels_found": found_total,
         "panels_not_tested": not_tested_total,
@@ -405,7 +394,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--configs-dir", default=None, help="Override Configs/ directory")
     parser.add_argument("--screenshots-dir", default=None, help="Override Results/Screenshots/ directory")
     parser.add_argument("--output-dir", default=None, help="Override output directory for comparison PNGs")
-    parser.add_argument("--master-csv", default=None, help="Optional benchmark_master_table.csv for metric badges")
+    parser.add_argument("--master-csv", default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--batch-id", help="Select one screenshot batch (default latest)")
     parser.add_argument("--panel-width", type=int, default=960, help="Width per engine panel (default: 960)")
     parser.add_argument("--panel-height", type=int, default=600, help="Height per engine panel (default: 600)")
     args = parser.parse_args(argv)
@@ -419,6 +409,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         master_csv=Path(args.master_csv) if args.master_csv else None,
         panel_w=args.panel_width,
         panel_h=args.panel_height,
+        batch_id=args.batch_id,
     )
     print(
         f"Composed {manifest['shots_total']} comparison grids "

@@ -7,10 +7,15 @@ namespace FormulaBenchmark.URP
     /// Spawns and manages 1 / 5 / 10 / 22 Formula cars along the circuit spline using
     /// Configs/teams_liveries.json and SharedAssets/Tracks/circuit_data.json grid_slots.
     /// Positions the camera hero car at the rear of multi-car packs so all N-1 rival cars
-    /// remain directly inside the forward camera frustum for fair GPU/CPU scaling benchmarks.
+    /// start ahead by a whole number of grid pitches. Actual visibility depends on the camera.
     /// </summary>
     public class RaceGridManager : MonoBehaviour
     {
+        private PackReplay replay;
+        private float startM;
+        private double replaySeconds;
+        private bool staticPose;
+
         [Header("References")]
         public TrackSpline trackSpline;
         public FormulaCarController carPrefab;
@@ -71,32 +76,20 @@ namespace FormulaBenchmark.URP
             CircuitData circuit = trackSpline != null ? trackSpline.Data : null;
             List<GridSlotData> gridSlots = circuit != null ? circuit.grid_slots : null;
 
-            // Spawn hero camera car first at slot index (carCount - 1) so all rival cars are ahead in forward view
             for (int i = 0; i < carCount; i++)
             {
                 bool isHero = (i == 0);
-                // Slot 0 = hero car at heroStartDistM; slots 1..N-1 staggered ahead by 8.2m each in 2-wide F1 grid rows
-                int ranksAhead = isHero ? 0 : i;
-                float distM = heroStartDistM + ranksAhead * 8.2f;
+                float distM = heroStartDistM + i * PackReplay.GridPitchM;
 
                 int teamId = ((i / 2) % 11) + 1;
                 int carNum = i + 1;
-                float lateralOffsetM = isShowcase ? 0f : ((i % 2 == 0) ? -2.25f : 2.25f);
+                float lateralOffsetM = PackReplay.Lateral(i, carCount, 0f, 13f);
 
                 if (gridSlots != null && i < gridSlots.Count)
                 {
                     GridSlotData slot = gridSlots[i];
                     teamId = slot.team_id > 0 ? slot.team_id : teamId;
                     carNum = slot.car_number > 0 ? slot.car_number : carNum;
-                    if (!isShowcase && carCount > 1)
-                    {
-                        lateralOffsetM = Mathf.Clamp(slot.lateral_offset_m, -3.5f, 3.5f);
-                    }
-                }
-
-                if (carCount == 1)
-                {
-                    lateralOffsetM = 0f;
                 }
 
                 TeamLiveryData team = m_TeamsConfig.GetByTeamId(teamId);
@@ -117,28 +110,44 @@ namespace FormulaBenchmark.URP
                     m_HeroCar = car;
                 }
             }
+            SetPackAtDistance(heroStartDistM, isShowcase);
         }
 
         public void SetPackAtDistance(float heroDistM, bool staticPose)
         {
-            for (int i = 0; i < m_ActiveCars.Count; i++)
-            {
-                FormulaCarController car = m_ActiveCars[i];
-                if (car == null) continue;
-                float distM = heroDistM + i * 8.2f;
-                float lateralM = m_ActiveCars.Count == 1 ? 0f : ((i % 2 == 0) ? -2.25f : 2.25f);
-                car.TeleportToDistance(distM, lateralM, staticPose);
-            }
+            startM = heroDistM;
+            this.staticPose = staticPose;
+            replay = new PackReplay(trackSpline.TotalLengthM, d => trackSpline.SampleAtDistance(startM + d).targetSpeedKmh);
+            ResetReplay();
         }
 
         public void StepAllCars(float dt)
         {
+            if (HeroCar != null && HeroCar.allowManualOverride)
+            {
+                // Interactive keyboard control is separate from measured replay.
+                foreach (var car in m_ActiveCars) car.StepSimulation(dt);
+                return;
+            }
+            SeekReplay(replaySeconds + dt);
+        }
+
+        public void ResetReplay() => SeekReplay(0.0);
+
+        public void SeekReplay(double elapsedSeconds)
+        {
+            if (replay == null) return;
+            replaySeconds = System.Math.Max(0.0, elapsedSeconds);
+            float speed = 0f, accel = 0f;
+            double travel = staticPose ? 0.0 : replay.Sample(replaySeconds, out speed, out accel);
+            float hero = (float)(travel % trackSpline.TotalLengthM) + startM;
+            float spin = (float)((travel / 0.36 * 180.0 / System.Math.PI) % 360.0);
             for (int i = 0; i < m_ActiveCars.Count; i++)
             {
-                if (m_ActiveCars[i] != null)
-                {
-                    m_ActiveCars[i].StepSimulation(dt);
-                }
+                float distance = hero + i * PackReplay.GridPitchM;
+                var frame = trackSpline.SampleAtDistance(distance);
+                float lateral = staticPose ? 0f : PackReplay.Lateral(i, m_ActiveCars.Count, frame.racelineOffsetM, frame.widthM);
+                m_ActiveCars[i].ApplyReplay(frame, lateral, speed, accel, spin, (float)replaySeconds, staticPose);
             }
         }
 

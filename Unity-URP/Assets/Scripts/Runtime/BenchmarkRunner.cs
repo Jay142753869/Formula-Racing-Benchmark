@@ -127,6 +127,15 @@ namespace FormulaBenchmark.URP
         private void Start()
         {
             EnforceBenchmarkRules();
+            if ((m_Args.automatedMode || m_Args.captureShots) &&
+                (raceGridManager == null || raceGridManager.carPrefab == null || cameraRigController == null ||
+                 qualityController == null || environmentController == null || trackSpline == null || !trackSpline.HasBenchmarkCircuit ||
+                 raceGridManager.trackSpline != trackSpline))
+            {
+                Debug.LogError("Benchmark requires a complete scene, imported car and original circuit.");
+                QuitApplication(2);
+                return;
+            }
 
             if (m_Args.captureShots)
             {
@@ -139,6 +148,13 @@ namespace FormulaBenchmark.URP
 
             if (m_Args.automatedMode)
             {
+                if (raceGridManager.ActiveCarCount != m_Args.cars)
+                {
+                    Debug.LogError("Incomplete racing grid.");
+                    QuitApplication(2);
+                    return;
+                }
+                BeginWarmup();
                 m_Phase = m_Args.warmupSeconds > 0f ? RunnerPhase.Warmup : RunnerPhase.Capturing;
                 m_PhaseElapsedS = 0f;
                 m_SimTimeS = 0f;
@@ -156,6 +172,32 @@ namespace FormulaBenchmark.URP
             }
         }
 
+        // Use raw Windows QPC ticks. Unity's managed Stopwatch may use a scaled frequency.
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool QueryPerformanceCounter(out long ticks);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool QueryPerformanceFrequency(out long ticks);
+
+        private long _readyQpc, _startQpc, _endQpc, _qpcHz;
+
+        private void BeginWarmup()
+        {
+            if (!QueryPerformanceFrequency(out _qpcHz) || !QueryPerformanceCounter(out _readyQpc))
+                throw new InvalidOperationException("Windows QPC unavailable");
+            _startQpc = 0;
+        }
+
+        private float ReplayClock()
+        {
+            if (_startQpc == 0)
+            {
+                raceGridManager?.ResetReplay();
+                QueryPerformanceCounter(out _startQpc);
+            }
+            QueryPerformanceCounter(out _endQpc);
+            return (float)((_endQpc - _startQpc) / (double)_qpcHz);
+        }
+
         private void Update()
         {
             if (m_Phase == RunnerPhase.CapturingScreenshots || m_Phase == RunnerPhase.Finished)
@@ -165,7 +207,10 @@ namespace FormulaBenchmark.URP
 
             float unscaledDt = Time.unscaledDeltaTime;
             float clampedSimDt = Mathf.Clamp(unscaledDt, 0.0005f, 0.05f);
-            m_SimTimeS += clampedSimDt;
+            if (m_Phase == RunnerPhase.Capturing)
+                m_SimTimeS = m_PhaseElapsedS = ReplayClock();
+            else
+                m_SimTimeS += clampedSimDt;
 
             if (m_Phase == RunnerPhase.Interactive)
             {
@@ -181,7 +226,8 @@ namespace FormulaBenchmark.URP
             // 2. Advance all cars along TrackSpline
             if (raceGridManager != null)
             {
-                raceGridManager.StepAllCars(clampedSimDt);
+                if (m_Phase == RunnerPhase.Capturing) raceGridManager.SeekReplay(m_SimTimeS);
+                else raceGridManager.StepAllCars(clampedSimDt);
             }
 
             FormulaCarController hero = raceGridManager != null ? raceGridManager.HeroCar : null;
@@ -212,7 +258,8 @@ namespace FormulaBenchmark.URP
 
             if (m_Phase == RunnerPhase.Warmup)
             {
-                m_PhaseElapsedS += unscaledDt;
+                QueryPerformanceCounter(out long now);
+                m_PhaseElapsedS = (float)((now - _readyQpc) / (double)_qpcHz);
                 if (m_PhaseElapsedS >= m_Args.warmupSeconds)
                 {
                     m_Phase = RunnerPhase.Capturing;
@@ -225,7 +272,6 @@ namespace FormulaBenchmark.URP
             else if (m_Phase == RunnerPhase.Capturing)
             {
                 RecordFrameSample(hero, unscaledDt);
-                m_PhaseElapsedS += unscaledDt;
                 if (m_PhaseElapsedS >= m_Args.durationSeconds)
                 {
                     CompleteAndExitBenchmark();
@@ -539,6 +585,9 @@ namespace FormulaBenchmark.URP
             {
                 { "schema_version", "1.0.0" },
                 { "engine", "Unity-URP" },
+                { "ready_qpc", _readyQpc }, { "start_qpc", _startQpc }, { "end_qpc", _endQpc },
+                { "render_pid", System.Diagnostics.Process.GetCurrentProcess().Id },
+                { "presentation", Screen.fullScreenMode.ToString() },
                 { "unity_version", Application.unityVersion },
                 { "timestamp_utc", DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) },
                 { "is_development_build", Debug.isDebugBuild },
@@ -555,6 +604,8 @@ namespace FormulaBenchmark.URP
                         { "height", m_Args.height },
                         { "actual_width", Screen.width },
                         { "actual_height", Screen.height },
+                        { "vsync", QualitySettings.vSyncCount },
+                        { "fps_cap", Application.targetFrameRate },
                         { "warmup_s", m_Args.warmupSeconds },
                         { "duration_s", m_Args.durationSeconds },
                         { "seed", m_Args.seed },
@@ -698,6 +749,8 @@ namespace FormulaBenchmark.URP
             var manifest = new Dictionary<string, object>
             {
                 { "engine", "Unity-URP" },
+                { "render_pid", System.Diagnostics.Process.GetCurrentProcess().Id },
+                { "presentation", Screen.fullScreenMode.ToString() },
                 { "quality", m_Args.quality },
                 { "ablation", m_Args.ablation },
                 { "timestamp_utc", DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) },

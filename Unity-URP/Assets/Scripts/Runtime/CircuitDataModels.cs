@@ -153,6 +153,7 @@ namespace FormulaBenchmark.URP
     [Serializable]
     public class CircuitData
     {
+        [NonSerialized] internal bool loadedFromFile;
         public string name = "Apex Sovereign Circuit";
         public float total_length_m = 2250f;
         public float main_straight_length_m = 680f;
@@ -169,7 +170,9 @@ namespace FormulaBenchmark.URP
             {
                 return null;
             }
-            return Parse(File.ReadAllText(path));
+            var circuit = Parse(File.ReadAllText(path));
+            if (circuit != null) circuit.loadedFromFile = true;
+            return circuit;
         }
 
         public static CircuitData Parse(string json)

@@ -1,6 +1,8 @@
 // Copyright Formula-Racing-Benchmark. All Rights Reserved.
 
 #include "FormulaRaceManager.h"
+#include "Algo/BinarySearch.h"
+#include <cmath>
 #include "FormulaBenchmarkModule.h"
 #include "FormulaCarActor.h"
 #include "FormulaCoordUtils.h"
@@ -259,60 +261,91 @@ void AFormulaRaceManager::TeleportPackToDistance(float HeroDistM, int32 DesiredC
 		RebuildCarPool(ClampedCount);
 	}
 
-	FRandomStream Stream(ActiveSeed);
-	const TArray<FFormulaGridSlot>& Slots = TrackManager->GetGridSlots();
+	ReplayStartM = HeroDistM;
+	BuildReplay();
+	ResetReplay();
+}
 
-	for (int32 i = 0; i < Cars.Num(); ++i)
+// Same closed-loop, constant-acceleration segments as PackReplay.cs in both Unity players.
+void AFormulaRaceManager::BuildReplay()
+{
+	const double Length = TrackManager->GetTotalLengthM();
+	const int32 N = FMath::Max(1, static_cast<int32>(std::ceil(Length / 2.0)));
+	ReplayStepM = Length / N;
+	ReplayTimes.SetNum(N + 1);
+	ReplaySpeeds.SetNum(N + 1);
+	for (int32 i = 0; i < N; ++i)
+	{
+		const float Dist = ReplayStartM + static_cast<float>(i * ReplayStepM);
+		const double Kmh = TrackManager->SampleTrackAtDistance(Dist).TargetSpeedKmh;
+		ReplaySpeeds[i] = FMath::Max(1.0, std::floor(Kmh * 100.0 + 0.5) / 360.0);
+	}
+	for (int32 i = 0; i < 2 * N; ++i)
+	{
+		const double V = ReplaySpeeds[i % N];
+		const int32 Next = (i + 1) % N;
+		ReplaySpeeds[Next] = FMath::Min(ReplaySpeeds[Next], std::sqrt(V * V + 2 * 14 * ReplayStepM));
+	}
+	for (int32 i = 2 * N; i > 0; --i)
+	{
+		const double V = ReplaySpeeds[i % N];
+		const int32 Prev = (i - 1) % N;
+		ReplaySpeeds[Prev] = FMath::Min(ReplaySpeeds[Prev], std::sqrt(V * V + 2 * 32 * ReplayStepM));
+	}
+	ReplaySpeeds[N] = ReplaySpeeds[0];
+	ReplayTimes[0] = 0.0;
+	for (int32 i = 0; i < N; ++i)
+	{
+		ReplayTimes[i + 1] = ReplayTimes[i] + 2 * ReplayStepM / (ReplaySpeeds[i] + ReplaySpeeds[i + 1]);
+	}
+}
+
+void AFormulaRaceManager::SeekReplay(double ElapsedSeconds)
+{
+	ApplyReplay(ElapsedSeconds, false);
+}
+
+void AFormulaRaceManager::ApplyReplay(double ElapsedSeconds, bool bSkipHero)
+{
+	if (!TrackManager || ReplayTimes.Num() < 2 || ReplayTimes.Last() <= 0.0)
+	{
+		return;
+	}
+
+	ElapsedRaceTimeS = FMath::Max(0.0, ElapsedSeconds);
+	const double Length = TrackManager->GetTotalLengthM();
+	double Travel = 0.0;
+	float Speed = 0.0f;
+	float Accel = 0.0f;
+	if (!bStaticShowcaseMode)
+	{
+		const double Lap = ReplayTimes.Last();
+		const double Laps = std::floor(ElapsedRaceTimeS / Lap);
+		const double Local = ElapsedRaceTimeS - Laps * Lap;
+		const int32 J = FMath::Clamp(Algo::UpperBound(ReplayTimes, Local) - 1, 0, ReplayTimes.Num() - 2);
+		const double Dt = Local - ReplayTimes[J];
+		const double A = (ReplaySpeeds[J + 1] - ReplaySpeeds[J]) / (ReplayTimes[J + 1] - ReplayTimes[J]);
+		Travel = Laps * Length + J * ReplayStepM + Dt * (ReplaySpeeds[J] + 0.5 * A * Dt);
+		Speed = static_cast<float>(ReplaySpeeds[J] + A * Dt);
+		Accel = static_cast<float>(A);
+	}
+
+	const float Hero = static_cast<float>(std::fmod(Travel, Length)) + ReplayStartM;
+	const float Spin = static_cast<float>(std::fmod(Travel / 0.36 * 180.0 / 3.141592653589793, 360.0));
+	for (int32 i = bSkipHero ? 1 : 0; i < Cars.Num(); ++i)
 	{
 		FCarSimState& State = CarStates[i];
-		State.SlotIdx = i;
-
-		if (i == 0)
+		State.DistM = TrackManager->WrapDistanceM(Hero + i * 8.0f);
+		State.SpeedMps = Speed;
+		const FFormulaTrackSample Sample = TrackManager->SampleTrackAtDistance(State.DistM);
+		const float Lane = (i % 2 == 0) ? -2.9f : 2.9f;
+		const float Offset = Cars.Num() == 1 ? Sample.RacelineOffsetM : Lane + 0.45f * Sample.RacelineOffsetM;
+		State.LateralOffsetM = bStaticShowcaseMode ? 0.0f : FMath::Clamp(Offset, -0.38f * Sample.WidthM, 0.38f * Sample.WidthM);
+		if (AFormulaCarActor* Car = Cars[i])
 		{
-			// Hero car placed ahead of the rear pack or mid-pack in grid_22 so both leading & trailing cars fill T-Cam frustum
-			State.DistM = TrackManager->WrapDistanceM(HeroDistM);
-			const FFormulaTrackSample HeroSample = TrackManager->SampleTrackAtDistance(State.DistM);
-			State.BaseLateralBiasM = (ClampedCount == 1 || bStaticShowcase) ? 0.0f : -1.8f;
-			State.LateralOffsetM = bStaticShowcase ? 0.0f : FMath::Clamp(HeroSample.RacelineOffsetM + State.BaseLateralBiasM * 0.25f, -4.5f, 4.5f);
-			State.SpeedMps = bStaticShowcase ? 0.0f : (HeroSample.TargetSpeedKmh / 3.6f);
-			State.PaceMultiplier = 1.0f;
-			State.LanePhase = 0.0f;
+			Car->SetReplayWheelSpin(Spin);
+			Car->UpdateCarKinematics(Sample, State.LateralOffsetM, Speed, 0.0f, Accel, Speed * Speed * Sample.Curvature);
 		}
-		else
-		{
-			// Place ~40% of pack ahead of Hero Car (visible in T-Cam / Cockpit view!) and ~60% staggered behind
-			const int32 LeadPackSlots = FMath::Min(8, ClampedCount / 2);
-			float RelativeDistM = 0.0f;
-			float LatSlotM = 0.0f;
-
-			if (i <= LeadPackSlots)
-			{
-				// Ahead of hero car in dense realistic staggered race formation (9.5m per grid row)
-				RelativeDistM = static_cast<float>(i) * 10.5f + Stream.FRandRange(-1.2f, 1.2f);
-				LatSlotM = (i % 2 == 0) ? -2.35f : 2.35f;
-			}
-			else
-			{
-				const int32 RearRank = i - LeadPackSlots;
-				RelativeDistM = -static_cast<float>(RearRank) * 10.5f + Stream.FRandRange(-1.2f, 1.2f);
-				LatSlotM = (RearRank % 2 == 0) ? 2.35f : -2.35f;
-			}
-
-			if (Slots.IsValidIndex(i) && ActiveScenario == EFormulaScenario::Grid22 && FMath::IsNearlyZero(HeroDistM))
-			{
-				LatSlotM = Slots[i].LateralOffsetM;
-			}
-
-			State.DistM = TrackManager->WrapDistanceM(HeroDistM + RelativeDistM);
-			const FFormulaTrackSample Sample = TrackManager->SampleTrackAtDistance(State.DistM);
-			State.BaseLateralBiasM = LatSlotM;
-			State.LateralOffsetM = FMath::Clamp(LatSlotM, -Sample.WidthM * 0.40f, Sample.WidthM * 0.40f);
-			State.SpeedMps = bStaticShowcase ? 0.0f : (Sample.TargetSpeedKmh / 3.6f);
-			State.PaceMultiplier = Stream.FRandRange(0.985f, 1.015f);
-			State.LanePhase = Stream.FRandRange(0.0f, 2.0f * PI);
-		}
-
-		UpdateSingleCarTransform(i, 0.0f, 0.0f);
 	}
 }
 
@@ -322,96 +355,20 @@ void AFormulaRaceManager::AdvanceSimulation(float DeltaTime)
 	{
 		return;
 	}
-
-	// Clamp dt for numerical stability during first-frame spikes
-	const float ClampedDt = FMath::Min(DeltaTime, 0.1f);
-	ElapsedRaceTimeS += ClampedDt;
-
-	if (bStaticShowcaseMode)
+	const bool bManual = bManualDriveEnabled && !bStaticShowcaseMode;
+	ApplyReplay(ElapsedRaceTimeS + DeltaTime, bManual);
+	if (bManual && Cars[0])
 	{
-		for (int32 i = 0; i < Cars.Num(); ++i)
-		{
-			UpdateSingleCarTransform(i, ClampedDt, 0.0f);
-		}
-		return;
-	}
-
-	for (int32 i = 0; i < Cars.Num(); ++i)
-	{
-		FCarSimState& State = CarStates[i];
+		const float Dt = FMath::Min(DeltaTime, 0.1f);
+		FCarSimState& State = CarStates[0];
+		const float Accel = ManualThrottle * 14.5f - ManualBrake * 28.0f - 0.0018f * State.SpeedMps * State.SpeedMps;
+		State.SpeedMps = FMath::Clamp(State.SpeedMps + Accel * Dt, 0.0f, 340.0f / 3.6f);
+		State.DistM = TrackManager->WrapDistanceM(State.DistM + State.SpeedMps * Dt);
 		const FFormulaTrackSample Sample = TrackManager->SampleTrackAtDistance(State.DistM);
-		const float PrevSpeed = State.SpeedMps;
-
-		if (i == 0 && bManualDriveEnabled)
-		{
-			// Optional interactive human-control mode (not used in automated benchmarks)
-			const float Accel = ManualThrottle * 14.5f - ManualBrake * 28.0f - 0.0018f * State.SpeedMps * State.SpeedMps;
-			State.SpeedMps = FMath::Clamp(State.SpeedMps + Accel * ClampedDt, 0.0f, 340.0f / 3.6f);
-			State.DistM = TrackManager->WrapDistanceM(State.DistM + State.SpeedMps * ClampedDt);
-			const float HalfRoad = Sample.WidthM * 0.42f;
-			State.LateralOffsetM = FMath::Clamp(State.LateralOffsetM + ManualSteer * 7.5f * ClampedDt, -HalfRoad, HalfRoad);
-		}
-		else
-		{
-			// Deterministic speed profile tracking from circuit_data.json
-			float TargetSpeedMps = (Sample.TargetSpeedKmh / 3.6f) * State.PaceMultiplier;
-
-			// Keep pack cohesively bunched around Hero Car so 22-car density stays consistent throughout 60-120s capture
-			if (i > 0 && CarStates.Num() > 0)
-			{
-				const float HeroDist = CarStates[0].DistM;
-				const float TotalLen = FMath::Max(TrackManager->GetTotalLengthM(), 1.0f);
-				float DeltaAhead = State.DistM - HeroDist;
-				if (DeltaAhead > TotalLen * 0.5f)  DeltaAhead -= TotalLen;
-				if (DeltaAhead < -TotalLen * 0.5f) DeltaAhead += TotalLen;
-
-				if (DeltaAhead > 110.0f)
-				{
-					TargetSpeedMps *= 0.94f;
-				}
-				else if (DeltaAhead < -120.0f)
-				{
-					TargetSpeedMps *= 1.06f;
-				}
-			}
-
-			const float SpeedError = TargetSpeedMps - State.SpeedMps;
-			const float MaxAccel = (SpeedError >= 0.0f) ? 14.0f : 32.0f;
-			const float Accel = FMath::Clamp(SpeedError * 3.5f, -MaxAccel, MaxAccel);
-			State.SpeedMps = FMath::Max(0.0f, State.SpeedMps + Accel * ClampedDt);
-			State.DistM = TrackManager->WrapDistanceM(State.DistM + State.SpeedMps * ClampedDt);
-
-			// Smooth lateral racing line + staggered lane offset
-			const float TargetLat = (i == 0 && Cars.Num() == 1)
-				? Sample.RacelineOffsetM
-				: FMath::Clamp(
-					Sample.RacelineOffsetM * 0.55f + State.BaseLateralBiasM + 0.35f * FMath::Sin(ElapsedRaceTimeS * 0.45f + State.LanePhase),
-					-Sample.WidthM * 0.40f,
-					Sample.WidthM * 0.40f);
-			State.LateralOffsetM = FMath::Lerp(State.LateralOffsetM, TargetLat, FMath::Clamp(ClampedDt * 2.5f, 0.0f, 1.0f));
-		}
-
-		const float LongAccel = (State.SpeedMps - PrevSpeed) / FMath::Max(ClampedDt, KINDA_SMALL_NUMBER);
-		UpdateSingleCarTransform(i, ClampedDt, LongAccel);
+		const float HalfRoad = Sample.WidthM * 0.42f;
+		State.LateralOffsetM = FMath::Clamp(State.LateralOffsetM + ManualSteer * 7.5f * Dt, -HalfRoad, HalfRoad);
+		Cars[0]->UpdateCarKinematics(Sample, State.LateralOffsetM, State.SpeedMps, Dt, Accel, State.SpeedMps * State.SpeedMps * Sample.Curvature);
 	}
-}
-
-void AFormulaRaceManager::UpdateSingleCarTransform(int32 CarIndex, float DeltaTime, float LongitudinalAccelMps2)
-{
-	if (!TrackManager || !Cars.IsValidIndex(CarIndex) || !CarStates.IsValidIndex(CarIndex))
-	{
-		return;
-	}
-	AFormulaCarActor* Car = Cars[CarIndex];
-	if (!Car)
-	{
-		return;
-	}
-	const FCarSimState& State = CarStates[CarIndex];
-	const FFormulaTrackSample Sample = TrackManager->SampleTrackAtDistance(State.DistM);
-	const float LatAccel = State.SpeedMps * State.SpeedMps * Sample.Curvature;
-
-	Car->UpdateCarKinematics(Sample, State.LateralOffsetM, State.SpeedMps, DeltaTime, LongitudinalAccelMps2, LatAccel);
 }
 
 void AFormulaRaceManager::ApplyEnvironmentToAllCars(float Wetness, bool bRainLightsOn)

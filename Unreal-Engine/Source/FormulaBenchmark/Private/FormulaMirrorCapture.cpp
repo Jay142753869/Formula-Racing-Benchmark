@@ -7,7 +7,7 @@
 UFormulaMirrorCaptureComponent::UFormulaMirrorCaptureComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.bStartWithTickEnabled = true;
+	PrimaryComponentTick.bStartWithTickEnabled = false;
 
 	// Never capture automatically every frame; throttle manually in TickComponent
 	bCaptureEveryFrame = false;
@@ -96,7 +96,9 @@ void UFormulaMirrorCaptureComponent::ConfigureCustom(int32 ResolutionPx, float R
 
 void UFormulaMirrorCaptureComponent::SetMirrorActive(bool bInActive)
 {
-	bMirrorActive = bInActive;
+	// Dedicated mirror tests require matched targets, materials and refresh rates.
+	constexpr bool bMirrorExperimentEnabled = false;
+	bMirrorActive = bMirrorExperimentEnabled && bInActive;
 	SetComponentTickEnabled(bMirrorActive);
 
 	if (bMirrorActive)

@@ -11,6 +11,9 @@ namespace FormulaBenchmark.URP
     /// </summary>
     public class AdaptiveMirrorController : MonoBehaviour
     {
+        // Keep capture off until a dedicated experiment matches targets and lens bindings.
+        private static readonly bool MirrorExperimentEnabled = false;
+
         [Header("Mirror Camera & Mounting")]
         public Camera mirrorCamera;
         public Vector3 mountLocalPosition = new Vector3(0f, 0.84f, -0.18f);
@@ -27,13 +30,14 @@ namespace FormulaBenchmark.URP
         private float m_AccumulatorS;
         private int m_RenderedFrames;
 
-        public int CurrentResolution => m_Resolution;
-        public int CurrentRefreshHz => m_RefreshHz;
+        public int CurrentResolution => MirrorExperimentEnabled ? m_Resolution : 0;
+        public int CurrentRefreshHz => MirrorExperimentEnabled ? m_RefreshHz : 0;
         public RenderTexture MirrorRenderTexture => m_MirrorRT;
         public int TotalMirrorRenders => m_RenderedFrames;
 
         private void Awake()
         {
+            if (!MirrorExperimentEnabled) return;
             EnsureMirrorCamera();
             Configure(m_Resolution, m_RefreshHz);
         }
@@ -45,6 +49,7 @@ namespace FormulaBenchmark.URP
 
         public void Configure(int resolution, int refreshHz)
         {
+            if (!MirrorExperimentEnabled) return;
             int clampedRes = Mathf.Clamp(resolution, 128, 1024);
             m_RefreshHz = Mathf.Clamp(refreshHz, 10, 120);
 
@@ -79,6 +84,7 @@ namespace FormulaBenchmark.URP
 
         public void TickMirror(FormulaCarController heroCar, string activeCameraId, float dt)
         {
+            if (!MirrorExperimentEnabled) return;
             if (mirrorCamera == null || m_MirrorRT == null || heroCar == null)
             {
                 return;

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "baseline_context": {
     "resolution": [1920, 1200],
     "camera": "tcam",
@@ -11,12 +11,12 @@
     "baseline_tier": "quality",
     "weather_default": "overcast_wet",
     "cases": [
-      { "id": "urp_baseline", "flag": "none", "coupled": false, "description": "URP Quality baseline (SSR + SSAO + Clear Coat + Probes + Baked/APV GI ON)" },
-      { "id": "urp_no_ssr", "flag": "no_ssr", "coupled": false, "description": "Disable URP Screen Space Reflections" },
+      { "id": "urp_baseline", "flag": "none", "coupled": false, "description": "URP Quality baseline (verify SSAO, Clear Coat and Probes before comparison)" },
+      { "id": "urp_no_ssr", "supported": false, "flag": "no_ssr", "coupled": false, "description": "Disable URP Screen Space Reflections" },
       { "id": "urp_no_ssao", "flag": "no_ssao", "coupled": false, "description": "Disable URP Screen Space Ambient Occlusion" },
-      { "id": "urp_no_clearcoat", "flag": "no_clearcoat", "coupled": false, "description": "Switch car paint from Clear Coat ComplexLit to standard Lit" },
+      { "id": "urp_no_clearcoat", "flag": "no_clearcoat", "coupled": true, "description": "Switch car paint from Clear Coat ComplexLit to standard Lit" },
       { "id": "urp_no_probes", "flag": "no_probes", "coupled": false, "description": "Disable trackside Reflection Probes (sky fallback only)" },
-      { "id": "urp_no_baked_gi", "flag": "no_baked_gi", "coupled": false, "description": "Disable Baked GI / APV indirect diffuse contribution" }
+      { "id": "urp_no_baked_gi", "supported": false, "flag": "no_baked_gi", "coupled": false, "description": "Disable Baked GI / APV indirect diffuse contribution" }
     ]
   },
   "unity_hdrp": {
@@ -29,17 +29,17 @@
       { "id": "hdrp_no_ssao", "flag": "no_ssao", "coupled": false, "description": "Disable HDRP Ambient Occlusion" },
       { "id": "hdrp_no_vol_fog", "flag": "no_vol_fog", "coupled": false, "description": "Disable HDRP Volumetric Fog (height fog only)" },
       { "id": "hdrp_no_vol_clouds", "flag": "no_vol_clouds", "coupled": false, "description": "Disable HDRP Volumetric Clouds (Physically Based Sky only)" },
-      { "id": "hdrp_no_probes", "flag": "no_probes", "coupled": false, "description": "Disable Reflection Probes & Planar Reflection" },
+      { "id": "hdrp_no_probes", "flag": "no_probes", "coupled": true, "description": "Disable Reflection Probes & Planar Reflection" },
       { "id": "hdrp_no_clearcoat", "flag": "no_clearcoat", "coupled": false, "description": "Disable Clear Coat mask on car paint materials" }
     ]
   },
   "ue5": {
     "baseline_tier": "quality",
     "weather_default": "overcast_wet",
-    "compatibility_notes": "Per UE 5.6+ official documentation, disabling Nanite at project level (r.Nanite.ProjectEnabled=0) automatically disables Virtual Shadow Maps (VSM). Therefore Nanite OFF + CSM fallback is explicitly tracked as a COUPLED experiment, while VSM OFF alone (keeping Nanite ON -> CSM fallback for non-Nanite/fallback meshes) is tested separately.",
+    "compatibility_notes": "Runtime Nanite and VSM changes are coupled in no_nanite_vsm. Verify renderer state and shadow fallback on the actual build. Standalone Lumen reflections require a separate HWRT baseline.",
     "cases": [
       { "id": "ue5_baseline", "flag": "none", "coupled": false, "description": "UE5 Quality baseline (Lumen SWRT GI+Refl + Nanite + VSM + Volumetric Clouds ON)" },
-      { "id": "ue5_no_lumen_gi", "flag": "no_lumen_gi", "coupled": false, "description": "r.DynamicGlobalIlluminationMethod=0 (disable Lumen GI, keep Lumen Reflections)" },
+      { "id": "ue5_no_lumen_gi", "supported": false, "flag": "no_lumen_gi", "coupled": false, "description": "r.DynamicGlobalIlluminationMethod=0 (disable Lumen GI, keep Lumen Reflections)" },
       { "id": "ue5_no_lumen_refl", "flag": "no_lumen_refl", "coupled": false, "description": "r.ReflectionMethod=2 (SSR + Reflection Captures fallback, keep Lumen GI)" },
       { "id": "ue5_no_lumen_both", "flag": "no_lumen_both", "coupled": true, "description": "Disable both Lumen GI and Lumen Reflections (traditional SkyLight + SSR + Captures)" },
       { "id": "ue5_no_vsm", "flag": "no_vsm", "coupled": false, "description": "r.Shadow.Virtual.Enable=0 (Cascaded Shadow Maps fallback)" },

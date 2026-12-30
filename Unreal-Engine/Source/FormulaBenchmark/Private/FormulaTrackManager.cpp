@@ -249,6 +249,7 @@ bool AFormulaTrackManager::LoadCircuitData(const FString& OptionalOverridePath)
 	});
 
 	bCircuitLoaded = true;
+	bCircuitLoadedFromFile = true;
 	UE_LOG(LogFormulaBenchmark, Log,
 		TEXT("FormulaTrackManager: Loaded '%s' (Length=%.1fm, Sectors=%d, Samples=%d, GridSlots=%d, Floodlights=%d) from '%s'."),
 		*CircuitName, TotalLengthM, Sectors.Num(), Samples.Num(), GridSlots.Num(), FloodlightSpecs.Num(), *FilePath);
@@ -256,8 +257,28 @@ bool AFormulaTrackManager::LoadCircuitData(const FString& OptionalOverridePath)
 	return true;
 }
 
+bool AFormulaTrackManager::HasBenchmarkCircuit() const
+{
+	if (!bCircuitLoadedFromFile || CircuitName != TEXT("Apex Sovereign Circuit") ||
+		TotalLengthM != 2250.0f || Sectors.Num() != 6 || Samples.Num() != 1125 || GridSlots.Num() != 22)
+	{
+		return false;
+	}
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		const FFormulaTrackSample& S = Samples[i];
+		if (S.DistM != 2.0f * i || !(S.TargetSpeedKmh >= 3.6f) || !(S.WidthM > 0.0f) ||
+			!(FVector::CrossProduct(S.NormalUE, S.TangentUE).SizeSquared() > 0.9))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 void AFormulaTrackManager::BuildFallbackCircuit()
 {
+	bCircuitLoadedFromFile = false;
 	CircuitName = TEXT("Apex Sovereign Circuit (Fallback Oval)");
 	TotalLengthM = 2250.0f;
 	MainStraightLengthM = 680.0f;

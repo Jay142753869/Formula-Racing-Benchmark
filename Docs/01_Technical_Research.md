@@ -28,7 +28,7 @@ Unity 6 采用 `6000.x` 版本编号体系（含 `6000.0 LTS`、`6000.3 LTS` 及
 | **Forward+ 渲染路径** | 原生支持，打破传统 Forward 单物体 8 光源限制 | **夜间赛道多盏泛光灯必选** |
 | **GPU Resident Drawer + GPU Occlusion Culling** | Unity 6 旗舰特性（依赖 Forward+ 与 BatchRendererGroup），将大批量网格剔除与合批下沉至 GPU，可降低高达 50% CPU Draw/SetPass 开销 | 22 车 + 数百棵树/护栏/看台的核心利器 |
 | **Clear Coat** | 通过 `Complex Lit` Shader 或自定义 HLSL/Shader Graph 支持（文档提示增加片元开销，仅应用于赛车车漆） | 赛车近景质感关键 |
-| **Screen Space Reflections (SSR)** | Unity 6 URP 原生支持（支持 Linear 与 Hi-Z Hierarchical 光线步进） | 湿地路面与车漆反射核心测试项 |
+| **Screen Space Reflections (SSR)** | [Unity 6000.0 功能表](https://docs.unity3d.com/6000.0/Documentation/Manual/render-pipelines-feature-comparison.html)列明 URP 不支持原生 SSR | 本工程关闭，待有自定义实现及帧捕获后单独评估 |
 | **Screen Space GI (SSGI)** | **无原生支持**（需依赖 Baked GI + APV 或第三方方案） | 需验证 Baked GI + APV 是否足够替代 |
 | **Adaptive Probe Volumes (APV)** | 原生支持按几何密度自动布点、逐像素采样、支持分块流式加载与 Sky Occlusion | 替代旧版 Light Probe Group，解决赛车大车身光照接缝 |
 | **Volumetric Clouds / Fog** | **无内置体积云/物理体积雾**（需 HDRI/自定义天空与轻量高度雾） | 轻量化优势，但大气立体感弱于 HDRP/UE5 |
@@ -54,9 +54,10 @@ Unity 6 采用 `6000.x` 版本编号体系（含 `6000.0 LTS`、`6000.3 LTS` 及
 
 ### 3.1 核心渲染特性与官方兼容性约束
 
-1. **Nanite 与 Virtual Shadow Maps (VSM) 的强耦合变化（极关键！）**：
-   - 核实 UE 5.6+ 官方文档：**当在项目级关闭 Nanite (`r.Nanite.ProjectEnabled=False`) 时，Virtual Shadow Maps 会自动被强制禁用**，引擎不再维护“无 Nanite 强开 VSM”的着色器变体。
-   - 因此在消融实验中：**“关闭 VSM（保留 Nanite）”** 可作为单变量实验（回退至传统 CSM）；而 **“项目级关闭 Nanite + 关闭 VSM”** 必须显式记录为**组合耦合实验（Coupled Experiment）**，避免产生误导性数据。
+1. **Nanite 与 Virtual Shadow Maps**
+   - 按[UE 5.6 阴影文档](https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine?application_version=5.6)分别检查 Nanite 几何、回退网格和非 Nanite 几何的实际阴影路径。运行时开关不能证明项目级着色器依赖。
+   - 同时关闭 Nanite 和 VSM 按组合实验记录。仅关闭 VSM 时也要核验网格、CSM 和阴影质量变化。
+   - [UE 5.6 独立 Lumen 反射](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-global-illumination-and-reflections-in-unreal-engine?application_version=5.6)要求硬件光追。当前 SWRT 基线下跳过仅关 GI 的对照。
 2. **Lumen GI 与 Lumen Reflections**：
    - 支持 Software Ray Tracing（基于 Mesh Distance Fields + Surface Cache）与 Hardware Ray Tracing（DXR，RTX 4070 支持）。
    - 关闭路径：`r.DynamicGlobalIlluminationMethod=0` 关闭 Lumen GI，`r.ReflectionMethod=2` 回退至传统 SSR + Reflection Captures（`0` 为全关）。
@@ -84,7 +85,7 @@ Unity 6 采用 `6000.x` 版本编号体系（含 `6000.0 LTS`、`6000.3 LTS` 及
 
 ## 5. 官方参考来源
 
-- Unity 6 Manual — Render Graph, GPU Resident Drawer, Adaptive Probe Volumes, URP SSR, STP & HDRP Volumetric Clouds (`docs.unity3d.com`)
+- Unity 6 Manual — Render Graph, GPU Resident Drawer, Adaptive Probe Volumes, STP & HDRP Volumetric Clouds (`docs.unity3d.com`)
 - Unity CLI Arguments & Batchmode Automation (`docs.unity3d.com/Manual/EditorCommandLineArguments.html`)
 - Unreal Engine 5.5–5.7 Documentation — Nanite, Lumen, Virtual Shadow Maps, Interchange Python Scripting, AutomationTool `RunUAT` (`dev.epicgames.com/documentation/en-us/unreal-engine/`)
 - Intel PresentMon Console Application CLI Specification (`github.com/GameTechDev/PresentMon`)

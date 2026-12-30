@@ -13,6 +13,7 @@ namespace FormulaBenchmark.HDRP
     [Serializable]
     public sealed class CircuitData
     {
+        [NonSerialized] internal bool loadedFromFile;
         public string name = "Apex Sovereign Circuit";
         public float totalLengthM = 2250.0f;
         public float mainStraightLengthM = 680.0f;
@@ -366,6 +367,7 @@ namespace FormulaBenchmark.HDRP
                         var circuit = ParseCircuitData(root);
                         if (circuit.samples.Count >= 4)
                         {
+                            circuit.loadedFromFile = true;
                             return circuit;
                         }
                     }

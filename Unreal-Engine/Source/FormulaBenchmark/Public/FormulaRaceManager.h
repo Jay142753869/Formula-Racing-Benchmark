@@ -38,6 +38,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "FormulaRace")
 	void AdvanceSimulation(float DeltaTime);
 
+	void ResetReplay() { SeekReplay(0.0); }
+	void SeekReplay(double ElapsedSeconds);
+
 	UFUNCTION(BlueprintCallable, Category = "FormulaRace")
 	void TeleportPackToDistance(float HeroDistM, int32 DesiredCarCount, bool bStaticShowcase = false);
 
@@ -70,17 +73,14 @@ protected:
 	{
 		float DistM = 0.0f;
 		float LateralOffsetM = 0.0f;
-		float BaseLateralBiasM = 0.0f;
 		float SpeedMps = 0.0f;
-		float PaceMultiplier = 1.0f;
-		float LanePhase = 0.0f;
-		int32 SlotIdx = 0;
 	};
 
 	void BuildFallbackLiveries();
 	void RebuildCarPool(int32 DesiredCarCount);
 	const FFormulaTeamLivery& GetLiveryForTeamId(int32 TeamId) const;
-	void UpdateSingleCarTransform(int32 CarIndex, float DeltaTime, float LongitudinalAccelMps2);
+	void BuildReplay();
+	void ApplyReplay(double ElapsedSeconds, bool bSkipHero);
 
 	UPROPERTY()
 	TObjectPtr<AFormulaTrackManager> TrackManager = nullptr;
@@ -98,7 +98,11 @@ protected:
 	bool bLiveriesLoaded = false;
 	bool bManualDriveEnabled = false;
 	int32 ActiveSeed = 20260101;
-	float ElapsedRaceTimeS = 0.0f;
+	double ElapsedRaceTimeS = 0.0;
+	float ReplayStartM = 0.0f;
+	double ReplayStepM = 0.0;
+	TArray<double> ReplayTimes;
+	TArray<double> ReplaySpeeds;
 
 	// Manual drive state (interactive debug only)
 	float ManualThrottle = 0.0f;

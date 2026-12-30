@@ -28,6 +28,11 @@ sys.path.insert(0, str(REPO_ROOT / "Tools" / "Capture"))
 import analyze_benchmarks as ab  # noqa: E402
 import compose_comparisons as cc  # noqa: E402
 import telemetry_sidecar as ts  # noqa: E402
+from Benchmark import validate_capture as vc  # noqa: E402
+
+BATCH = "20261230T1234560000000Z_" + "0" * 32
+MATRIX = json.loads((REPO_ROOT / "Configs" / "benchmark_matrix.json").read_text(encoding="utf8"))
+ABLATION = json.loads((REPO_ROOT / "Configs" / "ablation_matrix.json").read_text(encoding="utf8"))
 
 
 def _write_presentmon_v1(path: Path, frame_times_ms: list[float]) -> None:
@@ -79,6 +84,7 @@ def _write_engine_frames(
     triangles: int,
     ram_mb: float,
     vram_mb: float,
+    scenario: str,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as fp:
@@ -88,29 +94,77 @@ def _write_engine_frames(
             "frame_time_ms", "cpu_time_ms", "gpu_time_ms", "render_thread_ms",
             "draw_calls", "triangles", "ram_mb", "vram_mb",
         ])
+        replay = vc.ReplayReference(scenario)
         sim_t = 0.0
         for i, ft in enumerate(frame_times_ms):
             sim_t += ft / 1000.0
+            distance, speed = replay.sample(sim_t)
             writer.writerow([
-                i, f"{sim_t:.4f}", f"{(sim_t * 60.0) % 2250.0:.2f}", "245.0",
+                i, f"{sim_t:.4f}", f"{distance:.2f}", f"{speed:.2f}",
                 f"{ft:.4f}", f"{ft * 0.42:.4f}", f"{gpu_ms:.4f}", f"{ft * 0.35:.4f}",
                 draw_calls, triangles, f"{ram_mb:.1f}", f"{vram_mb:.1f}",
             ])
 
 
-def _write_telemetry_csv(path: Path, vram_mb: float, ram_mb: float, temp_c: float = 72.5) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as fp:
-        writer = csv.writer(fp)
-        writer.writerow(ts.TELEMETRY_COLUMNS)
-        for sec in range(5):
-            writer.writerow([
-                f"2026-12-30T07:00:0{sec}.000000Z", f"{sec:.3f}",
-                "96.0", "64.0", f"{vram_mb + sec * 10.0:.1f}", "8188.0", "3200.0",
-                f"{temp_c + sec * 0.2:.2f}", "115.40",
-                "42.00", "9800.00", "16160.00",
-                "18.50", f"{ram_mb + sec * 5.0:.2f}", f"{ram_mb:.2f}", "1",
-            ])
+def _write_batch(root: Path, entries: list[dict]) -> None:
+    batch = root / BATCH
+    batch.mkdir(exist_ok=True, parents=True)
+    for meta in entries:
+        meta.setdefault("exe_sha256", "a" * 64)
+        meta.setdefault("pm_sha256", "b" * 64)
+        (Path(meta["output_dir"]) / "run_meta.json").write_text(json.dumps(meta), encoding="utf8")
+    provenance = dict(configs={p.name: vc.digest(p) for p in (REPO_ROOT / "Configs").glob("*.json")})
+    provenance["circuit_sha256"] = vc.digest(REPO_ROOT / "SharedAssets/Tracks/circuit_data.json")
+    ledger = dict(batch_id=BATCH, runs=entries, provenance=provenance)
+    (batch / "ledger.json").write_text(json.dumps(ledger), encoding="utf8")
+
+
+def _fixture(root: Path, engine: str, test: str, repeat: int = 1) -> dict:
+    directory = root / BATCH / engine / test / f"run_{repeat}"
+    directory.mkdir(parents=True)
+    case = next((c for c in MATRIX["core_matrix"] if c["id"] == test), None)
+    if case:
+        suite = "core"
+        config = dict(case, ablation="none")
+    else:
+        suite = "ablation"
+        plan = ABLATION[engine]
+        flag = next(c["flag"] for c in plan["cases"] if c["id"] == test)
+        config = dict(ABLATION["baseline_context"], ablation=flag, id=test, repeats=1,
+                      experiment="Ablation", weather=plan["weather_default"], quality=plan["baseline_tier"])
+    size = config.pop("resolution")
+    config.update(width=size[0], height=size[1], suite=suite, cpu_sim_load=config.get("cpu_sim_load", 0),
+                  scenario={1: "single_tt", 5: "pack_5", 10: "pack_10", 22: "grid_22"}[config["cars"]],
+                  capture_shots=0)
+    rules = MATRIX["rules"]
+    meta = dict(batch_id=BATCH, run_id=f"{engine}-{test}-{repeat}", engine=engine, test_id=test,
+                experiment=config["experiment"], suite=suite, repeat=repeat, status="COMPLETED",
+                exit_code=0, pm_exit_code=0, sidecar_exit_code=0, source="PresentMon", config=config,
+                seed=rules["fixed_seed"], warmup_seconds=30, duration_seconds=60, pid=22,
+                qpc_hz=1000, launch_qpc=0, exit_qpc=92000, output_dir=str(directory))
+    summary = dict(engine=vc.ENGINES[engine], render_pid=22, presentation="FullScreenWindow",
+                   is_development_build=False, ready_qpc=1000, start_qpc=31000, end_qpc=91000,
+                   renderer_state=dict(screen_percentage=100, dynamic_resolution=0, vsync=False,
+                                       fps_cap=0, lumen_hwrt_enabled=False),
+                   config=dict(config, seed=meta["seed"], warmup_s=30, duration_s=60, vsync=0, fps_cap=-1,
+                               actual_width=size[0], actual_height=size[1]))
+    if suite == "ablation":
+        summary["ablation_evidence"] = dict(verified=True, flag=config["ablation"],
+            effective_features={"vol_clouds": config["ablation"] == "none"}, changed_features=["vol_clouds"])
+    (directory / "run_summary.json").write_text(json.dumps(summary), encoding="utf8")
+    _write_engine_frames(directory / "engine_frames.csv", [100.] * 600, 3.0, 200, 2000, 500, 600, config["scenario"])
+    with (directory / "presentmon.csv").open("w", newline="") as fp:
+        w = csv.writer(fp)
+        w.writerow(["ProcessID", "SwapChainAddress", "QPCTime", "MsBetweenPresents"])
+        for qpc in range(31000, 91001, 50):
+            w.writerow([22, "0x12", qpc, 50])
+    with (directory / "system_telemetry.csv").open("w", newline="") as fp:
+        w = csv.writer(fp)
+        w.writerow(["pid", "qpc", "proc_alive", "proc_ram_rss_mb", "vram_used_mb", "vram_total_mb"])
+        for qpc in range(31000, 91001, 1000):
+            w.writerow([22, qpc, 1, 1234, 2345, 8192])
+    vc.inspect_capture(directory, meta, seal=True)
+    return meta
 
 
 class TestPresentMonAndMetrics(unittest.TestCase):
@@ -200,17 +254,19 @@ class TestPresentMonAndMetrics(unittest.TestCase):
                 "vram_peak_mb_mean": 5100.0,
             },
         }
+        lookup["ue5", "ue5_baseline"]["_evidence"] = {"flag": "none", "verified": True, "effective_features": {"nanite": True, "vsm": True}}
+        lookup["ue5", "ue5_no_nanite_vsm"]["_evidence"] = {
+            "flag": "no_nanite_vsm", "verified": True, "effective_features": {"nanite": False, "vsm": False}, "changed_features": ["nanite", "vsm"]}
         deltas = ab.compute_ablation_deltas(lookup, ab_cfg)
         no_gi = next(d for d in deltas if d["case_id"] == "ue5_no_lumen_gi")
-        self.assertEqual(no_gi["status"], "COMPLETED")
-        self.assertFalse(no_gi["coupled"])
-        self.assertAlmostEqual(no_gi["delta_gpu_ms"], -3.5, places=4)
-        self.assertAlmostEqual(no_gi["delta_fps"], 17.5, places=4)
-        self.assertAlmostEqual(no_gi["delta_1pct_low"], 16.0, places=4)
-        self.assertAlmostEqual(no_gi["delta_vram_mb"], -800.0, places=4)
+        self.assertEqual(no_gi["status"], "NOT_TESTED")
+        self.assertIsNone(no_gi["delta_fps"])
 
         coupled_case = next(d for d in deltas if d["case_id"] == "ue5_no_nanite_vsm")
         self.assertTrue(coupled_case["coupled"])
+        self.assertAlmostEqual(coupled_case["delta_gpu_ms"], -2.8, places=4)
+        self.assertAlmostEqual(coupled_case["delta_fps"], 12.5, places=4)
+        self.assertAlmostEqual(coupled_case["delta_1pct_low"], 11.0, places=4)
         self.assertAlmostEqual(coupled_case["delta_vram_mb"], -1100.0, places=4)
 
         missing_case = next(d for d in deltas if d["case_id"] == "ue5_hwrt_on")
@@ -228,44 +284,16 @@ class TestEndToEndTempPipeline(unittest.TestCase):
             raw_dir = tmp_path / "RawData"
             res_dir = tmp_path / "Results"
 
-            # Populate synthetic unit-test fixtures across 3 engines for scaling + tiers + ablation
             fixtures = [
-                ("unity_urp", "EXP_A_BASE_1CAR", 3, 7.2, 5.8, 3100.0, 2900.0),
-                ("unity_urp", "EXP_SCALE_5CAR", 1, 7.9, 6.4, 3300.0, 3050.0),
-                ("unity_urp", "EXP_SCALE_10CAR", 1, 8.6, 7.0, 3550.0, 3200.0),
-                ("unity_urp", "EXP_A_BASE_22CAR", 3, 10.2, 8.4, 3950.0, 3600.0),
-                ("unity_urp", "EXP_B_PERF_1CAR", 1, 5.8, 4.5, 2700.0, 2600.0),
-                ("unity_urp", "EXP_B_QUAL_22CAR_WET", 1, 13.5, 11.4, 4600.0, 4100.0),
-                ("unity_hdrp", "EXP_A_BASE_1CAR", 3, 9.8, 8.2, 4600.0, 4100.0),
-                ("unity_hdrp", "EXP_A_BASE_22CAR", 3, 13.4, 11.5, 5600.0, 4900.0),
-                ("ue5", "EXP_A_BASE_1CAR", 3, 10.8, 9.1, 5100.0, 4800.0),
-                ("ue5", "EXP_A_BASE_22CAR", 3, 15.2, 13.0, 6150.0, 5600.0),
-                ("ue5", "EXP_D_ULTRA_WET", 1, 21.5, 19.2, 7450.0, 6500.0),
-                # Ablation fixtures for UE5
-                ("ue5", "ue5_baseline", 1, 16.0, 14.0, 6100.0, 5400.0),
-                ("ue5", "ue5_no_lumen_gi", 1, 12.6, 10.8, 5350.0, 5100.0),
-                ("ue5", "ue5_no_nanite_vsm", 1, 13.4, 11.5, 5150.0, 5050.0),
+                ("unity_urp", "EXP_A_BASE_1CAR", 3),
+                ("unity_urp", "EXP_SCALE_5CAR", 1),
+                ("unity_urp", "EXP_B_PERF_1CAR", 3),
+                ("unity_hdrp", "EXP_A_BASE_1CAR", 3),
+                ("ue5", "ue5_baseline", 1),
+                ("ue5", "ue5_no_vol_clouds", 1),
             ]
-
-            rng = np.random.default_rng(20260101)
-            for eng, tid, reps, base_ft, gpu_ms, vram_mb, ram_mb in fixtures:
-                for r in range(1, reps + 1):
-                    rdir = raw_dir / eng / tid / f"run_{r}"
-                    ft_samples = (base_ft + rng.normal(0.0, 0.35, size=180)).clip(min=2.0).tolist()
-                    if eng == "unity_urp":
-                        _write_presentmon_v1(rdir / "presentmon.csv", ft_samples)
-                    else:
-                        _write_presentmon_v2(rdir / "presentmon.csv", ft_samples)
-                    _write_engine_frames(
-                        rdir / "engine_frames.csv",
-                        ft_samples,
-                        gpu_ms=gpu_ms + (r - 1) * 0.1,
-                        draw_calls=1250,
-                        triangles=1850000,
-                        ram_mb=ram_mb,
-                        vram_mb=vram_mb,
-                    )
-                    _write_telemetry_csv(rdir / "system_telemetry.csv", vram_mb=vram_mb, ram_mb=ram_mb)
+            entries = [_fixture(raw_dir, eng, tid, r) for eng, tid, reps in fixtures for r in range(1, reps + 1)]
+            _write_batch(raw_dir, entries)
 
             summary = ab.run_analysis(
                 repo_root=REPO_ROOT,
@@ -286,7 +314,18 @@ class TestEndToEndTempPipeline(unittest.TestCase):
             self.assertIn("fps_comparison_core.png", chart_names)
             self.assertIn("vram_ram_comparison.png", chart_names)
             self.assertIn("car_scaling_curves.png", chart_names)
-            self.assertIn("quality_tier_comparison.png", chart_names)
+            self.assertEqual([n for n in chart_names if n.startswith("quality_tier_comparison")],
+                             ["quality_tier_comparison_sunny_noon_1_tcam_1920x1200_0.png"])
+            with Path(summary["master_csv"]).open(encoding="utf8") as fp:
+                rows = list(csv.DictReader(fp))
+            scaling = next(r for r in rows if r["engine"] == "unity_urp" and r["test_id"] == "EXP_SCALE_5CAR")
+            self.assertEqual(scaling["avg_fps_std"], "")
+            self.assertEqual(scaling["avg_fps_cv_pct"], "")
+            self.assertEqual(scaling["batch_id"], BATCH)
+            self.assertEqual(scaling["frame_time_source"], "PresentMon")
+            self.assertEqual(float(scaling["avg_fps_mean"]), 20.0)
+            self.assertEqual(float(scaling["vram_peak_mb_mean"]), 2345.0)
+            self.assertEqual(float(scaling["engine_vram_peak_mb_mean"]), 600.0)
             self.assertIn("ablation_waterfall_ue5.png", chart_names)
             for cp in summary["charts"]:
                 with Image.open(cp) as img:
@@ -303,19 +342,74 @@ class TestEndToEndTempPipeline(unittest.TestCase):
         after_real_files = set(p.name for p in real_csv_dir.glob("*")) if real_csv_dir.exists() else set()
         self.assertEqual(before_real_files, after_real_files)
 
+    def test_ledger_rejects_stale_mixed_missing_failed_and_unverified_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res = Path(tmp)
+            raw = res / "RawData"
+            def completed(entries):
+                _write_batch(raw, entries)
+                return ab.run_analysis(REPO_ROOT, results_dir=res, generate_plots=False)["completed_cells"]
+
+            entries = [_fixture(raw, "ue5", "EXP_A_BASE_1CAR", r) for r in range(1, 4)]
+            self.assertEqual(completed(entries), 1)
+            self.assertEqual(completed(entries[:-1]), 0)
+            self.assertEqual(completed(entries + [entries[1]]), 0)
+            for field, value in [("run_id", entries[1]["run_id"]), ("source", "engine_internal"),
+                                 ("exit_code", 1), ("status", "FAILED"), ("warmup_seconds", 1),
+                                 ("pm_sha256", "e" * 64), ("exe_sha256", "e" * 64),
+                                 ("pid", 23), ("seed", -2), ("batch_id", "other"),
+                                 ("config", dict(entries[0]["config"], cars=5))]:
+                with self.subTest(field=field):
+                    self.assertEqual(completed([dict(entries[0], **{field: value}), *entries[1:]]), 0)
+            first = Path(entries[0]["output_dir"])
+            extra = first.parent / "run_4"
+            extra.mkdir()
+            self.assertEqual(completed(entries), 0)
+            extra.rmdir()
+            self.assertEqual(completed(entries), 1)
+            (first / "presentmon.csv").unlink()
+            self.assertEqual(completed(entries), 0)
+            self.assertEqual(completed([_fixture(raw, "ue5", "EXP_CPU_SIM_22CAR")]), 0)
+            self.assertEqual(completed([_fixture(raw, "ue5", "ue5_no_vol_clouds")]), 0)
+
+    def test_latest_batch_never_falls_back_to_older_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res = Path(tmp)
+            raw = res / "RawData"
+            _write_batch(raw, [_fixture(raw, "unity_urp", "EXP_SCALE_5CAR")])
+            newest = raw / BATCH.replace("123456", "123457")
+            newest.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                ab.run_analysis(REPO_ROOT, results_dir=res, generate_plots=False)
+            summary = ab.run_analysis(REPO_ROOT, results_dir=res, generate_plots=False, batch_id=BATCH)
+            self.assertEqual(summary["completed_cells"], 1)
+            with self.assertRaises(ValueError):
+                ab.run_analysis(REPO_ROOT, results_dir=res, generate_plots=False, batch_id="../other")
+
     def test_compose_comparisons_with_partial_and_missing_shots(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             shots_dir = tmp_path / "Screenshots"
             out_dir = tmp_path / "Comparisons"
-            urp_dir = shots_dir / "unity_urp"
+            eng = shots_dir / BATCH / "unity_urp"
+            urp_dir = eng / "screenshots"
             urp_dir.mkdir(parents=True, exist_ok=True)
 
+            cfg = dict(id="SCREENSHOT_BATCH", suite="screenshots", capture_shots=1, scenario="showcase",
+                       quality="quality", width=1920, height=1200, ablation="none", cpu_sim_load=0,
+                       repeats=1, camera="tcam", weather="sunny_noon", cars=22)
+            Image.new("RGB", (1920, 1200)).save(urp_dir / "10_high_speed_320_old.png")
+            Image.new("RGB", (640, 400)).save(urp_dir / "02_sunny_tcam.png")
             # Create 2 synthetic PNG panels for Unity URP only; leave HDRP & UE5 missing (NOT_TESTED)
             for sid, color in [("01_sunny_cockpit", (40, 120, 210)), ("07_wet_track", (60, 90, 110))]:
-                img = Image.new("RGB", (640, 400), color)
+                img = Image.new("RGB", (1920, 1200), color)
                 img.save(urp_dir / f"{sid}.png", format="PNG")
 
+            _write_batch(tmp_path / "RawData", [dict(batch_id=BATCH, run_id="shot", engine="unity_urp",
+                test_id=cfg["id"], suite="screenshots", repeat=1, experiment="Visual",
+                seed=MATRIX["rules"]["fixed_seed"], config=cfg, output_dir=str(eng),
+                status="COMPLETED", exit_code=0, sha256={p.name: vc.digest(p) for p in urp_dir.glob("*.png")})])
+            Image.new("RGB", (1920, 1200)).save(urp_dir / "10_high_speed_320.png")
             manifest = cc.run_compose(
                 repo_root=REPO_ROOT,
                 configs_dir=REPO_ROOT / "Configs",
@@ -325,6 +419,8 @@ class TestEndToEndTempPipeline(unittest.TestCase):
                 panel_w=480,
                 panel_h=300,
             )
+            self.assertEqual(manifest["batch_id"], BATCH)
+            self.assertEqual(manifest["comparisons"][0]["engines"]["unity_urp"]["run_id"], "shot")
             self.assertEqual(manifest["shots_total"], 10)
             self.assertEqual(manifest["panels_found"], 2)
             self.assertEqual(manifest["panels_not_tested"], 28)

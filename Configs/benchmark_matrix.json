@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "rules": {
     "standalone_release_only": true,
     "vsync": false,
@@ -60,7 +60,7 @@
     "single_tt": { "cars": 1, "start_dist_m": 0.0, "description": "Single car hotlap time trial along deterministic speed profile." },
     "pack_5": { "cars": 5, "start_dist_m": 0.0, "description": "5-car slipstream race pack with realistic staggered spacing." },
     "pack_10": { "cars": 10, "start_dist_m": 0.0, "description": "10-car midfield battle group." },
-    "grid_22": { "cars": 22, "start_dist_m": 0.0, "description": "Full 22-car grid launch and dense pack racing through pit complex & turns." },
+    "grid_22": { "cars": 22, "start_dist_m": 0.0, "description": "Rolling 22-car pack with fixed longitudinal offsets. No standing start." },
     "pit_complex": { "cars": 22, "start_dist_m": 2020.0, "description": "Dense 22-car pack passing pit buildings, grandstands, gantries, and night floodlights." },
     "showcase": { "cars": 1, "start_dist_m": 30.0, "description": "Static car close-up material and reflection inspection on start/finish grid." }
   },

@@ -206,17 +206,18 @@ namespace FormulaBenchmark.HDRP
             }
 
             sunLight.type = LightType.Directional;
-            // Elevation < 0 at night: tilt moonlight softly from opposite high azimuth so directional fill still functions
-            float effectiveElev = preset.sunElevationDeg >= 0.0f ? preset.sunElevationDeg : Mathf.Abs(preset.sunElevationDeg) + 18.0f;
-            sunLight.transform.rotation = Quaternion.Euler(effectiveElev, preset.sunAzimuthDeg, 0.0f);
+            // The contract gives the bearing to the light. Unity forward is the ray direction.
+            bool daylight = preset.sunElevationDeg > 1.0f;
+            float elevation = daylight ? preset.sunElevationDeg : Mathf.Atan2(0.44f, 0.9f) * Mathf.Rad2Deg;
+            sunLight.transform.rotation = Quaternion.Euler(elevation, preset.sunAzimuthDeg + 180.0f, 0.0f);
 
-            sunLight.useColorTemperature = true;
-            sunLight.colorTemperature = Mathf.Clamp(preset.sunColorKelvin, 1500f, 20000f);
+            // Preset RGB already encodes the temperature, as in the URP path.
+            sunLight.useColorTemperature = false;
             sunLight.color = preset.sunColorRgb;
 
             // Unity 6 official physical LightUnit API (replaces deprecated HDAdditionalLightData.SetIntensity)
             SetLightPhysicalIntensity(sunLight, preset.sunIntensityLux, LightUnit.Lux);
-            sunLight.shadows = LightShadows.Soft;
+            sunLight.shadows = daylight ? LightShadows.Soft : LightShadows.None;
         }
 
         private void ApplySkyAndClouds(WeatherPresetData preset)

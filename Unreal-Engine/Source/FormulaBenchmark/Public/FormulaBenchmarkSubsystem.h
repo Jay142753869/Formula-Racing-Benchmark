@@ -74,13 +74,12 @@ protected:
 	void ExecuteSyntheticCpuSimLoad();
 	void RecordFrameTelemetry(float DeltaTime);
 	void AdvanceScreenshotPipeline();
-	void FinalizeAndWriteOutputs();
+	bool FinalizeAndWriteOutputs();
 	bool WriteTelemetryCsv(const FString& FilePath) const;
 	bool WriteRunSummaryJson(const FString& FilePath) const;
 
 	void SetCVarInt(const TCHAR* Name, int32 Value);
 	void SetCVarFloat(const TCHAR* Name, float Value);
-	int32 GetCVarInt(const TCHAR* Name, int32 Fallback = 0) const;
 
 	UPROPERTY()
 	FFormulaBenchmarkConfig Config;
@@ -111,6 +110,7 @@ protected:
 	double SceneLoadTimeS = 0.0;
 	double WarmupElapsedS = 0.0;
 	double CaptureElapsedS = 0.0;
+	uint64 ReadyQpc = 0, StartQpc = 0, EndQpc = 0;
 	int32 CapturedFrameCounter = 0;
 
 	int32 CurrentShotIndex = 0;

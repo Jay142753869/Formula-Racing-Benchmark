@@ -64,6 +64,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "FormulaTrack")
 	bool IsCircuitLoaded() const { return bCircuitLoaded; }
 
+	bool HasBenchmarkCircuit() const;
+
 protected:
 	void BuildFallbackCircuit();
 	float ComputeSignedWrappedDeltaM(float FromDistM, float ToDistM) const;
@@ -86,6 +88,8 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "FormulaTrack")
 	bool bCircuitLoaded = false;
+
+	bool bCircuitLoadedFromFile = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "FormulaTrack|Optimization")
 	bool bEnableMileageCulling = true;

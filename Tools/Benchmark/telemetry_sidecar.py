@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import ctypes
 import datetime
 import json
 import os
@@ -40,7 +41,17 @@ TELEMETRY_COLUMNS = [
     "proc_ram_rss_mb",
     "proc_ram_private_mb",
     "proc_alive",
+    "pid", "qpc",
 ]
+
+
+def _qpc():
+    if os.name != "nt":
+        return ""
+    value = ctypes.c_longlong()
+    if not ctypes.windll.kernel32.QueryPerformanceCounter(ctypes.byref(value)):
+        raise OSError("QPC unavailable")
+    return value.value
 
 
 def _safe_float(raw: str) -> Optional[float]:
@@ -310,6 +321,7 @@ def run_telemetry_capture(
                     _fmt(proc_rss_mb, 2),
                     _fmt(proc_priv_mb, 2),
                     str(proc_alive),
+                    pid, _qpc(),
                 ]
                 writer.writerow(row)
                 fp.flush()

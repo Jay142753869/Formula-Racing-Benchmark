@@ -14,7 +14,8 @@
 [CmdletBinding()]
 param(
     [switch]$SkipComparisons,
-    [switch]$SkipCharts
+    [switch]$SkipCharts,
+    [string]$BatchId = ''
 )
 
 Set-StrictMode -Version Latest
@@ -44,6 +45,11 @@ Write-Host '  Formula-Racing-Benchmark | Generate Analysis & Report / 汇总分�
 Write-Host '========================================================================' -ForegroundColor Cyan
 
 $analyzeArgs = @($analyzeScript, '--repo-root', $RepoRoot)
+$composeArgs = @($composeScript, '--repo-root', $RepoRoot)
+if ($BatchId) {
+    $analyzeArgs += @('--batch-id', $BatchId)
+    $composeArgs += @('--batch-id', $BatchId)
+}
 if ($SkipCharts) {
     $analyzeArgs += '--no-charts'
 }
@@ -58,7 +64,7 @@ if ($LASTEXITCODE -ne 0) {
 if (-not $SkipComparisons) {
     Write-Host ''
     Write-Host '[2/2] Running side-by-side screenshot comparison composer...' -ForegroundColor Cyan
-    & $pyCmd.Source $composeScript --repo-root $RepoRoot
+    & $pyCmd.Source @composeArgs
     if ($LASTEXITCODE -ne 0) {
         Write-Error ("compose_comparisons.py failed with exit code {0}" -f $LASTEXITCODE)
         exit $LASTEXITCODE

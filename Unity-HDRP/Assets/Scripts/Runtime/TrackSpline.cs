@@ -45,6 +45,27 @@ namespace FormulaBenchmark.HDRP
             }
         }
 
+        // Check provenance as well as structure. The debug oval can have the same sample count.
+        public bool HasBenchmarkCircuit
+        {
+            get
+            {
+                EnsureInitialized();
+                var data = _circuitData;
+                if (data == null || !data.loadedFromFile || data.name != "Apex Sovereign Circuit" ||
+                    data.totalLengthM != 2250f || data.sectors.Count != 6 ||
+                    data.samples.Count != 1125 || data.gridSlots.Count != 22) return false;
+                for (int i = 0; i < data.samples.Count; i++)
+                {
+                    var sample = data.samples[i];
+                    if (sample.distM != 2f * i || !(sample.targetSpeedKmh >= 3.6f) ||
+                        !(sample.widthM > 0f) || !(Vector3.Cross(sample.normal, sample.tangent).sqrMagnitude > 0.9f))
+                        return false;
+                }
+                return true;
+            }
+        }
+
         public void EnsureInitialized()
         {
             if (!IsInitialized)
@@ -81,12 +102,12 @@ namespace FormulaBenchmark.HDRP
             float t = Mathf.Clamp01((d - d0) / span);
 
             Vector3 pos = Vector3.Lerp(s0.pos, s1.pos, t);
-            Vector3 tan = Vector3.Slerp(s0.tangent, s1.tangent, t).normalized;
-            Vector3 nrm = Vector3.Slerp(s0.normal, s1.normal, t).normalized;
+            Vector3 tan = Vector3.Lerp(s0.tangent, s1.tangent, t).normalized;
+            Vector3 nrm = Vector3.Lerp(s0.normal, s1.normal, t).normalized;
 
             float bankingDeg = Mathf.Lerp(s0.bankingDeg, s1.bankingDeg, t);
-            Quaternion bankRot = Quaternion.AngleAxis(bankingDeg, tan);
-            Vector3 bankedUp = (bankRot * nrm).normalized;
+            // The exported normal already includes banking. Match URP and UE's road basis.
+            Vector3 bankedUp = nrm;
             Vector3 right = Vector3.Cross(bankedUp, tan).normalized;
             bankedUp = Vector3.Cross(tan, right).normalized;
 

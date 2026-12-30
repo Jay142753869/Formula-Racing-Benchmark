@@ -450,7 +450,6 @@ namespace FormulaBenchmark.HDRP.Editor
         {
             var map = new Dictionary<string, Material>(StringComparer.Ordinal);
             Shader hdrpLit = Shader.Find("HDRP/Lit");
-            Shader hdrpLayered = Shader.Find("HDRP/LayeredLit");
             Shader hdrpDecal = Shader.Find("HDRP/Decal");
             Shader hdrpUnlit = Shader.Find("HDRP/Unlit");
             Shader customAsphalt = Shader.Find("FormulaBenchmark/HDRP/FormulaAsphalt");
@@ -466,11 +465,9 @@ namespace FormulaBenchmark.HDRP.Editor
             map["MAT_Emissive_RainLight"] = CreateHdrpLitMaterial("MAT_Emissive_RainLight", hdrpLit, new Color(0.85f, 0.04f, 0.02f), 0.0f, 0.80f, "emissive", emissiveColor: new Color(1.0f, 0.03f, 0.01f) * 1800.0f);
 
             // --- Track & Environment Material Slots (18) ---
-            map["MAT_Asphalt"] = CreateAsphaltMaterial("MAT_Asphalt", hdrpLayered != null ? hdrpLayered : hdrpLit);
-            if (customAsphalt != null)
-            {
-                map["MAT_Asphalt_CustomShader"] = CreateCustomAsphaltShaderMaterial("MAT_Asphalt_CustomShader", customAsphalt);
-            }
+            if (customAsphalt == null || ShaderUtil.ShaderHasError(customAsphalt))
+                throw new InvalidOperationException("FormulaAsphalt HDRP shader missing or invalid.");
+            map["MAT_Asphalt"] = CreateCustomAsphaltShaderMaterial("MAT_Asphalt", customAsphalt);
 
             map["MAT_Kerb_RedWhite"] = CreateHdrpLitMaterial("MAT_Kerb_RedWhite", hdrpLit, Color.white, 0.0f, 0.36f, "kerb", specAA: true);
             map["MAT_Grass"] = CreateHdrpLitMaterial("MAT_Grass", hdrpLit, new Color(0.24f, 0.38f, 0.16f), 0.0f, 0.15f, "grass", specAA: true);
@@ -573,62 +570,19 @@ namespace FormulaBenchmark.HDRP.Editor
             return mat;
         }
 
-        private static Material CreateAsphaltMaterial(string matName, Shader shader)
-        {
-            Material mat = LoadOrCreateMaterial(matName, shader);
-            Texture2D albedo = FindImportedTexture("asphalt", "_albedo");
-            Texture2D normal = FindImportedTexture("asphalt", "_normal");
-            Texture2D maskMap = FindImportedTexture("asphalt", "maskmap");
-
-            if (shader != null && shader.name.Contains("LayeredLit"))
-            {
-                // 4-Layer HDRP LayeredLit matching Configs/coordinate_and_asset_spec.json vertex RGBA channels:
-                // Layer 0 = Base Asphalt, Layer 1 = Racing Line Rubber (R), Layer 2 = Braking Wear (G), Layer 3 = Puddle Basins (B)
-                if (mat.HasProperty("_LayerCount")) mat.SetFloat("_LayerCount", 4.0f);
-                if (mat.HasProperty("_VertexColorMode")) mat.SetFloat("_VertexColorMode", 1.0f); // Multiply
-
-                if (mat.HasProperty("_BaseColor0")) mat.SetColor("_BaseColor0", new Color(0.32f, 0.33f, 0.35f));
-                if (mat.HasProperty("_BaseColor1")) mat.SetColor("_BaseColor1", new Color(0.14f, 0.145f, 0.155f));
-                if (mat.HasProperty("_BaseColor2")) mat.SetColor("_BaseColor2", new Color(0.18f, 0.185f, 0.195f));
-                if (mat.HasProperty("_BaseColor3")) mat.SetColor("_BaseColor3", new Color(0.12f, 0.13f, 0.15f));
-
-                if (mat.HasProperty("_Smoothness0")) mat.SetFloat("_Smoothness0", 0.28f);
-                if (mat.HasProperty("_Smoothness1")) mat.SetFloat("_Smoothness1", 0.54f);
-                if (mat.HasProperty("_Smoothness2")) mat.SetFloat("_Smoothness2", 0.34f);
-                if (mat.HasProperty("_Smoothness3")) mat.SetFloat("_Smoothness3", 0.92f);
-
-                for (int layer = 0; layer < 4; layer++)
-                {
-                    if (albedo != null && mat.HasProperty($"_BaseColorMap{layer}")) mat.SetTexture($"_BaseColorMap{layer}", albedo);
-                    if (normal != null && mat.HasProperty($"_NormalMap{layer}")) mat.SetTexture($"_NormalMap{layer}", normal);
-                    if (maskMap != null && mat.HasProperty($"_MaskMap{layer}")) mat.SetTexture($"_MaskMap{layer}", maskMap);
-                }
-
-                if (mat.HasProperty("_EnableGeometricSpecularAA")) mat.SetFloat("_EnableGeometricSpecularAA", 1.0f);
-                if (mat.HasProperty("_SpecularAAScreenSpaceVariance")) mat.SetFloat("_SpecularAAScreenSpaceVariance", 0.35f);
-                if (mat.HasProperty("_SpecularAAThreshold")) mat.SetFloat("_SpecularAAThreshold", 0.25f);
-            }
-            else
-            {
-                if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(0.30f, 0.31f, 0.33f));
-                if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.30f);
-                BindStandardPbrTextures(mat, "asphalt");
-            }
-
-            HDMaterial.ValidateMaterial(mat);
-            EditorUtility.SetDirty(mat);
-            return mat;
-        }
-
         private static Material CreateCustomAsphaltShaderMaterial(string matName, Shader shader)
         {
             Material mat = LoadOrCreateMaterial(matName, shader);
             Texture2D albedo = FindImportedTexture("asphalt", "_albedo");
             Texture2D normal = FindImportedTexture("asphalt", "_normal");
             Texture2D maskMap = FindImportedTexture("asphalt", "maskmap");
-            if (albedo != null) mat.SetTexture("_BaseColorMap", albedo);
-            if (normal != null) mat.SetTexture("_NormalMap", normal);
-            if (maskMap != null) mat.SetTexture("_MaskMap", maskMap);
+            Texture2D macro = FindImportedTexture("asphalt", "_ao");
+            if (albedo == null || normal == null || maskMap == null || macro == null)
+                throw new InvalidDataException("Incomplete asphalt PBR textures.");
+            mat.SetTexture("_MacroNoiseMap", macro);
+            mat.SetTexture("_BaseColorMap", albedo);
+            mat.SetTexture("_NormalMap", normal);
+            mat.SetTexture("_MaskMap", maskMap);
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -908,6 +862,8 @@ namespace FormulaBenchmark.HDRP.Editor
 
             var sectorTransformMap = new Dictionary<int, Transform>();
             int sectorCount = Mathf.Max(circuitData.sectorCount, 6);
+            if (circuitData.sectors.Count != sectorCount)
+                throw new InvalidDataException("Missing circuit sectors. Generate assets before setup.");
             for (int s = 0; s < sectorCount; s++)
             {
                 var secGo = new GameObject($"Sector_{s}");
@@ -922,18 +878,23 @@ namespace FormulaBenchmark.HDRP.Editor
                 };
                 sectorGroups.Add(grp);
 
-                SectorData secData = (s < circuitData.sectors.Count) ? circuitData.sectors[s] : null;
-                if (secData != null)
-                {
-                    InstantiateTrackMesh(secData.asphaltMesh, $"Asphalt_S{s}", secGo.transform, materials["MAT_Asphalt"], "TrackSurface");
-                    InstantiateTrackMesh(secData.kerbsMesh, $"Kerbs_S{s}", secGo.transform, materials["MAT_Kerb_RedWhite"], "TrackSurface");
-                    InstantiateTrackMesh(secData.runoffMesh, $"Runoff_S{s}", secGo.transform, materials["MAT_Grass"], "TrackSurface");
-                    InstantiateTrackMesh(secData.barriersMesh, $"Barriers_S{s}", secGo.transform, materials["MAT_Concrete_Wall"], "TrackProp");
-                }
+                SectorData secData = circuitData.sectors[s];
+                if (secData == null || secData.id != s || secData.asphaltMesh != $"SharedAssets/Tracks/track_asphalt_s{s}.obj")
+                    throw new InvalidDataException($"Inconsistent circuit sector {s}.");
+                var road = AsphaltMeshBuilder.Create(secGo.transform, $"Asphalt_S{s}", ImportedAssetsDir,
+                    secData.asphaltMesh, materials["MAT_Asphalt"]);
+                road.tag = "TrackSurface";
+                GameObjectUtility.SetStaticEditorFlags(road, StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic |
+                    StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccluderStatic);
+                if (InstantiateTrackMesh(secData.kerbsMesh, $"Kerbs_S{s}", secGo.transform, materials["MAT_Kerb_RedWhite"], "TrackSurface") == null ||
+                    InstantiateTrackMesh(secData.runoffMesh, $"Runoff_S{s}", secGo.transform, materials["MAT_Grass"], "TrackSurface") == null ||
+                    InstantiateTrackMesh(secData.barriersMesh, $"Barriers_S{s}", secGo.transform, materials["MAT_Concrete_Wall"], "TrackProp") == null)
+                    throw new InvalidDataException($"Incomplete circuit sector {s}.");
             }
 
-            // Distant terrain backdrop
-            InstantiateTrackMesh("SharedAssets/Tracks/terrain_distant.obj", "Terrain_Distant", circuitRoot.transform, materials["MAT_Terrain_Distant"], "TrackProp");
+            if (InstantiateTrackMesh("SharedAssets/Tracks/track_distant_terrain.obj", "Terrain_Distant", circuitRoot.transform,
+                materials["MAT_Terrain_Distant"], "TrackProp") == null)
+                throw new InvalidDataException("Missing track_distant_terrain.obj.");
 
             // Props: Pit Buildings, Grandstands, Gantries, Floodlights, Trees (LOD0-2), Brake Boards, Billboards
             SpawnPropGroup(circuitData.props.pitBuildings, "PitBuilding", sectorTransformMap, materials["MAT_PitBuilding"]);
@@ -1148,10 +1109,6 @@ namespace FormulaBenchmark.HDRP.Editor
             }
 
             asphaltCtrl.asphaltMaterials.Add(materials["MAT_Asphalt"]);
-            if (materials.TryGetValue("MAT_Asphalt_CustomShader", out Material customAspMat))
-            {
-                asphaltCtrl.asphaltMaterials.Add(customAspMat);
-            }
             asphaltCtrl.puddleDecals.AddRange(allPuddleDecals);
             asphaltCtrl.skidmarkDecals.AddRange(allSkidmarkDecals);
 

@@ -12,6 +12,8 @@
 #include "Dom/JsonValue.h"
 #include "DynamicRHI.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "HAL/PlatformProcess.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -34,6 +36,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "UnrealClient.h"
+#include "Widgets/SWindow.h"
 
 namespace
 {
@@ -362,6 +365,17 @@ void UFormulaBenchmarkSubsystem::NotifyWorldStarted(UWorld* World)
 		RaceManager->ApplyQualityToAllCars(Config.Quality, bEffectiveClearCoat, bMirrorOn);
 	}
 
+	if (Config.bHasExplicitBenchmarkArgs &&
+		(!TrackManager || !TrackManager->HasBenchmarkCircuit() || !CameraRig || !EnvironmentManager ||
+		 !RaceManager || !RaceManager->GetHeroCar() || !RaceManager->GetHeroCar()->HasBenchmarkMeshes() ||
+		 (!Config.bCaptureShots && RaceManager->GetActiveCarCount() != Config.CarCount)))
+	{
+		UE_LOG(LogFormulaBenchmark, Error, TEXT("Incomplete benchmark scene, grid or circuit."));
+		Phase = EBenchmarkPhase::Completed;
+		if (bShouldAutoExit) { FPlatformMisc::RequestExitWithStatus(false, 2); }
+		return;
+	}
+
 	// Configure camera rig & activate as viewport view target
 	if (CameraRig)
 	{
@@ -383,6 +397,8 @@ void UFormulaBenchmarkSubsystem::NotifyWorldStarted(UWorld* World)
 
 	TelemetryFrames.Reset();
 	CapturedScreenshotFiles.Reset();
+	ReadyQpc = FPlatformTime::Cycles64();
+	StartQpc = EndQpc = 0;
 	WarmupElapsedS = 0.0;
 	CaptureElapsedS = 0.0;
 	CapturedFrameCounter = 0;
@@ -415,7 +431,7 @@ void UFormulaBenchmarkSubsystem::ApplyWindowAndResolutionSettings()
 		Settings->SetVSyncEnabled(false);
 		Settings->SetFrameRateLimit(0.0f);
 		Settings->SetScreenResolution(FIntPoint(Config.Width, Config.Height));
-		Settings->SetFullscreenMode(EWindowMode::Windowed);
+		Settings->SetFullscreenMode(EWindowMode::WindowedFullscreen);
 		Settings->ApplyResolutionSettings(false);
 		Settings->ApplyNonResolutionSettings();
 	}
@@ -426,6 +442,11 @@ void UFormulaBenchmarkSubsystem::SetCVarInt(const TCHAR* Name, int32 Value)
 {
 	if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
 	{
+		if (CVar->TestFlags(ECVF_ReadOnly))
+		{
+			UE_LOG(LogFormulaBenchmark, Verbose, TEXT("Read-only startup CVar: %s"), Name);
+			return;
+		}
 		CVar->Set(Value, ECVF_SetByConsole);
 	}
 }
@@ -434,17 +455,13 @@ void UFormulaBenchmarkSubsystem::SetCVarFloat(const TCHAR* Name, float Value)
 {
 	if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
 	{
+		if (CVar->TestFlags(ECVF_ReadOnly))
+		{
+			UE_LOG(LogFormulaBenchmark, Verbose, TEXT("Read-only startup CVar: %s"), Name);
+			return;
+		}
 		CVar->Set(Value, ECVF_SetByConsole);
 	}
-}
-
-int32 UFormulaBenchmarkSubsystem::GetCVarInt(const TCHAR* Name, int32 Fallback) const
-{
-	if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
-	{
-		return CVar->GetInt();
-	}
-	return Fallback;
 }
 
 void UFormulaBenchmarkSubsystem::ApplyQualityTierAndAblationCVars()
@@ -610,7 +627,7 @@ void UFormulaBenchmarkSubsystem::ApplyQualityTierAndAblationCVars()
 		break;
 
 	case EFormulaAblationMode::NoNaniteVSM:
-		// Coupled experiment per UE 5.6+ documentation: Nanite OFF + VSM OFF -> Traditional LOD meshes + CSM
+		// Coupled runtime change: Nanite OFF + VSM OFF -> Traditional LOD meshes + CSM
 		SetCVarInt(TEXT("r.Nanite"), 0);
 		SetCVarInt(TEXT("r.Shadow.Virtual.Enable"), 0);
 		SetCVarInt(TEXT("r.Shadow.MaxResolution"), 4096);
@@ -632,7 +649,7 @@ void UFormulaBenchmarkSubsystem::ApplyQualityTierAndAblationCVars()
 	}
 
 	UE_LOG(LogFormulaBenchmark, Log,
-		TEXT("Applied CVars [Quality=%s, Ablation=%s]: Nanite=%d VSM=%d LumenGI=%d LumenRefl=%d HWRT=%d VolClouds=%d VolFog=%d"),
+		TEXT("Requested CVars [Quality=%s, Ablation=%s]: Nanite=%d VSM=%d LumenGI=%d LumenRefl=%d HWRT=%d VolClouds=%d VolFog=%d"),
 		*FFormulaEnumUtils::QualityToString(Config.Quality),
 		*FFormulaEnumUtils::AblationToString(Config.Ablation),
 		bEffectiveNanite ? 1 : 0, bEffectiveVSM ? 1 : 0, bEffectiveLumenGI ? 1 : 0,
@@ -793,7 +810,21 @@ void UFormulaBenchmarkSubsystem::Tick(float DeltaTime)
 	// Advance deterministic race simulation, track sector streaming, and camera rig
 	if (RaceManager)
 	{
-		RaceManager->AdvanceSimulation(DeltaTime);
+		if (Phase == EBenchmarkPhase::Capture)
+		{
+			if (StartQpc == 0)
+			{
+				RaceManager->ResetReplay();
+				StartQpc = FPlatformTime::Cycles64();
+			}
+			EndQpc = FPlatformTime::Cycles64();
+			CaptureElapsedS = FPlatformTime::ToSeconds64(EndQpc - StartQpc);
+			RaceManager->SeekReplay(CaptureElapsedS);
+		}
+		else
+		{
+			RaceManager->AdvanceSimulation(DeltaTime);
+		}
 	}
 	if (TrackManager && RaceManager)
 	{
@@ -806,7 +837,7 @@ void UFormulaBenchmarkSubsystem::Tick(float DeltaTime)
 
 	if (Phase == EBenchmarkPhase::Warmup)
 	{
-		WarmupElapsedS += static_cast<double>(DeltaTime);
+		WarmupElapsedS = FPlatformTime::ToSeconds64(FPlatformTime::Cycles64() - ReadyQpc);
 		if (WarmupElapsedS >= static_cast<double>(Config.WarmupSeconds))
 		{
 			UE_LOG(LogFormulaBenchmark, Log, TEXT("FormulaBenchmarkSubsystem: Warmup complete (%.2fs). Starting capture (%.1fs)..."),
@@ -820,18 +851,17 @@ void UFormulaBenchmarkSubsystem::Tick(float DeltaTime)
 	else if (Phase == EBenchmarkPhase::Capture)
 	{
 		RecordFrameTelemetry(DeltaTime);
-		CaptureElapsedS += static_cast<double>(DeltaTime);
 
 		if (CaptureElapsedS >= static_cast<double>(Config.DurationSeconds))
 		{
 			Phase = EBenchmarkPhase::Finalizing;
-			FinalizeAndWriteOutputs();
+			const bool bSaved = FinalizeAndWriteOutputs();
 			Phase = EBenchmarkPhase::Completed;
 
 			if (bShouldAutoExit)
 			{
 				UE_LOG(LogFormulaBenchmark, Log, TEXT("FormulaBenchmarkSubsystem: Benchmark complete. Requesting clean exit."));
-				FPlatformMisc::RequestExit(false);
+				FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 1);
 			}
 		}
 	}
@@ -914,11 +944,11 @@ void UFormulaBenchmarkSubsystem::AdvanceScreenshotPipeline()
 		if (!ScreenshotPlan.IsValidIndex(CurrentShotIndex))
 		{
 			Phase = EBenchmarkPhase::Finalizing;
-			FinalizeAndWriteOutputs();
+			const bool bSaved = FinalizeAndWriteOutputs();
 			Phase = EBenchmarkPhase::Completed;
 			if (bShouldAutoExit)
 			{
-				FPlatformMisc::RequestExit(false);
+				FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 1);
 			}
 			return;
 		}
@@ -998,19 +1028,20 @@ void UFormulaBenchmarkSubsystem::AdvanceScreenshotPipeline()
 	}
 }
 
-void UFormulaBenchmarkSubsystem::FinalizeAndWriteOutputs()
+bool UFormulaBenchmarkSubsystem::FinalizeAndWriteOutputs()
 {
 	IPlatformFile& PF = FPlatformFileManager::Get().GetPlatformFile();
 	PF.CreateDirectoryTree(*Config.OutputDir);
 
+	bool bCsvSaved = Config.bCaptureShots;
 	if (TelemetryFrames.Num() > 0)
 	{
 		const FString CsvPath = FPaths::Combine(Config.OutputDir, TEXT("engine_frames.csv"));
-		WriteTelemetryCsv(CsvPath);
+		bCsvSaved = WriteTelemetryCsv(CsvPath);
 	}
 
 	const FString SummaryPath = FPaths::Combine(Config.OutputDir, TEXT("run_summary.json"));
-	WriteRunSummaryJson(SummaryPath);
+	return WriteRunSummaryJson(SummaryPath) && bCsvSaved;
 }
 
 bool UFormulaBenchmarkSubsystem::WriteTelemetryCsv(const FString& FilePath) const
@@ -1056,6 +1087,16 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 	Root->SetStringField(TEXT("timestamp_utc"), FDateTime::UtcNow().ToIso8601());
 	Root->SetNumberField(TEXT("scene_load_time_s"), SceneLoadTimeS);
 
+	Root->SetNumberField(TEXT("ready_qpc"), static_cast<double>(ReadyQpc));
+	Root->SetNumberField(TEXT("start_qpc"), static_cast<double>(StartQpc));
+	Root->SetNumberField(TEXT("end_qpc"), static_cast<double>(EndQpc));
+	Root->SetNumberField(TEXT("render_pid"), FPlatformProcess::GetCurrentProcessId());
+	FViewport* Viewport = GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+	const FIntPoint Size = Viewport ? Viewport->GetSizeXY() : FIntPoint::ZeroValue;
+	const TSharedPtr<SWindow> Window = Viewport ? GEngine->GameViewport->GetWindow() : TSharedPtr<SWindow>();
+	Root->SetStringField(TEXT("presentation"), Window.IsValid() && Window->GetWindowMode() == EWindowMode::WindowedFullscreen
+		? TEXT("FullScreenWindow") : TEXT("Other"));
+
 	// CLI & Configuration block
 	TSharedRef<FJsonObject> CfgObj = MakeShared<FJsonObject>();
 	CfgObj->SetStringField(TEXT("scenario"), FFormulaEnumUtils::ScenarioToString(Config.Scenario));
@@ -1065,6 +1106,8 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 	CfgObj->SetStringField(TEXT("quality"), FFormulaEnumUtils::QualityToString(Config.Quality));
 	CfgObj->SetStringField(TEXT("ablation"), FFormulaEnumUtils::AblationToString(Config.Ablation));
 	CfgObj->SetBoolField(TEXT("ablation_coupled"), FFormulaEnumUtils::IsAblationCoupled(Config.Ablation));
+	CfgObj->SetNumberField(TEXT("actual_width"), Size.X);
+	CfgObj->SetNumberField(TEXT("actual_height"), Size.Y);
 	CfgObj->SetNumberField(TEXT("width"), Config.Width);
 	CfgObj->SetNumberField(TEXT("height"), Config.Height);
 	CfgObj->SetNumberField(TEXT("warmup_s"), Config.WarmupSeconds);
@@ -1081,20 +1124,30 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 
 	// Effective UE5 CVar / Renderer State block
 	TSharedRef<FJsonObject> RenderObj = MakeShared<FJsonObject>();
-	RenderObj->SetBoolField(TEXT("nanite_enabled"), GetCVarInt(TEXT("r.Nanite"), bEffectiveNanite ? 1 : 0) != 0);
-	RenderObj->SetBoolField(TEXT("vsm_enabled"), GetCVarInt(TEXT("r.Shadow.Virtual.Enable"), bEffectiveVSM ? 1 : 0) != 0);
-	RenderObj->SetNumberField(TEXT("dynamic_gi_method"), GetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), bEffectiveLumenGI ? 1 : 0));
-	RenderObj->SetNumberField(TEXT("reflection_method"), GetCVarInt(TEXT("r.ReflectionMethod"), bEffectiveLumenRefl ? 1 : 0));
-	RenderObj->SetBoolField(TEXT("lumen_hwrt_enabled"), GetCVarInt(TEXT("r.Lumen.HardwareRayTracing"), bEffectiveHWRT ? 1 : 0) != 0);
-	RenderObj->SetBoolField(TEXT("volumetric_clouds_enabled"), GetCVarInt(TEXT("r.VolumetricCloud"), bEffectiveVolClouds ? 1 : 0) != 0);
-	RenderObj->SetBoolField(TEXT("volumetric_fog_enabled"), GetCVarInt(TEXT("r.VolumetricFog"), bEffectiveVolFog ? 1 : 0) != 0);
-	RenderObj->SetNumberField(TEXT("aa_method"), GetCVarInt(TEXT("r.AntiAliasingMethod"), 4));
-	RenderObj->SetNumberField(TEXT("streaming_pool_mb"), GetCVarInt(TEXT("r.Streaming.PoolSize"), 2400));
-	RenderObj->SetStringField(
-		TEXT("primitive_count_semantics"),
-		bEffectiveNanite
-			? TEXT("Nanite ENABLED: GNumPrimitivesDrawnRHI counts non-Nanite RHI primitives + Nanite visibility/rasterizer proxies, NOT traditional scene triangle count. Do not equate directly to Unity Triangles.")
-			: TEXT("Nanite DISABLED: GNumPrimitivesDrawnRHI reports traditional rasterized RHI primitives submitted on GPU 0 (still differs from Unity Batches/SetPass Calls methodology)."));
+	// A CVar readback is diagnostic evidence only. Missing CVars stay absent.
+	auto RecordSetting = [&RenderObj](const TCHAR* Label, const TCHAR* Name, bool bBoolean)
+	{
+		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			if (bBoolean) { RenderObj->SetBoolField(Label, CVar->GetInt() != 0); }
+			else { RenderObj->SetNumberField(Label, CVar->GetFloat()); }
+		}
+	};
+	RecordSetting(TEXT("nanite_enabled"), TEXT("r.Nanite"), true);
+	RecordSetting(TEXT("vsm_enabled"), TEXT("r.Shadow.Virtual.Enable"), true);
+	RecordSetting(TEXT("dynamic_gi_method"), TEXT("r.DynamicGlobalIlluminationMethod"), false);
+	RecordSetting(TEXT("reflection_method"), TEXT("r.ReflectionMethod"), false);
+	RecordSetting(TEXT("lumen_hwrt_enabled"), TEXT("r.Lumen.HardwareRayTracing"), true);
+	RecordSetting(TEXT("volumetric_clouds_enabled"), TEXT("r.VolumetricCloud"), true);
+	RecordSetting(TEXT("volumetric_fog_enabled"), TEXT("r.VolumetricFog"), true);
+	RecordSetting(TEXT("aa_method"), TEXT("r.AntiAliasingMethod"), false);
+	RecordSetting(TEXT("streaming_pool_mb"), TEXT("r.Streaming.PoolSize"), false);
+	RecordSetting(TEXT("screen_percentage"), TEXT("r.ScreenPercentage"), false);
+	RecordSetting(TEXT("vsync"), TEXT("r.VSync"), true);
+	RecordSetting(TEXT("fps_cap"), TEXT("t.MaxFPS"), false);
+	RecordSetting(TEXT("dynamic_resolution"), TEXT("r.DynamicRes.OperationMode"), false);
+	RenderObj->SetStringField(TEXT("primitive_count_semantics"),
+		TEXT("RHI primitives include proxies and are not comparable to Unity triangle counts."));
 	Root->SetObjectField(TEXT("renderer_state"), RenderObj);
 
 	// Aggregate telemetry statistics (only populated from real captured frames)

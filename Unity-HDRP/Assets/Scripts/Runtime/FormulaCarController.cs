@@ -6,7 +6,7 @@ namespace FormulaBenchmark.HDRP
 {
     /// <summary>
     /// Controls a single Formula racing car: deterministic chassis pose, 4 independent wheels
-    /// (spin + Ackermann steering), steering wheel angle, visual suspension heave/pitch/roll,
+    /// (spin + steering), steering wheel angle, visual suspension heave/pitch/roll,
     /// 3-LOD renderers, MaterialPropertyBlock team livery, and HDRP Clear Coat ablation control.
     /// Exact physical dimensions conform to Configs/coordinate_and_asset_spec.json.
     /// </summary>
@@ -54,7 +54,6 @@ namespace FormulaBenchmark.HDRP
 
         private float _wheelSpinDeg;
         private float _currentSpeedMps;
-        private float _prevSpeedMps;
         private float _currentSteerDeg;
         private float _trackDistM;
         private float _lateralOffsetM;
@@ -186,41 +185,21 @@ namespace FormulaBenchmark.HDRP
             }
         }
 
-        public void UpdateKinematics(
-            TrackFrame frame,
-            float lateralOffsetM,
-            float speedKmh,
-            float deltaTime,
-            bool isStatic)
+        public void ApplyReplay(TrackFrame frame, float lateralOffsetM, float speedMps, float accelMps2,
+            float spinDeg, float elapsed, bool isStatic)
         {
             _trackDistM = frame.DistanceM;
             _lateralOffsetM = lateralOffsetM;
-
-            float targetSpeedMps = isStatic ? 0.0f : Mathf.Max(0.0f, speedKmh / 3.6f);
-            float accelMps2 = (deltaTime > 1e-4f) ? (targetSpeedMps - _prevSpeedMps) / deltaTime : 0.0f;
-            _prevSpeedMps = _currentSpeedMps;
-            _currentSpeedMps = targetSpeedMps;
+            _currentSpeedMps = speedMps;
             _currentSteerDeg = isStatic ? 0.0f : Mathf.Clamp(frame.SteerAngleDeg, -22.0f, 22.0f);
 
             // Root transform sits flush on road plane along spline frame
             Vector3 worldPos = frame.Position + frame.Right * lateralOffsetM;
             transform.SetPositionAndRotation(worldPos, frame.Rotation);
 
-            // Wheel rotation: omega = v / R
-            if (!isStatic && deltaTime > 0.0f)
-            {
-                float radPerSec = _currentSpeedMps / WheelRadiusM;
-                _wheelSpinDeg = (_wheelSpinDeg + radPerSec * Mathf.Rad2Deg * deltaTime) % 360.0f;
-            }
-
-            // Slight Ackermann inner/outer steering split
-            float innerSteer = _currentSteerDeg * 1.06f;
-            float outerSteer = _currentSteerDeg * 0.94f;
-            float flYaw = (_currentSteerDeg >= 0f) ? outerSteer : innerSteer;
-            float frYaw = (_currentSteerDeg >= 0f) ? innerSteer : outerSteer;
-
-            if (wheelSteerFL != null) wheelSteerFL.localRotation = Quaternion.Euler(0.0f, flYaw, 0.0f);
-            if (wheelSteerFR != null) wheelSteerFR.localRotation = Quaternion.Euler(0.0f, frYaw, 0.0f);
+            _wheelSpinDeg = spinDeg;
+            if (wheelSteerFL != null) wheelSteerFL.localRotation = Quaternion.Euler(0.0f, _currentSteerDeg, 0.0f);
+            if (wheelSteerFR != null) wheelSteerFR.localRotation = Quaternion.Euler(0.0f, _currentSteerDeg, 0.0f);
 
             Quaternion spinRot = Quaternion.Euler(_wheelSpinDeg, 0.0f, 0.0f);
             if (wheelSpinFL != null) wheelSpinFL.localRotation = spinRot;
@@ -246,7 +225,7 @@ namespace FormulaBenchmark.HDRP
                 {
                     float speedNorm = Mathf.Clamp01(_currentSpeedMps / 88.89f); // 320 km/h
                     float aeroSquatM = -0.014f * speedNorm * speedNorm;
-                    float roadRippleM = Mathf.Sin(_trackDistM * 0.95f + carIndex * 1.7f) * 0.0045f * speedNorm;
+                    float roadRippleM = Mathf.Sin(_trackDistM * 0.95f) * 0.0045f * speedNorm;
                     float pitchDeg = Mathf.Clamp(-accelMps2 * 0.045f, -0.85f, 1.15f);
                     float lateralG = _currentSpeedMps * _currentSpeedMps * frame.Curvature / 9.81f;
                     float rollDeg = Mathf.Clamp(lateralG * 0.35f, -1.25f, 1.25f);
@@ -259,7 +238,7 @@ namespace FormulaBenchmark.HDRP
             // FIA rear rain light 4 Hz blink in wet/night weather
             if (_rainLightActive)
             {
-                _rainLightTimer += deltaTime;
+                _rainLightTimer = elapsed;
                 float blink = (Mathf.Sin(_rainLightTimer * Mathf.PI * 8.0f) > 0.0f) ? 1.0f : 0.15f;
                 UpdateRainLightEmissive(blink);
             }

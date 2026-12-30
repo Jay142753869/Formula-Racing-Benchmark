@@ -37,11 +37,6 @@ namespace FormulaBenchmark.URP
         public float lateralOffsetBiasM = 0.0f;
         public float racelineFollowWeight = 1.0f;
 
-        [Header("Visual Suspension Tuning")]
-        public float pitchPerG = 0.45f;
-        public float rollPerG = 0.65f;
-        public float heaveAmplitudeM = 0.008f;
-
         private TrackSpline m_TrackSpline;
         private float m_CurrentDistM;
         private float m_CurrentSpeedMps;
@@ -244,6 +239,21 @@ namespace FormulaBenchmark.URP
             }
         }
 
+        public void ApplyReplay(TrackSplineSample sample, float lateral, float speedMps, float accelMps2,
+            float spinDeg, float elapsed, bool staticPose)
+        {
+            m_CurrentDistM = sample.distM;
+            CurrentSectorId = sample.sectorId;
+            m_CurrentSpeedMps = m_PreviousSpeedMps = speedMps;
+            m_CurrentLateralM = lateral;
+            m_CurrentSteerDeg = staticPose ? 0f : Mathf.Clamp(sample.steerAngleDeg, -22f, 22f);
+            m_SimClockS = elapsed;
+            m_WheelSpinAngleDeg = spinDeg;
+            ApplyWorldPose(sample, lateral, accelMps2, speedMps * speedMps * sample.curvature);
+            UpdateWheelMeshes(0f);
+            UpdateRainLightVisual();
+        }
+
         public void StepSimulation(float dt)
         {
             if (m_TrackSpline == null) return;
@@ -315,16 +325,11 @@ namespace FormulaBenchmark.URP
 
             if (chassisVisualRoot != null)
             {
-                float longG = Mathf.Clamp(longAccelMps2 / 9.81f, -5.0f, 2.5f);
-                float latG = Mathf.Clamp(latAccelMps2 / 9.81f, -4.5f, 4.5f);
-
-                // Pitch nose down under braking (negative longG => positive X pitch in Unity LH)
-                float pitchDeg = -longG * pitchPerG;
-                // Roll away from corner apex
-                float rollDeg = latG * rollPerG;
-                // Subtle high-speed aero squat + deterministic road micro-undulation
-                float aeroSquat = -Mathf.Clamp01(m_CurrentSpeedMps / 90f) * 0.012f;
-                float microHeave = Mathf.Sin(m_CurrentDistM * 0.35f + CarSlotIndex * 1.1f) * heaveAmplitudeM * Mathf.Clamp01(m_CurrentSpeedMps / 40f);
+                float pitchDeg = Mathf.Clamp(-longAccelMps2 * 0.045f, -0.85f, 1.15f);
+                float rollDeg = Mathf.Clamp(latAccelMps2 * (0.35f / 9.81f), -1.25f, 1.25f);
+                float speedNorm = Mathf.Clamp01(m_CurrentSpeedMps / 88.89f);
+                float aeroSquat = -0.014f * speedNorm * speedNorm;
+                float microHeave = Mathf.Sin(m_CurrentDistM * 0.95f) * 0.0045f * speedNorm;
 
                 chassisVisualRoot.localPosition = m_ChassisBaseLocalPos + new Vector3(0f, aeroSquat + microHeave, 0f);
                 chassisVisualRoot.localRotation = m_ChassisBaseLocalRot * Quaternion.Euler(pitchDeg, 0f, rollDeg);
@@ -350,7 +355,7 @@ namespace FormulaBenchmark.URP
             if (steeringWheelTransform != null)
             {
                 // Formula steering wheel rotates around local forward/Z axis (multiplier ~5.5x wheel angle)
-                steeringWheelTransform.localRotation = m_SteeringBaseLocalRot * Quaternion.Euler(0f, 0f, -m_CurrentSteerDeg * 5.5f);
+                steeringWheelTransform.localRotation = m_SteeringBaseLocalRot * Quaternion.Euler(0f, 0f, -m_CurrentSteerDeg * 6.5f);
             }
         }
 

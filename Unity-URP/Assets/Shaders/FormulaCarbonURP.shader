@@ -176,6 +176,9 @@ Shader "FormulaBenchmark/CarbonURP"
                 float4 tangentOS        : TANGENT;
                 float2 texcoord         : TEXCOORD0;
                 float2 staticLightmapUV : TEXCOORD1;
+                #if defined(DYNAMICLIGHTMAP_ON)
+                float2 dynamicLightmapUV : TEXCOORD2;
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -188,6 +191,12 @@ Shader "FormulaBenchmark/CarbonURP"
                 float4 tangentWS                : TEXCOORD3;
                 half4  fogFactorAndVertexLight  : TEXCOORD4;
                 DECLARE_LIGHTMAP_OR_SH(staticLightmapUV, vertexSH, 5);
+                #if defined(DYNAMICLIGHTMAP_ON)
+                float2 dynamicLightmapUV : TEXCOORD8;
+                #endif
+                #if defined(USE_APV_PROBE_OCCLUSION)
+                float4 probeOcclusion : TEXCOORD9;
+                #endif
                 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
                 float4 shadowCoord              : TEXCOORD6;
                 #endif
@@ -217,7 +226,11 @@ Shader "FormulaBenchmark/CarbonURP"
                 output.fogFactorAndVertexLight = half4(fogFactor, vertexLight);
 
                 OUTPUT_LIGHTMAP_UV(input.staticLightmapUV, unity_LightmapST, output.staticLightmapUV);
-                OUTPUT_SH(output.normalWS, output.vertexSH);
+                #if defined(DYNAMICLIGHTMAP_ON)
+                output.dynamicLightmapUV = input.dynamicLightmapUV * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
+                #endif
+                OUTPUT_SH4(output.positionWS, output.normalWS, GetWorldSpaceNormalizeViewDir(output.positionWS),
+                    output.vertexSH, output.probeOcclusion);
 
                 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
                 output.shadowCoord = GetShadowCoord(vertexInput);
@@ -279,9 +292,19 @@ Shader "FormulaBenchmark/CarbonURP"
                 #endif
                 inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x);
                 inputData.vertexLighting = input.fogFactorAndVertexLight.yzw;
-                inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS) * (1.0h - saturate(_GlobalDisableBakedGI));
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                #if defined(DYNAMICLIGHTMAP_ON)
+                inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.dynamicLightmapUV, input.vertexSH, inputData.normalWS);
                 inputData.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);
+                #elif !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
+                inputData.bakedGI = SAMPLE_GI(input.vertexSH, GetAbsolutePositionWS(inputData.positionWS),
+                    inputData.normalWS, inputData.viewDirectionWS, input.positionCS.xy,
+                    input.probeOcclusion, inputData.shadowMask);
+                #else
+                inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS);
+                inputData.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);
+                #endif
+                inputData.bakedGI *= 1.0h - saturate(_GlobalDisableBakedGI);
 
                 SurfaceData surfaceData = (SurfaceData)0;
                 surfaceData.albedo = albedo;

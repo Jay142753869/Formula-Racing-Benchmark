@@ -1332,7 +1332,8 @@ def assemble_formula_circuit_level(
     # Optional Distant Terrain horizon mesh (never mileage-culled)
     distant_candidates = [
         circuit_data.get("distant_terrain_mesh", ""),
-        "SharedAssets/Environment/distant_terrain.glb",
+        "SharedAssets/Tracks/track_distant_terrain.glb",
+        "SharedAssets/Tracks/track_distant_terrain.obj",
         "SharedAssets/Environment/distant_terrain.obj",
         "SharedAssets/Tracks/distant_terrain.glb",
         "SharedAssets/Tracks/distant_terrain.obj",

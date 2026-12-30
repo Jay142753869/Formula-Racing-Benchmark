@@ -1043,7 +1043,7 @@ function Resolve-PackagedExecutable {
         foreach ($d in $searchDirs) {
             if (Test-Path -LiteralPath $d) {
                 $exe = Get-ChildItem -LiteralPath $d -Filter '*.exe' -Recurse -File -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Name -notmatch 'UnityCrashHandler|CrashReport' } |
+                    Where-Object { $_.Name -ieq 'FormulaBenchmark_URP.exe' } |
                     Select-Object -First 1
                 if ($null -ne $exe) { return $exe.FullName }
             }
@@ -1058,7 +1058,7 @@ function Resolve-PackagedExecutable {
         foreach ($d in $searchDirs) {
             if (Test-Path -LiteralPath $d) {
                 $exe = Get-ChildItem -LiteralPath $d -Filter '*.exe' -Recurse -File -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Name -notmatch 'UnityCrashHandler|CrashReport' } |
+                    Where-Object { $_.Name -ieq 'FormulaBenchmark_HDRP.exe' } |
                     Select-Object -First 1
                 if ($null -ne $exe) { return $exe.FullName }
             }
@@ -1074,11 +1074,10 @@ function Resolve-PackagedExecutable {
             if (Test-Path -LiteralPath $d) {
                 $allExes = @(Get-ChildItem -LiteralPath $d -Filter '*.exe' -Recurse -File -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -notmatch 'CrashReportClient|UnrealCEFSubProcess|UEPrereqSetup|EpicWebHelper' })
-                # Prefer Binaries\Win64\*-Win64-Shipping.exe or Development.exe directly for PresentMon exact process name
-                $shipping = $allExes | Where-Object { $_.FullName -match 'Binaries\\Win64\\.*Win64-(Shipping|Development)\.exe$' } | Select-Object -First 1
+                # Prefer Binaries\Win64\*-Win64-Shipping.exe directly for PID-scoped capture
+                $shipping = $allExes | Where-Object { $_.FullName -match 'Binaries\\Win64\\FormulaBenchmark-Win64-Shipping\.exe$' } | Select-Object -First 1
                 if ($null -ne $shipping) { return $shipping.FullName }
-                $fallback = $allExes | Select-Object -First 1
-                if ($null -ne $fallback) { return $fallback.FullName }
+                # Never attribute a bootstrapper PID to the renderer.
             }
         }
         return $null

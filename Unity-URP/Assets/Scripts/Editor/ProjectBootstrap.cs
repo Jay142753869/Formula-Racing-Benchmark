@@ -585,7 +585,9 @@ namespace FormulaBenchmark.URP.Editor
             var mats = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
 
             Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
-            Shader asphaltShader = Shader.Find("FormulaBenchmark/AsphaltURP") ?? urpLit;
+            Shader asphaltShader = Shader.Find("FormulaBenchmark/AsphaltURP");
+            if (asphaltShader == null || ShaderUtil.ShaderHasError(asphaltShader))
+                throw new InvalidOperationException("AsphaltURP shader missing or invalid.");
             Shader carPaintShader = Shader.Find("FormulaBenchmark/CarPaintURP") ?? urpLit;
             Shader carbonShader = Shader.Find("FormulaBenchmark/CarbonURP") ?? urpLit;
             Shader skyShader = Shader.Find("Skybox/Panoramic") ?? Shader.Find("Skybox/Procedural");
@@ -597,10 +599,11 @@ namespace FormulaBenchmark.URP.Editor
             asphalt.SetFloat("_MacroTiling", 0.08f);
             asphalt.SetFloat("_Smoothness", 0.30f);
             asphalt.EnableKeyword("_CLEARCOAT");
-            AssignTextureIfFound(asphalt, "_BaseMap", "asphalt", "albedo", "basecolor");
-            AssignTextureIfFound(asphalt, "_MacroMap", "asphalt", "ao", "albedo");
-            AssignTextureIfFound(asphalt, "_BumpMap", "asphalt", "normal", "nrm");
-            AssignTextureIfFound(asphalt, "_MaskMap", "asphalt", "unity_maskmap", "maskmap");
+            if (!AssignTextureIfFound(asphalt, "_BaseMap", "asphalt", "albedo", "basecolor") ||
+                !AssignTextureIfFound(asphalt, "_MacroMap", "asphalt", "_ao") ||
+                !AssignTextureIfFound(asphalt, "_BumpMap", "asphalt", "normal", "nrm") ||
+                !AssignTextureIfFound(asphalt, "_MaskMap", "asphalt", "unity_maskmap", "maskmap"))
+                throw new InvalidDataException("Incomplete asphalt PBR textures.");
             mats["MAT_Asphalt"] = asphalt;
 
             // -- Car Paint Gloss & Matte (Custom Clear Coat Shader)
@@ -1114,40 +1117,28 @@ namespace FormulaBenchmark.URP.Editor
             }
 
             // 1. Track Sector Meshes (Asphalt, Kerbs, Runoff, Barriers)
-            bool anyTrackMeshImported = false;
-            for (int i = 0; i < circuit.sectors.Count; i++)
+            if (circuit.sectors.Count != secCount)
+                throw new InvalidDataException("Missing circuit sectors. Generate assets before setup.");
+            for (int sid = 0; sid < secCount; sid++)
             {
-                TrackSectorData sec = circuit.sectors[i];
-                int sid = Mathf.Clamp(sec.id, 0, secCount - 1);
+                TrackSectorData sec = circuit.sectors[sid];
+                if (sec.id != sid || sec.asphalt_mesh != $"SharedAssets/Tracks/track_asphalt_s{sid}.obj")
+                    throw new InvalidDataException($"Inconsistent circuit sector {sid}.");
                 Transform parent = sectorRoots[sid].transform;
-
-                bool asphaltPlaced = PlaceStaticTrackMesh(parent, $"Asphalt_S{sid}", sec.asphalt_mesh, materials, "MAT_Asphalt", true, out GameObject asphaltGo);
-                if (asphaltPlaced && asphaltGo != null)
-                {
-                    ApplyAsphaltVertexColorsFromSidecar(asphaltGo, sec.asphalt_mesh);
-                }
-                anyTrackMeshImported |= asphaltPlaced;
-                anyTrackMeshImported |= PlaceStaticTrackMesh(parent, $"Kerbs_S{sid}", sec.kerbs_mesh, materials, "MAT_Kerb_RedWhite", false, out _);
-                anyTrackMeshImported |= PlaceStaticTrackMesh(parent, $"Runoff_S{sid}", sec.runoff_mesh, materials, "MAT_Grass", false, out _);
-                anyTrackMeshImported |= PlaceStaticTrackMesh(parent, $"Barriers_S{sid}", sec.barriers_mesh, materials, "MAT_Concrete_Wall", true, out _);
-            }
-
-            // Fallback ground plane if SharedAssets/Tracks meshes haven't been generated yet
-            if (!anyTrackMeshImported)
-            {
-                GameObject fallbackGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
-                fallbackGround.name = "FallbackTrackGround";
-                fallbackGround.transform.SetParent(sectorRoots[0].transform, false);
-                fallbackGround.transform.localScale = new Vector3(140f, 1f, 140f);
-                UnityEngine.Object.DestroyImmediate(fallbackGround.GetComponent<Collider>());
-                fallbackGround.GetComponent<Renderer>().sharedMaterial = materials["MAT_Asphalt"];
-                GameObjectUtility.SetStaticEditorFlags(fallbackGround, StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic);
+                var road = AsphaltMeshBuilder.Create(parent, $"Asphalt_S{sid}", SharedImportRoot,
+                    sec.asphalt_mesh, materials["MAT_Asphalt"]);
+                SetStaticFlagsRecursive(road, StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic |
+                    StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccluderStatic);
+                if (!PlaceStaticTrackMesh(parent, $"Kerbs_S{sid}", sec.kerbs_mesh, materials, "MAT_Kerb_RedWhite", false, out _) ||
+                    !PlaceStaticTrackMesh(parent, $"Runoff_S{sid}", sec.runoff_mesh, materials, "MAT_Grass", false, out _) ||
+                    !PlaceStaticTrackMesh(parent, $"Barriers_S{sid}", sec.barriers_mesh, materials, "MAT_Concrete_Wall", true, out _))
+                    throw new InvalidDataException($"Incomplete circuit sector {sid}.");
             }
 
             // Distant terrain surround mesh (actual path SharedAssets/Tracks/track_distant_terrain.obj)
             if (!PlaceStaticTrackMesh(circuitRoot.transform, "DistantTerrain", "SharedAssets/Tracks/track_distant_terrain.obj", materials, "MAT_Terrain_Distant", false, out _))
             {
-                PlaceStaticTrackMesh(circuitRoot.transform, "DistantTerrain", "SharedAssets/Environment/terrain_distant.obj", materials, "MAT_Terrain_Distant", false, out _);
+                throw new InvalidDataException("Missing track_distant_terrain.obj.");
             }
 
             // 2. Buildings, Grandstands, Gantries
@@ -1271,138 +1262,6 @@ namespace FormulaBenchmark.URP.Editor
             if (isOccluder) flags |= StaticEditorFlags.OccluderStatic;
             SetStaticFlagsRecursive(placedInstance, flags);
             return true;
-        }
-
-        /// <summary>
-        /// Reads companion SharedAssets/Tracks/track_asphalt_s{N}_vcol.json sidecar (R=rubber, G=wear,
-        /// B=puddle depression, A=edge grime), bakes exact RGBA vertex colors into a persistent Unity Mesh
-        /// asset so Wavefront .obj's lack of vertex-color channels never breaks FormulaAsphaltURP.shader.
-        /// Supports both 1:1 vertex count and OBJ-seam-split spatial position matching (with Unity's -X flip).
-        /// </summary>
-        private static void ApplyAsphaltVertexColorsFromSidecar(GameObject asphaltRoot, string relObjPath)
-        {
-            if (asphaltRoot == null || string.IsNullOrEmpty(relObjPath)) return;
-
-            string norm = relObjPath.Replace('\\', '/');
-            if (norm.StartsWith("SharedAssets/", StringComparison.OrdinalIgnoreCase))
-            {
-                norm = norm.Substring("SharedAssets/".Length);
-            }
-
-            string stem = Path.ChangeExtension(norm, null);
-            string sidecarAssetPath = $"{SharedImportRoot}/{stem}_vcol.json";
-            string objAssetPath = $"{SharedImportRoot}/{norm}";
-            if (!File.Exists(sidecarAssetPath)) return;
-
-            var rootDict = MiniJson.Deserialize(File.ReadAllText(sidecarAssetPath)) as Dictionary<string, object>;
-            if (rootDict == null || !rootDict.TryGetValue("rgba", out object rgbaObj) || !(rgbaObj is List<object> rgbaList) || rgbaList.Count == 0)
-            {
-                return;
-            }
-
-            Color[] sidecarColors = new Color[rgbaList.Count];
-            for (int i = 0; i < rgbaList.Count; i++)
-            {
-                if (rgbaList[i] is List<object> c && c.Count >= 4)
-                {
-                    sidecarColors[i] = new Color(
-                        Convert.ToSingle(c[0], CultureInfo.InvariantCulture),
-                        Convert.ToSingle(c[1], CultureInfo.InvariantCulture),
-                        Convert.ToSingle(c[2], CultureInfo.InvariantCulture),
-                        Convert.ToSingle(c[3], CultureInfo.InvariantCulture));
-                }
-                else
-                {
-                    sidecarColors[i] = new Color(0f, 0f, 0f, 0f);
-                }
-            }
-
-            // Build spatial lookup from raw OBJ vertices (flipped X to match Unity OBJ importer) if seam splitting occurred
-            Dictionary<long, Color> posLookup = null;
-            if (File.Exists(objAssetPath))
-            {
-                posLookup = BuildObjVertexColorLookup(objAssetPath, sidecarColors);
-            }
-
-            MeshFilter[] filters = asphaltRoot.GetComponentsInChildren<MeshFilter>(true);
-            for (int f = 0; f < filters.Length; f++)
-            {
-                Mesh srcMesh = filters[f].sharedMesh;
-                if (srcMesh == null) continue;
-
-                Mesh vcolMesh = UnityEngine.Object.Instantiate(srcMesh);
-                vcolMesh.name = $"{srcMesh.name}_VCol";
-                int vCount = vcolMesh.vertexCount;
-                Color[] targetColors = new Color[vCount];
-
-                if (vCount == sidecarColors.Length)
-                {
-                    Array.Copy(sidecarColors, targetColors, vCount);
-                }
-                else if (posLookup != null && posLookup.Count > 0)
-                {
-                    Vector3[] verts = vcolMesh.vertices;
-                    for (int v = 0; v < vCount; v++)
-                    {
-                        long key = QuantizePosKey(verts[v]);
-                        if (posLookup.TryGetValue(key, out Color matched))
-                        {
-                            targetColors[v] = matched;
-                        }
-                        else
-                        {
-                            targetColors[v] = sidecarColors[v % sidecarColors.Length];
-                        }
-                    }
-                }
-                else
-                {
-                    for (int v = 0; v < vCount; v++)
-                    {
-                        targetColors[v] = sidecarColors[v % sidecarColors.Length];
-                    }
-                }
-
-                vcolMesh.colors = targetColors;
-
-                string meshOutPath = $"{SharedImportRoot}/{stem}_vcol_{f}.asset";
-                if (File.Exists(meshOutPath)) AssetDatabase.DeleteAsset(meshOutPath);
-                AssetDatabase.CreateAsset(vcolMesh, meshOutPath);
-                filters[f].sharedMesh = vcolMesh;
-            }
-        }
-
-        private static Dictionary<long, Color> BuildObjVertexColorLookup(string objPath, Color[] colors)
-        {
-            var lookup = new Dictionary<long, Color>(colors.Length);
-            int idx = 0;
-            foreach (string line in File.ReadLines(objPath))
-            {
-                if (idx >= colors.Length) break;
-                if (line.Length < 4 || line[0] != 'v' || line[1] != ' ') continue;
-                string[] parts = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length < 4) continue;
-                if (float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) &&
-                    float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float y) &&
-                    float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float z))
-                {
-                    // Unity's native OBJ importer flips X when converting RH OBJ -> LH Unity
-                    long keyFlipped = QuantizePosKey(new Vector3(-x, y, z));
-                    if (!lookup.ContainsKey(keyFlipped)) lookup[keyFlipped] = colors[idx];
-                    long keyDirect = QuantizePosKey(new Vector3(x, y, z));
-                    if (!lookup.ContainsKey(keyDirect)) lookup[keyDirect] = colors[idx];
-                    idx++;
-                }
-            }
-            return lookup;
-        }
-
-        private static long QuantizePosKey(Vector3 p)
-        {
-            long qx = (long)Mathf.RoundToInt(p.x * 200f) + 1000000L;
-            long qy = (long)Mathf.RoundToInt(p.y * 200f) + 1000000L;
-            long qz = (long)Mathf.RoundToInt(p.z * 200f) + 1000000L;
-            return (qx * 73856093L) ^ (qy * 19349663L) ^ (qz * 83492791L);
         }
 
         private static void PlacePropGroup(List<TrackPropPlacementData> list, string prefix, string defaultMatKey,

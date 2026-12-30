@@ -69,6 +69,27 @@ namespace FormulaBenchmark.URP
             EnsureInitialized();
         }
 
+        // Check provenance as well as structure. The debug oval can have the same sample count.
+        public bool HasBenchmarkCircuit
+        {
+            get
+            {
+                EnsureInitialized();
+                var data = m_CircuitData;
+                if (data == null || !data.loadedFromFile || data.name != "Apex Sovereign Circuit" ||
+                    data.total_length_m != 2250f || data.sectors.Count != 6 ||
+                    data.samples.Count != 1125 || data.grid_slots.Count != 22) return false;
+                for (int i = 0; i < data.samples.Count; i++)
+                {
+                    var sample = data.samples[i];
+                    if (sample.dist_m != 2f * i || !(sample.target_speed_kmh >= 3.6f) ||
+                        !(sample.width_m > 0f) || !(Vector3.Cross(sample.normal, sample.tangent).sqrMagnitude > 0.9f))
+                        return false;
+                }
+                return true;
+            }
+        }
+
         public void EnsureInitialized()
         {
             if (m_IsInitialized && m_CircuitData != null && m_SampleDistances != null && m_SampleDistances.Length > 1)
@@ -174,8 +195,8 @@ namespace FormulaBenchmark.URP
             TrackSampleData a = samples[i0];
             TrackSampleData b = samples[i1];
 
-            Vector3 tangent = Vector3.Slerp(a.tangent.normalized, b.tangent.normalized, t).normalized;
-            Vector3 normal = Vector3.Slerp(a.normal.normalized, b.normal.normalized, t).normalized;
+            Vector3 tangent = Vector3.Lerp(a.tangent, b.tangent, t).normalized;
+            Vector3 normal = Vector3.Lerp(a.normal, b.normal, t).normalized;
             Vector3 right = Vector3.Cross(normal, tangent).normalized;
             if (right.sqrMagnitude < 1e-5f)
             {
@@ -199,7 +220,7 @@ namespace FormulaBenchmark.URP
                 racelineOffsetM = Mathf.Lerp(a.raceline_offset_m, b.raceline_offset_m, t),
                 targetSpeedKmh = Mathf.Lerp(a.target_speed_kmh, b.target_speed_kmh, t),
                 steerAngleDeg = Mathf.Lerp(a.steer_angle_deg, b.steer_angle_deg, t),
-                sectorId = t < 0.5f ? a.sector_id : b.sector_id
+                sectorId = a.sector_id
             };
         }
 

@@ -29,6 +29,7 @@ public:
 	AFormulaCarActor();
 
 	virtual void BeginPlay() override;
+	bool HasBenchmarkMeshes() const;
 
 	UFUNCTION(BlueprintCallable, Category = "FormulaCar")
 	void InitializeCar(const FFormulaTeamLivery& Livery, int32 InCarNumber, bool bInIsHeroCar);
@@ -47,6 +48,8 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "FormulaCar")
 	void ConfigureMirror(EFormulaQualityTier Tier, bool bActive);
+
+	void SetReplayWheelSpin(float AngleDeg) { WheelSpinAngleDeg = AngleDeg; }
 
 	UFUNCTION(BlueprintCallable, Category = "FormulaCar")
 	void UpdateCarKinematics(

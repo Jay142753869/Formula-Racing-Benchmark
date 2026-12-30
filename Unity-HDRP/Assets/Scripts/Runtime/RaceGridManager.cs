@@ -10,27 +10,21 @@ namespace FormulaBenchmark.HDRP
     /// </summary>
     public sealed class RaceGridManager : MonoBehaviour
     {
+        private PackReplay replay;
+        private float startM;
+        private double replaySeconds;
+        private bool staticPose;
+
         [Header("References")]
         public TrackSpline trackSpline;
         public FormulaCarController carPrefab;
         public Transform carsContainer;
 
         private readonly List<FormulaCarController> _spawnedCars = new List<FormulaCarController>();
-        private readonly List<CarAgentState> _carStates = new List<CarAgentState>();
         private List<TeamLiveryData> _teams;
 
-        private bool _isStaticScenario;
         private bool _rainLightEnabled;
         private bool _clearCoatEnabled = true;
-
-        private struct CarAgentState
-        {
-            public float DistM;
-            public float LateralBiasM;
-            public float SpeedFactor;
-            public float LateralWavePhase;
-            public float LateralWaveAmp;
-        }
 
         public IReadOnlyList<FormulaCarController> Cars => _spawnedCars;
         public FormulaCarController HeroCar => _spawnedCars.Count > 0 ? _spawnedCars[0] : null;
@@ -49,7 +43,8 @@ namespace FormulaBenchmark.HDRP
 
             trackSpline.EnsureInitialized();
             _teams ??= BenchmarkConfigLoader.LoadTeamsLiveries();
-            _isStaticScenario = isStaticShowcase;
+            staticPose = isStaticShowcase;
+            startM = startDistM;
 
             int clampedCount = Mathf.Clamp(carCount, 1, 22);
             ClearExistingCars();
@@ -61,7 +56,6 @@ namespace FormulaBenchmark.HDRP
                 carsContainer = go.transform;
             }
 
-            var rng = new System.Random(seed);
             var gridSlots = trackSpline.CircuitData.gridSlots;
 
             for (int i = 0; i < clampedCount; i++)
@@ -86,93 +80,35 @@ namespace FormulaBenchmark.HDRP
                 car.ApplyLivery(team, carNum);
                 car.SetClearCoatEnabled(_clearCoatEnabled);
                 car.SetRainLightMode(_rainLightEnabled);
-
-                // Hero car (index 0) starts at exact scenario startDistM;
-                // pack cars form realistic staggered F1 grid/slipstream formation ahead and around hero.
-                float distOffset;
-                float latOffset;
-                if (i == 0)
-                {
-                    distOffset = 0.0f;
-                    latOffset = 0.0f;
-                }
-                else
-                {
-                    // Place leading pack cars ahead of hero so T-Cam/Cockpit sees rich multi-car traffic
-                    int packRank = i;
-                    float spacingM = (clampedCount >= 10) ? 9.5f : 12.5f;
-                    // 70% ahead of hero for dense forward camera workload, 30% trailing for mirrors/chase
-                    if (packRank <= Mathf.CeilToInt((clampedCount - 1) * 0.75f))
-                    {
-                        distOffset = packRank * spacingM + (float)(rng.NextDouble() * 1.4 - 0.7);
-                    }
-                    else
-                    {
-                        int behindIdx = packRank - Mathf.CeilToInt((clampedCount - 1) * 0.75f);
-                        distOffset = -behindIdx * spacingM - (float)(rng.NextDouble() * 1.2);
-                    }
-
-                    latOffset = ((i % 2 == 0) ? -2.35f : 2.35f) + (float)(rng.NextDouble() * 0.6 - 0.3);
-                }
-
-                var state = new CarAgentState
-                {
-                    DistM = trackSpline.WrapDistance(startDistM + distOffset),
-                    LateralBiasM = latOffset,
-                    SpeedFactor = (i == 0) ? 1.0f : 0.992f + (float)(rng.NextDouble() * 0.016),
-                    LateralWavePhase = (float)(rng.NextDouble() * Math.PI * 2.0),
-                    LateralWaveAmp = (i == 0) ? 0.0f : 0.35f
-                };
-                _carStates.Add(state);
-
-                TrackFrame frame = trackSpline.Evaluate(state.DistM);
-                float totalLat = Mathf.Clamp(frame.RacelineOffsetM + state.LateralBiasM, -frame.WidthM * 0.38f, frame.WidthM * 0.38f);
-                car.UpdateKinematics(frame, totalLat, isStaticShowcase ? 0.0f : frame.TargetSpeedKmh, 0.0f, isStaticShowcase);
             }
+
+            replay = new PackReplay(trackSpline.TotalLengthM, d => trackSpline.Evaluate(startM + d).TargetSpeedKmh);
+            ResetReplay();
         }
 
-        public void StepSimulation(float deltaTime)
-        {
-            if (trackSpline == null || _spawnedCars.Count == 0)
-            {
-                return;
-            }
+        public void StepSimulation(float deltaTime) => SeekReplay(replaySeconds + deltaTime);
 
-            float dt = Mathf.Clamp(deltaTime, 0.0f, 0.05f);
-
-            for (int i = 0; i < _spawnedCars.Count; i++)
-            {
-                CarAgentState st = _carStates[i];
-                TrackFrame frame = trackSpline.Evaluate(st.DistM);
-
-                float speedKmh = _isStaticScenario ? 0.0f : frame.TargetSpeedKmh * st.SpeedFactor;
-                if (!_isStaticScenario && dt > 0.0f)
-                {
-                    st.DistM = trackSpline.WrapDistance(st.DistM + (speedKmh / 3.6f) * dt);
-                    frame = trackSpline.Evaluate(st.DistM);
-                }
-
-                float wave = Mathf.Sin(st.DistM * 0.018f + st.LateralWavePhase) * st.LateralWaveAmp;
-                float lat = Mathf.Clamp(
-                    frame.RacelineOffsetM + st.LateralBiasM + wave,
-                    -frame.WidthM * 0.38f,
-                    frame.WidthM * 0.38f);
-
-                _carStates[i] = st;
-                _spawnedCars[i].UpdateKinematics(frame, lat, speedKmh, dt, _isStaticScenario);
-            }
-        }
-
-        /// <summary>
-        /// Deterministic teleport used by --capture-shots 1 to reproduce exact 10-shot framing.
-        /// </summary>
         public void PlaceGridForShot(float heroTrackDistM, int carCount, int seed, bool isStatic)
         {
             InitializeGrid(carCount, heroTrackDistM, seed, isStatic);
-            if (!isStatic)
+        }
+
+        public void ResetReplay() => SeekReplay(0.0);
+
+        public void SeekReplay(double elapsedSeconds)
+        {
+            if (replay == null) return;
+            replaySeconds = System.Math.Max(0.0, elapsedSeconds);
+            float speed = 0f, accel = 0f;
+            double travel = staticPose ? 0.0 : replay.Sample(replaySeconds, out speed, out accel);
+            float hero = (float)(travel % trackSpline.TotalLengthM) + startM;
+            float spin = (float)((travel / 0.36 * 180.0 / System.Math.PI) % 360.0);
+            for (int i = 0; i < _spawnedCars.Count; i++)
             {
-                // Advance 1 micro-step so wheel spin & suspension settle identically
-                StepSimulation(1.0f / 60.0f);
+                float distance = hero + i * PackReplay.GridPitchM;
+                var frame = trackSpline.Evaluate(distance);
+                float lateral = staticPose ? 0f : PackReplay.Lateral(i, _spawnedCars.Count, frame.RacelineOffsetM, frame.WidthM);
+                _spawnedCars[i].ApplyReplay(frame, lateral, speed, accel, spin, (float)replaySeconds, staticPose);
             }
         }
 
@@ -299,7 +235,6 @@ namespace FormulaBenchmark.HDRP
             }
 
             _spawnedCars.Clear();
-            _carStates.Clear();
         }
     }
 }

@@ -138,6 +138,15 @@ namespace FormulaBenchmark.HDRP
 
             UnityEngine.Random.InitState(_cli.Seed);
             InitializeSubsystems();
+            if ((_cli.AutomatedRun || _cli.CaptureShots) &&
+                (raceGridManager == null || raceGridManager.carPrefab == null || cameraRig == null ||
+                 qualityAblationController == null || environmentController == null || trackSpline == null || !trackSpline.HasBenchmarkCircuit ||
+                 raceGridManager.trackSpline != trackSpline))
+            {
+                Debug.LogError("Benchmark requires a complete scene, imported car and original circuit.");
+                ExitCleanly(2);
+                return;
+            }
             StartProfilerRecorders();
 
             _sceneLoadTimeMs = (Time.realtimeSinceStartup - _sceneStartRealtime) * 1000.0f;
@@ -153,6 +162,13 @@ namespace FormulaBenchmark.HDRP
                 _isBenchmarkActive = true;
                 _phaseElapsedS = 0.0f;
                 _simTimeS = 0.0f;
+                if (_cli.AutomatedRun && raceGridManager.ActiveCarCount != _cli.Cars)
+                {
+                    Debug.LogError("Incomplete racing grid.");
+                    ExitCleanly(2);
+                    return;
+                }
+                BeginWarmup();
                 _warmupCompleted = (_cli.WarmupSeconds <= 0.001f);
                 Debug.Log(
                     $"[BenchmarkRunner] HDRP benchmark started | scenario={_cli.Scenario} weather={_cli.Weather} " +
@@ -160,6 +176,32 @@ namespace FormulaBenchmark.HDRP
                     $"res={_cli.Width}x{_cli.Height} warmup={_cli.WarmupSeconds}s duration={_cli.DurationSeconds}s " +
                     $"cpuSimLoad={_cli.CpuSimLoad} outputDir={_cli.OutputDir}");
             }
+        }
+
+        // Use raw Windows QPC ticks. Unity's managed Stopwatch may use a scaled frequency.
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool QueryPerformanceCounter(out long ticks);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool QueryPerformanceFrequency(out long ticks);
+
+        private long _readyQpc, _startQpc, _endQpc, _qpcHz;
+
+        private void BeginWarmup()
+        {
+            if (!QueryPerformanceFrequency(out _qpcHz) || !QueryPerformanceCounter(out _readyQpc))
+                throw new InvalidOperationException("Windows QPC unavailable");
+            _startQpc = 0;
+        }
+
+        private float ReplayClock()
+        {
+            if (_startQpc == 0)
+            {
+                raceGridManager?.ResetReplay();
+                QueryPerformanceCounter(out _startQpc);
+            }
+            QueryPerformanceCounter(out _endQpc);
+            return (float)((_endQpc - _startQpc) / (double)_qpcHz);
         }
 
         private void Update()
@@ -181,12 +223,16 @@ namespace FormulaBenchmark.HDRP
 
             float unscaledDt = Time.unscaledDeltaTime;
             float simDt = Mathf.Clamp(unscaledDt, 0.0005f, 0.05f);
-            _simTimeS += simDt;
+            if (_warmupCompleted && _cli.AutomatedRun)
+                _simTimeS = _phaseElapsedS = ReplayClock();
+            else
+                _simTimeS += simDt;
 
             // 1. Step deterministic race pack kinematics
             if (raceGridManager != null)
             {
-                raceGridManager.StepSimulation(simDt);
+                if (_warmupCompleted && _cli.AutomatedRun) raceGridManager.SeekReplay(_simTimeS);
+                else raceGridManager.StepSimulation(simDt);
             }
 
             FormulaCarController hero = raceGridManager != null ? raceGridManager.HeroCar : null;
@@ -218,7 +264,11 @@ namespace FormulaBenchmark.HDRP
 
             // 5. Phase progression & telemetry capture
             FrameTimingManager.CaptureFrameTimings();
-            _phaseElapsedS += unscaledDt;
+            if (!_warmupCompleted)
+            {
+                QueryPerformanceCounter(out long now);
+                _phaseElapsedS = (float)((now - _readyQpc) / (double)_qpcHz);
+            }
 
             if (!_warmupCompleted)
             {
@@ -316,11 +366,19 @@ namespace FormulaBenchmark.HDRP
             _hasFinished = true;
             _isBenchmarkActive = false;
 
-            string outDir = EnsureOutputDirectory();
-            WriteTelemetryCsv(Path.Combine(outDir, "engine_frames.csv"));
-            WriteRunSummaryJson(Path.Combine(outDir, "run_summary.json"));
-
-            Debug.Log($"[BenchmarkRunner] HDRP benchmark complete. Captured {_capturedSamples.Count} frames to {outDir}.");
+            try
+            {
+                string outDir = EnsureOutputDirectory();
+                WriteTelemetryCsv(Path.Combine(outDir, "engine_frames.csv"));
+                WriteRunSummaryJson(Path.Combine(outDir, "run_summary.json"));
+                Debug.Log($"[BenchmarkRunner] Saved {_capturedSamples.Count} frames to {outDir}.");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                ExitCleanly(1);
+                return;
+            }
             ExitCleanly();
         }
 
@@ -358,6 +416,7 @@ namespace FormulaBenchmark.HDRP
             catch (Exception ex)
             {
                 Debug.LogError($"[BenchmarkRunner] Failed writing engine_frames.csv: {ex.Message}");
+                throw;
             }
         }
 
@@ -421,7 +480,11 @@ namespace FormulaBenchmark.HDRP
             {
                 ["schema_version"] = "1.0.0",
                 ["engine"] = "Unity-HDRP",
+                ["ready_qpc"] = _readyQpc, ["start_qpc"] = _startQpc, ["end_qpc"] = _endQpc,
+                ["render_pid"] = System.Diagnostics.Process.GetCurrentProcess().Id,
+                ["presentation"] = Screen.fullScreenMode.ToString(),
                 ["unity_version"] = Application.unityVersion,
+                ["is_development_build"] = Debug.isDebugBuild,
                 ["render_pipeline"] = GraphicsSettings.currentRenderPipeline != null
                     ? GraphicsSettings.currentRenderPipeline.name
                     : "None",
@@ -446,8 +509,10 @@ namespace FormulaBenchmark.HDRP
                     ["camera"] = _cli.Camera,
                     ["quality"] = _cli.Quality,
                     ["ablation"] = _cli.Ablation,
-                    ["width"] = Screen.width,
-                    ["height"] = Screen.height,
+                    ["width"] = _cli.Width,
+                    ["height"] = _cli.Height,
+                    ["actual_width"] = Screen.width,
+                    ["actual_height"] = Screen.height,
                     ["requested_width"] = _cli.Width,
                     ["requested_height"] = _cli.Height,
                     ["warmup_s"] = _cli.WarmupSeconds,
@@ -495,6 +560,7 @@ namespace FormulaBenchmark.HDRP
             catch (Exception ex)
             {
                 Debug.LogError($"[BenchmarkRunner] Failed writing run_summary.json: {ex.Message}");
+                throw;
             }
         }
 
@@ -597,7 +663,10 @@ namespace FormulaBenchmark.HDRP
             var manifest = new Dictionary<string, object>
             {
                 ["engine"] = "Unity-HDRP",
+                ["render_pid"] = System.Diagnostics.Process.GetCurrentProcess().Id,
+                ["presentation"] = Screen.fullScreenMode.ToString(),
                 ["unity_version"] = Application.unityVersion,
+                ["is_development_build"] = Debug.isDebugBuild,
                 ["quality"] = _cli.Quality,
                 ["ablation"] = _cli.Ablation,
                 ["timestamp_utc"] = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
@@ -879,12 +948,12 @@ namespace FormulaBenchmark.HDRP
             return sorted[lo] * (1.0 - frac) + sorted[hi] * frac;
         }
 
-        private static void ExitCleanly()
+        private static void ExitCleanly(int status = 0)
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            Application.Quit(0);
+            Application.Quit(status);
 #endif
         }
 

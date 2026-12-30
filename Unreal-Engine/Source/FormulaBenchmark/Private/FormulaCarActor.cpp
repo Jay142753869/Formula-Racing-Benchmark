@@ -93,6 +93,13 @@ void AFormulaCarActor::BeginPlay()
 	}
 }
 
+bool AFormulaCarActor::HasBenchmarkMeshes() const
+{
+	return BodyMesh && BodyMesh->GetStaticMesh() && SteeringWheelMesh && SteeringWheelMesh->GetStaticMesh()
+		&& WheelFrontLeft && WheelFrontLeft->GetStaticMesh() && WheelFrontRight && WheelFrontRight->GetStaticMesh()
+		&& WheelRearLeft && WheelRearLeft->GetStaticMesh() && WheelRearRight && WheelRearRight->GetStaticMesh();
+}
+
 void AFormulaCarActor::EnsureMeshesLoaded()
 {
 	auto LoadMeshIfNull = [](UStaticMeshComponent* Comp, const TCHAR* AssetPath)
@@ -302,17 +309,18 @@ void AFormulaCarActor::UpdateCarKinematics(
 	if (WheelRearRight)  WheelRearRight->SetRelativeRotation(FRotator(WheelSpinAngleDeg, 180.0f, 0.0f));
 
 	// 3. Steer front wheel hubs and cockpit steering wheel
-	const float ClampedSteerDeg = FMath::Clamp(TrackSample.SteerAngleDeg, -24.0f, 24.0f);
+	const float ClampedSteerDeg = CurrentSpeedMps > 0.0f ? FMath::Clamp(TrackSample.SteerAngleDeg, -22.0f, 22.0f) : 0.0f;
 	if (FrontLeftSteerHub)  FrontLeftSteerHub->SetRelativeRotation(FRotator(0.0f, ClampedSteerDeg, 0.0f));
 	if (FrontRightSteerHub) FrontRightSteerHub->SetRelativeRotation(FRotator(0.0f, ClampedSteerDeg, 0.0f));
-	if (SteeringWheelMesh)  SteeringWheelMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, ClampedSteerDeg * 2.5f));
+	if (SteeringWheelMesh)  SteeringWheelMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, ClampedSteerDeg * 6.5f));
 
 	// 4. Subtle deterministic suspension heave, squat/dive pitch, and cornering roll on ChassisPivot
-	const float TargetPitchDeg = FMath::Clamp(-LongitudinalAccelMps2 * 0.045f, -1.2f, 1.2f);
-	const float TargetRollDeg = FMath::Clamp(LateralAccelMps2 * 0.04f, -1.4f, 1.4f);
-	const float SpeedNorm = FMath::Clamp(CurrentSpeedMps / 88.9f, 0.0f, 1.0f);
-	const float MicroBumpCm = SpeedNorm * (0.28f * FMath::Sin(CurrentTrackDistM * 0.85f) + 0.14f * FMath::Sin(CurrentTrackDistM * 2.13f));
-	const float AeroSquatCm = -1.1f * SpeedNorm * SpeedNorm;
+	// UE positive pitch lifts the nose. Roll is about local +X (forward).
+	const float TargetPitchDeg = FMath::Clamp(LongitudinalAccelMps2 * 0.045f, -1.15f, 0.85f);
+	const float TargetRollDeg = FMath::Clamp(-LateralAccelMps2 * (0.35f / 9.81f), -1.25f, 1.25f);
+	const float SpeedNorm = FMath::Clamp(CurrentSpeedMps / 88.89f, 0.0f, 1.0f);
+	const float MicroBumpCm = 0.45f * FMath::Sin(CurrentTrackDistM * 0.95f) * SpeedNorm;
+	const float AeroSquatCm = -1.4f * SpeedNorm * SpeedNorm;
 	const float TargetHeaveCm = AeroSquatCm + MicroBumpCm;
 
 	const float InterpAlpha = (DeltaTime > 0.0f) ? FMath::Clamp(DeltaTime * 14.0f, 0.0f, 1.0f) : 1.0f;

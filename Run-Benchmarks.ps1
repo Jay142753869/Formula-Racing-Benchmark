@@ -18,7 +18,7 @@ param(
     [int]$WarmupSeconds = -1,
     [int]$DurationSeconds = -1,
     [int]$RepeatsOverride = -1,
-    [int]$CooldownSeconds = 5,
+    [ValidateRange(0,3600)][int]$CooldownSeconds = 5,
     [string]$FilterId = '',
     [switch]$DryRun,
     [switch]$SkipColdStart
@@ -70,10 +70,10 @@ function Build-EngineCliArgs {
         [void]$argsList.Add('-nosound')
         # In UE 5.5-5.7 r.Lumen.HardwareRayTracing is ECVF_ReadOnly at runtime; pass via startup -dpcvars
         if (($Quality -ieq 'ultra') -or ($Ablation -ieq 'hwrt_on')) {
-            [void]$argsList.Add('-dpcvars="r.Lumen.HardwareRayTracing=1"')
+            [void]$argsList.Add('-dpcvars=r.Lumen.HardwareRayTracing=1')
         }
         else {
-            [void]$argsList.Add('-dpcvars="r.Lumen.HardwareRayTracing=0"')
+            [void]$argsList.Add('-dpcvars=r.Lumen.HardwareRayTracing=0')
         }
     }
     else {
@@ -175,11 +175,11 @@ try {
     }
 
     # Pre-flight hardware & toolchain check
+    $batchId = [DateTime]::UtcNow.ToString("yyyyMMdd'T'HHmmssfffffff'Z'") + '_' + [Guid]::NewGuid().ToString('N')
     $inv = Get-ToolchainInventory -RepoRoot $RepoRoot
     $hw = $inv.hardware
     $pmExe = $inv.toolchains.presentmon.exe_path
     $pyExe = $inv.toolchains.python.exe_path
-    $sidecarScript = Join-Path $RepoRoot 'Tools\Benchmark\telemetry_sidecar.py'
 
     Write-Host ''
     Write-Host '========================================================================' -ForegroundColor Cyan
@@ -189,7 +189,7 @@ try {
     Write-Host ("Timing Contract : Warmup={0}s | Capture={1}s | Seed={2} | Cooldown={3}s" -f $effectiveWarmup, $effectiveDuration, $fixedSeed, $CooldownSeconds)
     Write-Host ("Serial Lock     : ACQUIRED ({0})" -f $mutexName) -ForegroundColor Green
     Write-Host ("PresentMon      : {0}" -f $(if ($null -ne $pmExe) { $pmExe } else { 'NOT_INSTALLED' }))
-    Write-Host ("Telemetry Side  : {0}" -f $sidecarScript)
+    Write-Host ("Batch ID        : {0}" -f $batchId)
     Write-Host ("Power Plan      : {0} ({1})" -f $hw.power_plan.name, $hw.power_plan.guid) -ForegroundColor $(if ($hw.power_plan.power_plan_warning) { 'Yellow' } else { 'Green' })
     if ($null -ne $hw.vram_used_mib) {
         Write-Host ("Idle GPU VRAM   : {0} MiB / {1} MiB ({2}%)" -f $hw.vram_used_mib, $hw.vram_total_mib, $hw.vram_used_pct) -ForegroundColor $(if ($hw.high_idle_vram_warning) { 'Yellow' } else { 'Green' })
@@ -216,9 +216,9 @@ try {
         $selectedEngines = @($engineMap | Where-Object { $_.Arg -eq $Engine })
     }
 
-    $ledgerEntries = New-Object System.Collections.ArrayList
+    $batchDir = Join-Path (Join-Path $RepoRoot 'Results\RawData') $batchId
+    $jobs = New-Object System.Collections.ArrayList
     $plannedTotalRuns = 0
-    $executedRuns = 0
     $notTestedEngines = 0
 
     foreach ($eng in $selectedEngines) {
@@ -280,6 +280,7 @@ try {
                     [void]$cases.Add([PSCustomObject]@{
                         id           = [string]$ac.id
                         suite        = 'ablation'
+                        supported    = ($null -eq $ac.PSObject.Properties['supported'] -or [bool]$ac.supported)
                         experiment   = 'Ablation'
                         scenario     = Resolve-ScenarioName -Cars ([int]$baseCtx.cars)
                         weather      = [string]$abEngine.weather_default
@@ -323,243 +324,61 @@ try {
         foreach ($ca in $caseArray) { $engineRunCount += $ca.repeats }
         $plannedTotalRuns += $engineRunCount
 
-        if ($null -eq $exePath) {
-            $notTestedEngines++
-            Write-Host ("  [NOT_TESTED] Packaged executable missing for {0}. Skipping {1} cases ({2} runs). ZERO fake metrics generated." -f $engineLabel, $caseArray.Count, $engineRunCount) -ForegroundColor Yellow
-
-            if ($DryRun) {
-                $sampleExe = "<Builds\$($eng.Arg)\FormulaBenchmark.exe>"
-                $previewList = New-Object System.Collections.ArrayList
-                foreach ($pc in @($caseArray | Select-Object -First 3)) { [void]$previewList.Add($pc) }
-                foreach ($pc in @($caseArray | Where-Object { ($_.quality -ieq 'ultra') -or ($_.ablation -ieq 'hwrt_on') })) {
-                    if (-not $previewList.Contains($pc)) { [void]$previewList.Add($pc) }
-                }
-                Write-Host ("  [DRY-RUN PREVIEW] Representative planned commands out of {0} total runs:" -f $engineRunCount) -ForegroundColor DarkGray
-                foreach ($pc in $previewList) {
-                    $previewOutDir = Join-Path (Join-Path (Join-Path $RepoRoot 'Results\RawData') $engineKey) (Join-Path $pc.id 'run_1')
-                    if ($pc.suite -eq 'screenshots') {
-                        $previewOutDir = Join-Path (Join-Path $RepoRoot 'Results\Screenshots') $engineKey
-                    }
-                    $cli = Build-EngineCliArgs -EngineKey $engineKey -Scenario $pc.scenario -Weather $pc.weather -Cars $pc.cars -Camera $pc.camera -Quality $pc.quality -Ablation $pc.ablation -Width $pc.width -Height $pc.height -Warmup $effectiveWarmup -Duration $effectiveDuration -Seed $fixedSeed -CpuSimLoad $pc.cpu_sim_load -CaptureShots $pc.capture_shots -OutputDir $previewOutDir
-                    Write-Host ("    -> [{0} x{1}] {2}" -f $pc.id, $pc.repeats, (Format-CommandPreview -Exe $sampleExe -ArgArray $cli)) -ForegroundColor Gray
-                }
+        if ($null -eq $exePath) { $notTestedEngines++ }
+        if ($caseArray.Count -gt 0 -and (-not $SkipColdStart) -and $Suite -ne 'Screenshots') {
+            $cold = [PSCustomObject]@{
+                id = 'COLD_START'; suite = 'cold'; experiment = 'Launch'; scenario = 'single_tt'
+                weather = 'sunny_noon'; cars = 1; camera = 'tcam'; quality = 'balanced'; ablation = 'none'
+                width = 1920; height = 1200; cpu_sim_load = 0; capture_shots = 0; repeats = 1
             }
-
-            foreach ($ca in $caseArray) {
-                [void]$ledgerEntries.Add([PSCustomObject]@{
-                    engine        = $engineKey
-                    test_id       = $ca.id
-                    suite         = $ca.suite
-                    repeat        = 0
-                    status        = 'NOT_TESTED'
-                    reason        = 'EXECUTABLE_MISSING'
-                    timestamp_utc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-                    output_dir    = $null
-                })
-            }
-            continue
+            $caseArray = @($cold) + $caseArray
         }
-
-        $exeName = Split-Path -Leaf $exePath
-
-        # 1. Separate Cold Start Run (never mixed with steady-state FPS)
-        if ((-not $SkipColdStart) -and ($Suite -ne 'Screenshots')) {
-            $coldDir = Join-Path (Join-Path (Join-Path $RepoRoot 'Results\RawData') $engineKey) 'COLD_START'
-            $coldArgs = Build-EngineCliArgs -EngineKey $engineKey -Scenario 'single_tt' -Weather 'sunny_noon' -Cars 1 -Camera 'tcam' -Quality 'balanced' -Ablation 'none' -Width 1920 -Height 1200 -Warmup 5 -Duration 5 -Seed $fixedSeed -CpuSimLoad 0 -CaptureShots 0 -OutputDir $coldDir
-            Write-Host ("  [COLD_START] {0}" -f (Format-CommandPreview -Exe $exePath -ArgArray $coldArgs)) -ForegroundColor Cyan
-
-            if (-not $DryRun) {
-                if (-not (Test-Path -LiteralPath $coldDir)) { New-Item -ItemType Directory -Path $coldDir -Force | Out-Null }
-                $swCold = [System.Diagnostics.Stopwatch]::StartNew()
-                $coldProc = Start-Process -FilePath $exePath -ArgumentList $coldArgs -PassThru
-                $coldExited = $coldProc.WaitForExit(300000)
-                $swCold.Stop()
-                if (-not $coldExited) {
-                    try { $coldProc.Kill() } catch { }
-                }
-                $coldJson = [PSCustomObject]@{
-                    engine            = $engineKey
-                    type              = 'cold_start'
-                    timestamp_utc     = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-                    wall_time_s       = [math]::Round($swCold.Elapsed.TotalSeconds, 3)
-                    completed_cleanly = $coldExited
-                    exit_code         = $(if ($coldExited) { $coldProc.ExitCode } else { -1 })
-                } | ConvertTo-Json -Depth 5
-                Write-Utf8NoBomFile -Path (Join-Path $coldDir 'cold_start.json') -Content $coldJson
-                Start-Sleep -Seconds $CooldownSeconds
-            }
-        }
-
-        # 2. Execute each case serially
         foreach ($ca in $caseArray) {
+            if ($ca.id -notmatch '^[A-Za-z0-9_]+$') { throw 'Invalid case ID' }
+            $supported = ($null -eq $ca.PSObject.Properties['supported'] -or [bool]$ca.supported)
             for ($rep = 1; $rep -le $ca.repeats; $rep++) {
+                $runDir = Join-Path $batchDir ("{0}\{1}\run_{2}" -f $engineKey,$ca.id,$rep)
+                $runWarmup = $effectiveWarmup
+                $runDuration = $effectiveDuration
                 if ($ca.suite -eq 'screenshots') {
-                    $runDir = Join-Path (Join-Path $RepoRoot 'Results\Screenshots') $engineKey
+                    $runDir = Join-Path $RepoRoot ("Results\Screenshots\{0}\{1}" -f $batchId,$engineKey)
                     $runWarmup = 5
                     $runDuration = 10
                 }
-                else {
-                    $runDir = Join-Path (Join-Path (Join-Path $RepoRoot 'Results\RawData') $engineKey) (Join-Path $ca.id ("run_{0}" -f $rep))
-                    $runWarmup = $effectiveWarmup
-                    $runDuration = $effectiveDuration
+                if ($ca.suite -eq 'cold') {
+                    $runWarmup = 5
+                    $runDuration = 5
                 }
-
                 $cliArgs = Build-EngineCliArgs -EngineKey $engineKey -Scenario $ca.scenario -Weather $ca.weather -Cars $ca.cars -Camera $ca.camera -Quality $ca.quality -Ablation $ca.ablation -Width $ca.width -Height $ca.height -Warmup $runWarmup -Duration $runDuration -Seed $fixedSeed -CpuSimLoad $ca.cpu_sim_load -CaptureShots $ca.capture_shots -OutputDir $runDir
-                $pmCsv = Join-Path $runDir 'presentmon.csv'
-                $telCsv = Join-Path $runDir 'system_telemetry.csv'
-                $stopFile = Join-Path $runDir '.stop_sidecar'
-
-                Write-Host ("  [{0} | {1} | run {2}/{3}]" -f $engineKey, $ca.id, $rep, $ca.repeats) -ForegroundColor Cyan
-                Write-Host ("    Engine     : {0}" -f (Format-CommandPreview -Exe $exePath -ArgArray $cliArgs))
-
-                if ($ca.suite -ne 'screenshots') {
-                    if ($null -ne $pmExe) {
-                        Write-Host ("    PresentMon : `"{0}`" --process_name {1} --output_file `"{2}`" --delay {3} --timed {4} --no_console_stats --terminate_after_timed --terminate_on_proc_exit --stop_existing_session" -f $pmExe, $exeName, $pmCsv, $runWarmup, $runDuration)
-                    }
-                    if ($null -ne $pyExe) {
-                        Write-Host ("    Sidecar    : `"{0}`" `"{1}`" --process-name {2} --output `"{3}`" --delay {4} --duration {5} --interval 1.0 --stop-on-exit" -f $pyExe, $sidecarScript, $exeName, $telCsv, $runWarmup, $runDuration)
-                    }
-                }
-
-                if ($DryRun) {
-                    continue
-                }
-
-                if (-not (Test-Path -LiteralPath $runDir)) {
-                    New-Item -ItemType Directory -Path $runDir -Force | Out-Null
-                }
-                if (Test-Path -LiteralPath $stopFile) {
-                    Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
-                }
-
-                $runStartUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-                $swRun = [System.Diagnostics.Stopwatch]::StartNew()
-                $engProc = Start-Process -FilePath $exePath -ArgumentList $cliArgs -PassThru
-
-                $pmProc = $null
-                $sidecarProc = $null
-                if ($ca.suite -ne 'screenshots') {
-                    Start-Sleep -Milliseconds 750
-                    if ($null -ne $pmExe) {
-                        $pmArgs = @(
-                            '--process_name', $exeName,
-                            '--output_file', $pmCsv,
-                            '--delay', [string]$runWarmup,
-                            '--timed', [string]$runDuration,
-                            '--no_console_stats',
-                            '--terminate_after_timed',
-                            '--terminate_on_proc_exit',
-                            '--stop_existing_session'
-                        )
-                        $pmProc = Start-Process -FilePath $pmExe -ArgumentList $pmArgs -NoNewWindow -PassThru
-                    }
-                    if ($null -ne $pyExe -and (Test-Path -LiteralPath $sidecarScript)) {
-                        $sidecarArgs = @(
-                            $sidecarScript,
-                            '--pid', [string]$engProc.Id,
-                            '--process-name', $exeName,
-                            '--output', $telCsv,
-                            '--delay', [string]$runWarmup,
-                            '--duration', [string]$runDuration,
-                            '--interval', '1.0',
-                            '--stop-file', $stopFile,
-                            '--stop-on-exit'
-                        )
-                        $sidecarProc = Start-Process -FilePath $pyExe -ArgumentList $sidecarArgs -NoNewWindow -PassThru
-                    }
-                }
-
-                $timeoutMs = ($runWarmup + $runDuration + 180) * 1000
-                $exitedCleanly = $engProc.WaitForExit($timeoutMs)
-                $swRun.Stop()
-
-                if (-not $exitedCleanly) {
-                    Write-Warning ("    Engine process timed out after {0}s; terminating PID={1}" -f ($timeoutMs / 1000), $engProc.Id)
-                    try { $engProc.Kill() } catch { }
-                }
-
-                # Signal graceful shutdown to sidecar and wait for both capture tools
-                if ($null -ne $sidecarProc) {
-                    Write-Utf8NoBomFile -Path $stopFile -Content 'stop'
-                    if (-not $sidecarProc.WaitForExit(15000)) {
-                        try { $sidecarProc.Kill() } catch { }
-                    }
-                    Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
-                }
-
-                if ($null -ne $pmProc) {
-                    if (-not $pmProc.WaitForExit(15000)) {
-                        try { $pmProc.Kill() } catch { }
-                    }
-                }
-
-                $runExitCode = $(if ($exitedCleanly) { $engProc.ExitCode } else { -1 })
-                $runStatus = $(if ($exitedCleanly -and $runExitCode -eq 0) { 'COMPLETED' } else { 'FAILED' })
-                $executedRuns++
-
-                $metaObj = [PSCustomObject]@{
-                    schema_version    = '1.0.0'
-                    engine            = $engineKey
-                    test_id           = $ca.id
-                    suite             = $ca.suite
-                    experiment        = $ca.experiment
-                    repeat            = $rep
-                    status            = $runStatus
-                    started_utc       = $runStartUtc
-                    elapsed_wall_s    = [math]::Round($swRun.Elapsed.TotalSeconds, 3)
-                    exit_code         = $runExitCode
-                    exe_path          = $exePath
-                    presentmon_csv    = $(if (Test-Path -LiteralPath $pmCsv) { $pmCsv } else { $null })
-                    telemetry_csv     = $(if (Test-Path -LiteralPath $telCsv) { $telCsv } else { $null })
-                    power_plan_name   = $hw.power_plan.name
-                    power_plan_guid   = $hw.power_plan.guid
-                    preflight_vram_mb = $hw.vram_used_mib
-                    config            = $ca
-                }
-                Write-Utf8NoBomFile -Path (Join-Path $runDir 'run_meta.json') -Content ($metaObj | ConvertTo-Json -Depth 8)
-
-                [void]$ledgerEntries.Add([PSCustomObject]@{
-                    engine        = $engineKey
-                    test_id       = $ca.id
-                    suite         = $ca.suite
-                    repeat        = $rep
-                    status        = $runStatus
-                    reason        = $(if ($runStatus -eq 'COMPLETED') { 'OK' } else { "EXIT_CODE_$runExitCode" })
-                    timestamp_utc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-                    output_dir    = $runDir
+                [void]$jobs.Add([PSCustomObject]@{
+                    engine = $engineKey; test_id = $ca.id; suite = $ca.suite; experiment = $ca.experiment
+                    repeat = $rep; config = $ca; supported = $supported; exe_path = $exePath
+                    warmup_seconds = $runWarmup; duration_seconds = $runDuration; seed = $fixedSeed
+                    cli = @($cliArgs); output_dir = $runDir
                 })
-
-                Write-Host ("    Result : {0} (Elapsed={1:N1}s, ExitCode={2})" -f $runStatus, $swRun.Elapsed.TotalSeconds, $runExitCode) -ForegroundColor $(if ($runStatus -eq 'COMPLETED') { 'Green' } else { 'Red' })
-                if ($CooldownSeconds -gt 0) {
-                    Start-Sleep -Seconds $CooldownSeconds
+                if ($DryRun -and $rep -eq 1) {
+                    $label = $(if (-not $supported) { 'UNSUPPORTED' } elseif (-not $exePath) { 'NOT_BUILT' } else { 'PLAN' })
+                    Write-Host ("  [{0} | {1} x{2}] {3}" -f $label, $ca.id, $ca.repeats, (Format-CommandPreview -Exe $exePath -ArgArray $cliArgs))
                 }
             }
         }
     }
 
-    Write-Host ''
-    Write-Host '========================================================================' -ForegroundColor Cyan
-    Write-Host ("Benchmark Orchestration Summary | Planned Runs: {0} | Executed: {1} | Missing-EXE Engines: {2}" -f $plannedTotalRuns, $executedRuns, $notTestedEngines) -ForegroundColor Cyan
-    Write-Host '========================================================================' -ForegroundColor Cyan
-
+    Write-Host ("Planned Runs: {0} (including unsupported slots, excluding cold starts) | Missing-EXE Engines: {1}" -f $plannedTotalRuns, $notTestedEngines)
+    if ($plannedTotalRuns -eq 0) { throw 'No cases matched the supplied filter.' }
     if (-not $DryRun) {
-        $ledgerPath = Join-Path $logDir 'benchmark_run_ledger.json'
-        $ledgerObj = [PSCustomObject]@{
-            schema_version    = '1.0.0'
-            timestamp_utc     = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-            engine_filter     = $Engine
-            suite             = $Suite
-            planned_runs      = $plannedTotalRuns
-            executed_runs     = $executedRuns
-            power_plan        = $hw.power_plan
-            preflight_vram_mb = $hw.vram_used_mib
-            entries           = @($ledgerEntries.ToArray())
+        if (-not $pyExe) { throw 'Python is required for capture validation.' }
+        $plan = [PSCustomObject]@{
+            batch_id = $batchId; jobs = @($jobs.ToArray()); cooldown = $CooldownSeconds
+            hardware = $hw; presentmon = $pmExe; presentmon_version = $inv.toolchains.presentmon.version
         }
-        Write-Utf8NoBomFile -Path $ledgerPath -Content ($ledgerObj | ConvertTo-Json -Depth 8)
-        Write-Host ("Run ledger written to: {0}" -f $ledgerPath) -ForegroundColor Green
+        New-Item -ItemType Directory -Path $batchDir -ErrorAction Stop | Out-Null
+        Write-Utf8NoBomFile -Path (Join-Path $batchDir 'plan.json') -Content ($plan | ConvertTo-Json -Depth 12)
+        & $pyExe -B (Join-Path $RepoRoot 'Tools\Benchmark\run_batch.py') $batchDir
+        if ($LASTEXITCODE -ne 0) { throw "Incomplete benchmark batch. Inspect $batchDir" }
     }
     else {
-        Write-Host 'DryRun complete. Zero files written to Results\.' -ForegroundColor Green
+        Write-Host 'DryRun complete. Zero files written to Results\.'
     }
 }
 finally {
