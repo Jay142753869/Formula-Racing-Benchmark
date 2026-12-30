@@ -3,6 +3,7 @@
   "rootNamespace": "FormulaBenchmark.URP",
   "references": [
     "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.GPUDriven.Runtime",
     "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [],

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MAT_CarbonFiber
+  m_Shader: {fileID: 4800000, guid: 183fd4bd40b50bb4bbf42c7771ce720b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _CLEARCOAT
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: f01720ec269906e499e6b667b1be6e8e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 1a6b9223395e89b4a813e88ce570af85, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 239ec2f50e4c6234d88b937ba7604d0b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AnisoNormalTilt: 0.18
+    - _AnisoSpecBoost: 0.2
+    - _BumpScale: 0.75
+    - _ClearCoatMask: 0.72
+    - _ClearCoatSmoothness: 0.9
+    - _EnableClearCoat: 1
+    - _Metallic: 0.28
+    - _OcclusionStrength: 1
+    - _Smoothness: 0.62
+    - _SpecularAAScreenSpaceVariance: 0.2
+    - _SpecularAAThreshold: 0.26
+    - _WeaveContrast: 0.45
+    - _WeaveTiling: 42
+    - _Wetness: 0
+    m_Colors:
+    - _BaseColor: {r: 0.11, g: 0.115, b: 0.125, a: 1}
+    - _WeaveHighlightColor: {r: 0.23999995, g: 0.24999997, b: 0.26999995, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
