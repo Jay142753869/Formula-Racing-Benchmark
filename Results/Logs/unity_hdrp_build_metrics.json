@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "Unity-HDRP",
+  "unity_version": "6000.0.85f2",
+  "timestamp_start_utc": "2026-12-30T14:20:26.6376662Z",
+  "timestamp_end_utc": "2026-12-30T14:20:55.2525853Z",
+  "build_result": "Succeeded",
+  "build_time_seconds": 25.238,
+  "unity_reported_build_seconds": 24.109,
+  "total_errors": 0,
+  "total_warnings": 0,
+  "scripting_backend": "Mono2x",
+  "graphics_apis": [
+    "Direct3D12",
+    "Direct3D11"
+  ],
+  "output_exe_path": "D:\\f1\\Formula-Racing-Benchmark\\Builds\\Unity-HDRP\\FormulaBenchmark_HDRP.exe",
+  "build_size_bytes": 215030577,
+  "build_size_mb": 205.07,
+  "project_disk_bytes": 2506747559,
+  "project_disk_mb": 2390.62
+}

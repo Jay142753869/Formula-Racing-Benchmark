@@ -19,8 +19,8 @@ QualitySettings:
     shadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467}
     shadowmaskMode: 1
     skinWeights: 2
-    textureQuality: 0
     globalTextureMipmapLimit: 0
+    textureMipmapLimitSettings: []
     anisotropicTextures: 1
     antiAliasing: 0
     softParticles: 0
@@ -28,8 +28,11 @@ QualitySettings:
     realtimeReflectionProbes: 0
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
+    adaptiveVsync: 0
     vSyncCount: 0
     realtimeGICPUUsage: 25
+    adaptiveVsyncExtraA: 0
+    adaptiveVsyncExtraB: 0
     lodBias: 0.8
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -44,7 +47,7 @@ QualitySettings:
     asyncUploadBufferSize: 16
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 0}
+    customRenderPipeline: {fileID: 11400000, guid: dbfb5a86c1875764980dedd22321d4e7, type: 2}
     terrainQualityOverrides: 0
     terrainPixelError: 5
     terrainDetailDensityScale: 1
@@ -68,8 +71,8 @@ QualitySettings:
     shadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467}
     shadowmaskMode: 1
     skinWeights: 4
-    textureQuality: 0
     globalTextureMipmapLimit: 0
+    textureMipmapLimitSettings: []
     anisotropicTextures: 1
     antiAliasing: 0
     softParticles: 1
@@ -77,8 +80,11 @@ QualitySettings:
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
+    adaptiveVsync: 0
     vSyncCount: 0
     realtimeGICPUUsage: 50
+    adaptiveVsyncExtraA: 0
+    adaptiveVsyncExtraB: 0
     lodBias: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -93,7 +99,7 @@ QualitySettings:
     asyncUploadBufferSize: 32
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 0}
+    customRenderPipeline: {fileID: 11400000, guid: 5536b969ea78fc74590e42a4cb5def55, type: 2}
     terrainQualityOverrides: 0
     terrainPixelError: 3
     terrainDetailDensityScale: 1
@@ -117,8 +123,8 @@ QualitySettings:
     shadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467}
     shadowmaskMode: 1
     skinWeights: 4
-    textureQuality: 0
     globalTextureMipmapLimit: 0
+    textureMipmapLimitSettings: []
     anisotropicTextures: 2
     antiAliasing: 0
     softParticles: 1
@@ -126,8 +132,11 @@ QualitySettings:
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
+    adaptiveVsync: 0
     vSyncCount: 0
     realtimeGICPUUsage: 50
+    adaptiveVsyncExtraA: 0
+    adaptiveVsyncExtraB: 0
     lodBias: 1.35
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -142,7 +151,7 @@ QualitySettings:
     asyncUploadBufferSize: 32
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 0}
+    customRenderPipeline: {fileID: 11400000, guid: bbd620c2fce68f749994d5c15713b189, type: 2}
     terrainQualityOverrides: 0
     terrainPixelError: 2
     terrainDetailDensityScale: 1
@@ -166,8 +175,8 @@ QualitySettings:
     shadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467}
     shadowmaskMode: 1
     skinWeights: 4
-    textureQuality: 0
     globalTextureMipmapLimit: 0
+    textureMipmapLimitSettings: []
     anisotropicTextures: 2
     antiAliasing: 0
     softParticles: 1
@@ -175,8 +184,11 @@ QualitySettings:
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
+    adaptiveVsync: 0
     vSyncCount: 0
     realtimeGICPUUsage: 75
+    adaptiveVsyncExtraA: 0
+    adaptiveVsyncExtraB: 0
     lodBias: 1.6
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -191,7 +203,7 @@ QualitySettings:
     asyncUploadBufferSize: 32
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 0}
+    customRenderPipeline: {fileID: 11400000, guid: ac38b881a31300d45b55baa4738b94c1, type: 2}
     terrainQualityOverrides: 0
     terrainPixelError: 1
     terrainDetailDensityScale: 1
@@ -202,5 +214,7 @@ QualitySettings:
     terrainFadeLength: 5
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
+  m_TextureMipmapLimitGroupNames: []
   m_PerPlatformDefaultQuality:
+    Nintendo Switch 2: 3
     Standalone: 1

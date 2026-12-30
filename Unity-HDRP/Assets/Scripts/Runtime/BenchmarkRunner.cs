@@ -112,6 +112,10 @@ namespace FormulaBenchmark.HDRP
         private float _simTimeS;
         private int _warmupFrameCount;
         private int _capturedFrameIndex;
+        private bool _showInteractiveHud = true;
+        private double _smoothedFps = 60.0;
+        private string _interactiveStatus = "";
+        private static readonly string[] InteractiveCameraOrder = { "tcam", "cockpit", "chase", "trackside", "showcase" };
 
         private void Awake()
         {
@@ -228,6 +232,11 @@ namespace FormulaBenchmark.HDRP
             else
                 _simTimeS += simDt;
 
+            if (!_cli.AutomatedRun)
+            {
+                HandleInteractiveHotkeys();
+            }
+
             // 1. Step deterministic race pack kinematics
             if (raceGridManager != null)
             {
@@ -264,6 +273,14 @@ namespace FormulaBenchmark.HDRP
 
             // 5. Phase progression & telemetry capture
             FrameTimingManager.CaptureFrameTimings();
+            double instFps = unscaledDt > 1e-6f ? (1.0 / unscaledDt) : 0.0;
+            _smoothedFps = _smoothedFps * 0.92 + instFps * 0.08;
+
+            if (!_cli.AutomatedRun)
+            {
+                return;
+            }
+
             if (!_warmupCompleted)
             {
                 QueryPerformanceCounter(out long now);
@@ -571,7 +588,12 @@ namespace FormulaBenchmark.HDRP
         private IEnumerator RunDeterministicScreenshotPlan()
         {
             string outDir = EnsureOutputDirectory();
-            string shotsDir = Path.Combine(outDir, "Screenshots");
+            string leaf = Path.GetFileName(outDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            string shotsDir = (!string.IsNullOrEmpty(outDir) &&
+                (outDir.IndexOf("screenshot", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 (!string.IsNullOrEmpty(leaf) && leaf.IndexOf("shots", StringComparison.OrdinalIgnoreCase) >= 0)))
+                ? outDir
+                : Path.Combine(outDir, "Screenshots");
             Directory.CreateDirectory(shotsDir);
 
             var plan = (_matrixConfig != null && _matrixConfig.screenshotPlan.Count > 0)
@@ -955,6 +977,88 @@ namespace FormulaBenchmark.HDRP
 #else
             Application.Quit(status);
 #endif
+        }
+
+        private void OnGUI()
+        {
+            if (_cli.AutomatedRun || _cli.CaptureShots || !_showInteractiveHud)
+            {
+                return;
+            }
+
+            FormulaCarController hero = raceGridManager != null ? raceGridManager.HeroCar : null;
+            float speed = hero != null ? hero.CurrentSpeedKmh : 0.0f;
+            float dist = hero != null ? hero.TrackDistanceM : 0.0f;
+            string cam = cameraRig != null ? cameraRig.ActiveCameraId : _cli.Camera;
+            string weather = environmentController != null && environmentController.ActivePreset != null ? environmentController.ActivePreset.id : _cli.Weather;
+            string qual = qualityAblationController != null && qualityAblationController.ActiveTier != null ? qualityAblationController.ActiveTier.id : _cli.Quality;
+
+            GUI.Box(new Rect(14, 14, 480, 148), "Formula-Racing-Benchmark | Unity 6 HDRP");
+            GUI.Label(new Rect(24, 38, 460, 22), $"FPS: {_smoothedFps:F1}   Speed: {speed:F0} km/h   Dist: {dist:F0}m");
+            GUI.Label(new Rect(24, 60, 460, 22), $"Cars: {(raceGridManager != null ? raceGridManager.ActiveCarCount : 0)}   Cam: {cam}   Weather: {weather}");
+            GUI.Label(new Rect(24, 82, 460, 22), $"Quality: {qual}   Ablation: {_cli.Ablation}");
+            GUI.Label(new Rect(24, 106, 460, 22), "Keys: [1-5/C] Cam | [F1-F4] Weather | [F5-F8] Quality | [N] Cars | [H] HUD | [Esc] Quit");
+            if (!string.IsNullOrEmpty(_interactiveStatus))
+            {
+                GUI.Label(new Rect(24, 128, 460, 22), _interactiveStatus);
+            }
+        }
+
+        private void HandleInteractiveHotkeys()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                ExitCleanly(0);
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.H))
+            {
+                _showInteractiveHud = !_showInteractiveHud;
+            }
+
+            if (cameraRig != null)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) cameraRig.SetCameraPreset("tcam");
+                else if (Input.GetKeyDown(KeyCode.Alpha2)) cameraRig.SetCameraPreset("cockpit");
+                else if (Input.GetKeyDown(KeyCode.Alpha3)) cameraRig.SetCameraPreset("chase");
+                else if (Input.GetKeyDown(KeyCode.Alpha4)) cameraRig.SetCameraPreset("trackside");
+                else if (Input.GetKeyDown(KeyCode.Alpha5)) cameraRig.SetCameraPreset("showcase");
+                else if (Input.GetKeyDown(KeyCode.C))
+                {
+                    int idx = Array.IndexOf(InteractiveCameraOrder, cameraRig.ActiveCameraId);
+                    cameraRig.SetCameraPreset(InteractiveCameraOrder[(idx + 1) % InteractiveCameraOrder.Length]);
+                }
+            }
+
+            if (Input.GetKeyDown(KeyCode.N) && raceGridManager != null)
+            {
+                int current = raceGridManager.ActiveCarCount;
+                int next = current < 5 ? 5 : (current < 10 ? 10 : (current < 22 ? 22 : 1));
+                float dist = raceGridManager.HeroCar != null ? raceGridManager.HeroCar.TrackDistanceM : 0.0f;
+                raceGridManager.InitializeGrid(next, dist, _cli.Seed, false);
+                if (cameraRig != null && raceGridManager.HeroCar != null)
+                {
+                    cameraRig.SetHeroCar(raceGridManager.HeroCar.transform);
+                }
+                _interactiveStatus = $"Grid switched to {next} car(s)";
+            }
+
+            if (environmentController != null)
+            {
+                if (Input.GetKeyDown(KeyCode.F1)) environmentController.ApplyWeatherPreset("sunny_noon");
+                else if (Input.GetKeyDown(KeyCode.F2)) environmentController.ApplyWeatherPreset("sunset_dusk");
+                else if (Input.GetKeyDown(KeyCode.F3)) environmentController.ApplyWeatherPreset("overcast_wet");
+                else if (Input.GetKeyDown(KeyCode.F4)) environmentController.ApplyWeatherPreset("night_race");
+            }
+
+            if (qualityAblationController != null)
+            {
+                if (Input.GetKeyDown(KeyCode.F5)) qualityAblationController.ApplyTierAndAblation("performance", "none");
+                else if (Input.GetKeyDown(KeyCode.F6)) qualityAblationController.ApplyTierAndAblation("balanced", "none");
+                else if (Input.GetKeyDown(KeyCode.F7)) qualityAblationController.ApplyTierAndAblation("quality", "none");
+                else if (Input.GetKeyDown(KeyCode.F8)) qualityAblationController.ApplyTierAndAblation("ultra", "none");
+            }
         }
 
         private void OnDestroy()

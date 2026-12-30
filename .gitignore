@@ -17,6 +17,7 @@ Unity-URP/*.user
 Unity-URP/*.pidb
 Unity-URP/*.booproj
 Unity-URP/Assets/SharedAssets_Imported/
+Unity-URP/Assets/SharedAssets_Imported.meta
 
 Unity-HDRP/Library/
 Unity-HDRP/Temp/
@@ -32,6 +33,9 @@ Unity-HDRP/*.user
 Unity-HDRP/*.pidb
 Unity-HDRP/*.booproj
 Unity-HDRP/Assets/SharedAssets_Imported/
+Unity-HDRP/Assets/SharedAssets_Imported.meta
+Unity-HDRP/Assets/ImportedSharedAssets/
+Unity-HDRP/Assets/ImportedSharedAssets.meta
 
 # Unreal Engine generated folders
 Unreal-Engine/Binaries/

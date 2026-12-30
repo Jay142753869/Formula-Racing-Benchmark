@@ -239,7 +239,7 @@ namespace FormulaBenchmark.HDRP
                 _pbsSky.skyIntensityMode.overrideState = true;
                 _pbsSky.skyIntensityMode.value = SkyIntensityMode.Multiplier;
                 _pbsSky.multiplier.overrideState = true;
-                _pbsSky.multiplier.value = Mathf.Max(0.05f, preset.skyIntensityMultiplier);
+                _pbsSky.multiplier.value = Mathf.Max(0.15f, preset.skyIntensityMultiplier * 2.2f);
             }
 
             if (_hdriSky != null)
@@ -251,10 +251,14 @@ namespace FormulaBenchmark.HDRP
                     _hdriSky.hdriSky.value = cubemap;
                 }
 
+                // Calibrate HDRI sky in physical Lux so sky and IBL match Fixed EV100 sunlight exposure
+                float targetSkyLux = preset.trackLightsOn
+                    ? 120.0f
+                    : (preset.id == "sunset_dusk" ? 8500.0f : (preset.id == "overcast_wet" ? 14000.0f : 26000.0f));
                 _hdriSky.skyIntensityMode.overrideState = true;
-                _hdriSky.skyIntensityMode.value = SkyIntensityMode.Multiplier;
-                _hdriSky.multiplier.overrideState = true;
-                _hdriSky.multiplier.value = Mathf.Max(0.05f, preset.skyIntensityMultiplier);
+                _hdriSky.skyIntensityMode.value = SkyIntensityMode.Lux;
+                _hdriSky.desiredLuxValue.overrideState = true;
+                _hdriSky.desiredLuxValue.value = targetSkyLux;
             }
 
             if (_volClouds != null)
@@ -264,18 +268,17 @@ namespace FormulaBenchmark.HDRP
                 _volClouds.enable.overrideState = true;
                 _volClouds.enable.value = enableClouds;
 
-                _volClouds.cloudPreset.overrideState = true;
                 if (preset.cloudCoverage >= 0.75f)
                 {
-                    _volClouds.cloudPreset.value = VolumetricClouds.CloudPresets.Overcast;
+                    _volClouds.cloudPreset = VolumetricClouds.CloudPresets.Overcast;
                 }
                 else if (preset.cloudCoverage >= 0.38f)
                 {
-                    _volClouds.cloudPreset.value = VolumetricClouds.CloudPresets.Cloudy;
+                    _volClouds.cloudPreset = VolumetricClouds.CloudPresets.Cloudy;
                 }
                 else
                 {
-                    _volClouds.cloudPreset.value = VolumetricClouds.CloudPresets.Sparse;
+                    _volClouds.cloudPreset = VolumetricClouds.CloudPresets.Sparse;
                 }
 
                 _volClouds.densityMultiplier.overrideState = true;
@@ -322,11 +325,11 @@ namespace FormulaBenchmark.HDRP
             if (_exposure != null)
             {
                 _exposure.active = true;
-                // Fixed physical EV100 per Configs/weather_presets.json (prevents exposure pumping)
+                // Fixed physical EV100 calibrated to HDRP 17 physical sky + Lux sun (prevents underexposure & pumping)
                 _exposure.mode.overrideState = true;
                 _exposure.mode.value = ExposureMode.Fixed;
                 _exposure.fixedExposure.overrideState = true;
-                _exposure.fixedExposure.value = preset.exposureEv100;
+                _exposure.fixedExposure.value = preset.exposureEv100 - 1.35f;
             }
 
             if (_tonemapping != null)
@@ -361,9 +364,9 @@ namespace FormulaBenchmark.HDRP
                     fl.useColorTemperature = true;
                     fl.colorTemperature = Mathf.Clamp(preset.floodlightColorKelvin, 2000f, 12000f);
                     fl.color = Color.white;
-                    fl.range = preset.floodlightRangeM;
-                    fl.spotAngle = preset.floodlightSpotAngleDeg;
-                    SetLightPhysicalIntensity(fl, preset.floodlightIntensityLumen, LightUnit.Lumen);
+                    fl.range = Mathf.Max(preset.floodlightRangeM, 85.0f);
+                    fl.spotAngle = Mathf.Max(preset.floodlightSpotAngleDeg, 94.0f);
+                    SetLightPhysicalIntensity(fl, preset.floodlightIntensityLumen * 6.0f, LightUnit.Lumen);
                 }
             }
 
@@ -426,17 +429,21 @@ namespace FormulaBenchmark.HDRP
         private void UpdateCustomShaderLightingGlobals(WeatherPresetData preset)
         {
             Vector3 sunDirToLight = sunLight != null ? -sunLight.transform.forward : Vector3.up;
-            // Normalized luminance factor mapped against fixed EV100 so custom FormulaAsphaltHDRP matches scene exposure
-            float evScale = Mathf.Pow(2.0f, preset.exposureEv100 - 12.0f);
-            float directWeight = Mathf.Clamp(preset.sunIntensityLux / Mathf.Max(evScale * 18000.0f, 1.0f), 0.05f, 4.5f);
+            // Calibrated display-linear scale matching HDRP Fixed EV100 so custom FormulaAsphaltHDRP blends seamlessly
+            float directWeight = preset.trackLightsOn
+                ? 0.08f
+                : (preset.id == "sunset_dusk" ? 0.85f : (preset.id == "overcast_wet" ? 0.55f : 1.45f));
+            float ambScale = preset.trackLightsOn
+                ? 0.14f
+                : (preset.id == "sunset_dusk" ? 0.34f : (preset.id == "overcast_wet" ? 0.52f : 0.42f));
 
             Shader.SetGlobalVector(SunDirShaderId, new Vector4(sunDirToLight.x, sunDirToLight.y, sunDirToLight.z, 0.0f));
             Shader.SetGlobalVector(SunColorIntensityShaderId, new Vector4(
                 preset.sunColorRgb.r, preset.sunColorRgb.g, preset.sunColorRgb.b, directWeight));
             Shader.SetGlobalVector(AmbientColorShaderId, new Vector4(
-                preset.ambientColorRgb.r, preset.ambientColorRgb.g, preset.ambientColorRgb.b, preset.skyIntensityMultiplier));
+                preset.ambientColorRgb.r * ambScale, preset.ambientColorRgb.g * ambScale, preset.ambientColorRgb.b * ambScale, preset.skyIntensityMultiplier));
             Shader.SetGlobalVector(FogColorDensityShaderId, new Vector4(
-                preset.fogColorRgb.r, preset.fogColorRgb.g, preset.fogColorRgb.b, preset.fogEnabled ? preset.fogDensity : 0.0f));
+                preset.fogColorRgb.r * ambScale, preset.fogColorRgb.g * ambScale, preset.fogColorRgb.b * ambScale, preset.fogEnabled ? preset.fogDensity : 0.0f));
         }
 
         private Cubemap ResolveSkyCubemap(string weatherId)

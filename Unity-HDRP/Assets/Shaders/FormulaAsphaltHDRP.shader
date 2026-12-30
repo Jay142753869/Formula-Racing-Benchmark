@@ -9,14 +9,14 @@ Shader "FormulaBenchmark/HDRP/FormulaAsphalt"
         _NormalMap ("Micro Aggregate Normal Map", 2D) = "bump" {}
         _NormalScale ("Micro Normal Scale", Range(0.0, 2.0)) = 1.0
 
-        [Header(Macro Anti-Tiling Detail)]
+        [Header(Macro AntiTiling Detail)]
         _MacroTiling ("Macro World Tiling (1/m)", Float) = 0.045
         _MicroTiling ("Micro UV Tiling", Float) = 1.0
         _MacroNoiseMap ("Macro Variation Noise", 2D) = "gray" {}
         _MacroAlbedoStrength ("Macro Albedo Variation", Range(0.0, 0.5)) = 0.14
         _MacroRoughnessStrength ("Macro Roughness Variation", Range(0.0, 0.3)) = 0.08
 
-        [Header(Vertex Color Multi-Layer Masking)]
+        [Header(Vertex Color MultiLayer Masking)]
         // R = Racing line rubber deposit, G = Surface wear & braking marks
         // B = Puddle depression mask,     A = Edge grime & marbles
         _RubberColor ("Racing Line Rubber Color", Color) = (0.11, 0.115, 0.125, 1.0)
@@ -35,7 +35,7 @@ Shader "FormulaBenchmark/HDRP/FormulaAsphalt"
         _PuddleSmoothness ("Standing Puddle Smoothness", Range(0.8, 0.99)) = 0.965
         _PuddleEdgeSoftness ("Puddle Edge Transition", Range(0.02, 0.4)) = 0.12
 
-        [Header(Specular Anti-Aliasing for 320 kmh Stability)]
+        [Header(Specular AntiAliasing for 320 kmh Stability)]
         _SpecularAAVariance ("Geometric Specular AA Variance", Range(0.0, 1.0)) = 0.35
         _SpecularAAThreshold ("Geometric Specular AA Threshold", Range(0.0, 1.0)) = 0.25
         _BaseSmoothness ("Dry Base Smoothness", Range(0.0, 1.0)) = 0.28
@@ -274,11 +274,14 @@ Shader "FormulaBenchmark/HDRP/FormulaAsphalt"
 
                 float3 directLighting = (diffBRDF + specBRDF) * sunRadiance * NdotL;
 
-                // Ambient hemisphere diffuse + grazing Fresnel sky reflection approximation
+                // Ambient hemisphere diffuse + roughness-energy-conserving grazing sky reflection
+                // (prevents dry charcoal tarmac from glowing icy-blue while preserving wet puddle reflections)
                 float3 ambientCol = _FormulaAmbientColor.rgb;
-                float3 indirectDiffuse = albedo * ambientCol * ao * (0.45 + 0.55 * saturate(N.y * 0.5 + 0.5));
+                float3 indirectDiffuse = albedo * ambientCol * ao * (0.35 + 0.45 * saturate(N.y * 0.5 + 0.5));
                 float3 F_env = F_Schlick(F0, NdotV);
-                float3 indirectSpec = ambientCol * F_env * (1.0 - perceptualRoughness * 0.85) * _AmbientReflectionScale * (1.0 + puddleMask * 1.4);
+                float smoothSpecWeight = smoothness * smoothness;
+                float3 neutralSkySpec = lerp(dot(ambientCol, float3(0.299, 0.587, 0.114)).xxx, ambientCol, 0.35 + 0.45 * puddleMask);
+                float3 indirectSpec = neutralSkySpec * F_env * smoothSpecWeight * _AmbientReflectionScale * (0.45 + wetEffective * 0.65 + puddleMask * 1.35);
 
                 float3 color = directLighting + indirectDiffuse + indirectSpec;
 

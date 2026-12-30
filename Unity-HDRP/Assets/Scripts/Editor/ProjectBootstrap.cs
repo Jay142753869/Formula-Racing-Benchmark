@@ -114,10 +114,24 @@ namespace FormulaBenchmark.HDRP.Editor
             PlayerSettings.defaultScreenWidth = 1920;
             PlayerSettings.defaultScreenHeight = 1200;
             PlayerSettings.runInBackground = true;
+            PlayerSettings.enableFrameTimingStats = true;
+            // Ensure Both Input Handlers (Legacy + Input System) so interactive double-click hotkeys work in Unity 6
+            UnityEngine.Object[] psAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (psAssets != null && psAssets.Length > 0)
+            {
+                var psSo = new SerializedObject(psAssets[0]);
+                SerializedProperty inputProp = psSo.FindProperty("activeInputHandler");
+                if (inputProp != null && inputProp.propertyType == SerializedPropertyType.Integer)
+                {
+                    inputProp.intValue = 2;
+                }
+                psSo.ApplyModifiedPropertiesWithoutUndo();
+            }
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
+            // Single D3D11 API keeps HDRP shader compilation memory safe on 16 GiB RAM while supporting
+            // full HDRP SSR, SSGI, Volumetric Clouds/Fog, Planar Reflections, Contact Shadows & Clear Coat.
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[]
             {
-                GraphicsDeviceType.Direct3D12,
                 GraphicsDeviceType.Direct3D11
             });
 
@@ -377,8 +391,7 @@ namespace FormulaBenchmark.HDRP.Editor
             var clouds = GetOrAddVolumeComponent<VolumetricClouds>(profile);
             clouds.enable.overrideState = true;
             clouds.enable.value = false;
-            clouds.cloudPreset.overrideState = true;
-            clouds.cloudPreset.value = VolumetricClouds.CloudPresets.Sparse;
+            clouds.cloudPreset = VolumetricClouds.CloudPresets.Sparse;
 
             var fog = GetOrAddVolumeComponent<Fog>(profile);
             fog.enabled.overrideState = true;
@@ -457,10 +470,10 @@ namespace FormulaBenchmark.HDRP.Editor
             // --- Formula Car Material Slots (8) ---
             map["MAT_CarPaint_Gloss"] = CreateHdrpLitMaterial("MAT_CarPaint_Gloss", hdrpLit, new Color(0.78f, 0.08f, 0.11f), 0.35f, 0.88f, "car_paint", clearCoat: 1.0f, specAA: true);
             map["MAT_CarPaint_Matte"] = CreateHdrpLitMaterial("MAT_CarPaint_Matte", hdrpLit, new Color(0.11f, 0.12f, 0.14f), 0.10f, 0.32f, "car_paint", clearCoat: 0.0f, specAA: true);
-            map["MAT_CarbonFiber"] = CreateHdrpLitMaterial("MAT_CarbonFiber", hdrpLit, new Color(0.12f, 0.125f, 0.135f), 0.25f, 0.62f, "carbon_fiber", clearCoat: 0.45f, specAA: true);
+            map["MAT_CarbonFiber"] = CreateHdrpLitMaterial("MAT_CarbonFiber", hdrpLit, new Color(0.12f, 0.125f, 0.135f), 0.25f, 0.62f, "carbon", clearCoat: 0.45f, specAA: true);
             map["MAT_Metal_Dark"] = CreateHdrpLitMaterial("MAT_Metal_Dark", hdrpLit, new Color(0.22f, 0.23f, 0.25f), 0.88f, 0.52f, "metal_dark", clearCoat: 0.0f, specAA: true);
             map["MAT_Rim_Alloy"] = CreateHdrpLitMaterial("MAT_Rim_Alloy", hdrpLit, new Color(0.72f, 0.74f, 0.77f), 0.92f, 0.76f, "rim_alloy", clearCoat: 0.25f, specAA: true);
-            map["MAT_Rubber_Tire"] = CreateHdrpLitMaterial("MAT_Rubber_Tire", hdrpLit, new Color(0.08f, 0.082f, 0.088f), 0.0f, 0.26f, "rubber_tire", clearCoat: 0.0f, specAA: true);
+            map["MAT_Rubber_Tire"] = CreateHdrpLitMaterial("MAT_Rubber_Tire", hdrpLit, Color.white, 0.0f, 0.26f, "tire", clearCoat: 0.0f, specAA: true);
             map["MAT_Glass_Visor"] = CreateHdrpLitMaterial("MAT_Glass_Visor", hdrpLit, new Color(0.06f, 0.08f, 0.11f, 0.55f), 0.05f, 0.96f, "glass", clearCoat: 1.0f, transparent: true);
             map["MAT_Emissive_RainLight"] = CreateHdrpLitMaterial("MAT_Emissive_RainLight", hdrpLit, new Color(0.85f, 0.04f, 0.02f), 0.0f, 0.80f, "emissive", emissiveColor: new Color(1.0f, 0.03f, 0.01f) * 1800.0f);
 
@@ -476,16 +489,16 @@ namespace FormulaBenchmark.HDRP.Editor
             map["MAT_Metal_Guardrail"] = CreateHdrpLitMaterial("MAT_Metal_Guardrail", hdrpLit, new Color(0.65f, 0.67f, 0.70f), 0.85f, 0.55f, "guardrail", specAA: true);
             map["MAT_CatchFence"] = CreateHdrpLitMaterial("MAT_CatchFence", hdrpLit, new Color(0.32f, 0.34f, 0.36f), 0.75f, 0.45f, "catchfence", alphaClip: true, doubleSided: true);
             map["MAT_PitBuilding"] = CreateHdrpLitMaterial("MAT_PitBuilding", hdrpLit, new Color(0.76f, 0.78f, 0.81f), 0.15f, 0.42f, "pit_building", specAA: true);
-            map["MAT_Grandstand"] = CreateHdrpLitMaterial("MAT_Grandstand", hdrpLit, new Color(0.48f, 0.50f, 0.54f), 0.10f, 0.34f, "grandstand", specAA: true);
+            map["MAT_Grandstand"] = CreateHdrpLitMaterial("MAT_Grandstand", hdrpLit, new Color(0.62f, 0.64f, 0.68f), 0.10f, 0.34f, "concrete", specAA: true);
             map["MAT_Gantry"] = CreateHdrpLitMaterial("MAT_Gantry", hdrpLit, new Color(0.18f, 0.20f, 0.24f), 0.65f, 0.50f, "gantry", specAA: true);
             map["MAT_Floodlight"] = CreateHdrpLitMaterial("MAT_Floodlight", hdrpLit, new Color(0.75f, 0.77f, 0.80f), 0.80f, 0.55f, "floodlight", emissiveColor: new Color(0.95f, 0.97f, 1.0f) * 300.0f);
             map["MAT_Tree_Bark"] = CreateHdrpLitMaterial("MAT_Tree_Bark", hdrpLit, new Color(0.28f, 0.21f, 0.15f), 0.0f, 0.14f, "bark", specAA: true);
-            map["MAT_Tree_Foliage"] = CreateHdrpLitMaterial("MAT_Tree_Foliage", hdrpLit, new Color(0.20f, 0.34f, 0.15f), 0.0f, 0.22f, "foliage", alphaClip: true, doubleSided: true);
-            map["MAT_BrakeBoard_50"] = CreateHdrpLitMaterial("MAT_BrakeBoard_50", hdrpLit, Color.white, 0.0f, 0.45f, "brake_50");
-            map["MAT_BrakeBoard_100"] = CreateHdrpLitMaterial("MAT_BrakeBoard_100", hdrpLit, Color.white, 0.0f, 0.45f, "brake_100");
-            map["MAT_BrakeBoard_150"] = CreateHdrpLitMaterial("MAT_BrakeBoard_150", hdrpLit, Color.white, 0.0f, 0.45f, "brake_150");
-            map["MAT_SponsorBoard"] = CreateHdrpLitMaterial("MAT_SponsorBoard", hdrpLit, new Color(0.14f, 0.22f, 0.42f), 0.05f, 0.48f, "sponsor");
-            map["MAT_Terrain_Distant"] = CreateHdrpLitMaterial("MAT_Terrain_Distant", hdrpLit, new Color(0.28f, 0.33f, 0.22f), 0.0f, 0.12f, "terrain");
+            map["MAT_Tree_Foliage"] = CreateHdrpLitMaterial("MAT_Tree_Foliage", hdrpLit, Color.white, 0.0f, 0.22f, "foliage", alphaClip: true, doubleSided: true);
+            map["MAT_BrakeBoard_50"] = CreateHdrpLitMaterial("MAT_BrakeBoard_50", hdrpLit, Color.white, 0.0f, 0.45f, "brake_board_50");
+            map["MAT_BrakeBoard_100"] = CreateHdrpLitMaterial("MAT_BrakeBoard_100", hdrpLit, Color.white, 0.0f, 0.45f, "brake_board_100");
+            map["MAT_BrakeBoard_150"] = CreateHdrpLitMaterial("MAT_BrakeBoard_150", hdrpLit, Color.white, 0.0f, 0.45f, "brake_board_150");
+            map["MAT_SponsorBoard"] = CreateHdrpLitMaterial("MAT_SponsorBoard", hdrpLit, Color.white, 0.05f, 0.48f, "sponsor_atlas");
+            map["MAT_Terrain_Distant"] = CreateHdrpLitMaterial("MAT_Terrain_Distant", hdrpLit, new Color(0.45f, 0.52f, 0.36f), 0.0f, 0.12f, "grass");
 
             // --- HDRP Decals (Braking Skidmarks & Localized Puddles) ---
             map["MAT_Decal_Skidmark"] = CreateHdrpDecalMaterial("MAT_Decal_Skidmark", hdrpDecal, new Color(0.07f, 0.07f, 0.075f, 0.72f), 0.42f, true);
@@ -630,7 +643,7 @@ namespace FormulaBenchmark.HDRP.Editor
         {
             if (string.IsNullOrEmpty(prefix)) return;
 
-            Texture2D albedo = FindImportedTexture(prefix, "_albedo") ?? FindImportedTexture(prefix, "_basecolor");
+            Texture2D albedo = FindImportedTexture(prefix, "_albedo") ?? FindImportedTexture(prefix, "_basecolor") ?? FindImportedTexture(prefix, "");
             Texture2D normal = FindImportedTexture(prefix, "_normal");
             Texture2D maskMap = FindImportedTexture(prefix, "maskmap");
 
@@ -674,6 +687,9 @@ namespace FormulaBenchmark.HDRP.Editor
             for (int i = 0; i < guids.Length; i++)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                string ext = Path.GetExtension(path);
+                if (!ext.Equals(".hdr", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".exr", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 if (Path.GetFileNameWithoutExtension(path).IndexOf(weatherKey, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     return AssetDatabase.LoadAssetAtPath<Cubemap>(path);
@@ -715,11 +731,11 @@ namespace FormulaBenchmark.HDRP.Editor
             GameObject bodyLod1 = InstantiateMeshOrFallback("Cars/formula_car_body_lod1.obj", "Body_LOD1", chassisRoot.transform, materials["MAT_CarPaint_Gloss"], new Vector3(1.85f, 0.72f, 5.40f), new Vector3(0f, 0.42f, 0f));
             GameObject bodyLod2 = InstantiateMeshOrFallback("Cars/formula_car_body_lod2.obj", "Body_LOD2", chassisRoot.transform, materials["MAT_CarPaint_Gloss"], new Vector3(1.85f, 0.72f, 5.40f), new Vector3(0f, 0.42f, 0f));
 
-            // Steering wheel pivot inside cockpit
+            // Steering wheel pivot inside cockpit (exact asset_manifest.json mount: [0, 0.50, 0.54], -14 deg)
             var steerPivot = new GameObject("SteeringWheelPivot");
             steerPivot.transform.SetParent(chassisRoot.transform, false);
-            steerPivot.transform.localPosition = new Vector3(0.0f, 0.56f, 0.58f);
-            steerPivot.transform.localRotation = Quaternion.Euler(18.0f, 0.0f, 0.0f);
+            steerPivot.transform.localPosition = new Vector3(0.0f, 0.50f, 0.54f);
+            steerPivot.transform.localRotation = Quaternion.Euler(-14.0f, 0.0f, 0.0f);
             ctrl.steeringWheelPivot = steerPivot.transform;
             InstantiateMeshOrFallback("Cars/formula_steering_wheel.obj", "SteeringWheel", steerPivot.transform, materials["MAT_CarbonFiber"], new Vector3(0.28f, 0.16f, 0.04f), Vector3.zero);
 
@@ -785,6 +801,13 @@ namespace FormulaBenchmark.HDRP.Editor
             GameObject w0 = InstantiateMeshOrFallback($"{baseMesh}_lod0.obj", $"Wheel_{corner}_LOD0", spinGo.transform, materials["MAT_Rubber_Tire"], new Vector3(tireW, 0.72f, 0.72f), Vector3.zero);
             GameObject w1 = InstantiateMeshOrFallback($"{baseMesh}_lod1.obj", $"Wheel_{corner}_LOD1", spinGo.transform, materials["MAT_Rubber_Tire"], new Vector3(tireW, 0.72f, 0.72f), Vector3.zero);
             GameObject w2 = InstantiateMeshOrFallback($"{baseMesh}_lod2.obj", $"Wheel_{corner}_LOD2", spinGo.transform, materials["MAT_Rubber_Tire"], new Vector3(tireW, 0.72f, 0.72f), Vector3.zero);
+            if (corner == "FL" || corner == "RL")
+            {
+                Quaternion flipY = Quaternion.Euler(0.0f, 180.0f, 0.0f);
+                w0.transform.localRotation = flipY;
+                w1.transform.localRotation = flipY;
+                w2.transform.localRotation = flipY;
+            }
 
             var lg = spinGo.AddComponent<LODGroup>();
             lg.SetLODs(new[]

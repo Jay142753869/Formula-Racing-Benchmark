@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "note": "100% original fictional motorsport teams for 22-car grid testing. Zero real F1 trademarks or liveries.",
+  "teams": [
+    { "id": 1, "name": "Apex Sovereign GP", "primary_rgb": [0.78, 0.08, 0.11], "secondary_rgb": [0.10, 0.11, 0.13], "accent_rgb": [0.96, 0.80, 0.22], "gloss_ratio": 0.85, "numbers": [1, 11] },
+    { "id": 2, "name": "Veloce Dynamics", "primary_rgb": [0.05, 0.24, 0.56], "secondary_rgb": [0.92, 0.94, 0.96], "accent_rgb": [0.12, 0.80, 0.88], "gloss_ratio": 0.75, "numbers": [4, 24] },
+    { "id": 3, "name": "Solaris Motorsport", "primary_rgb": [0.94, 0.42, 0.04], "secondary_rgb": [0.09, 0.10, 0.12], "accent_rgb": [0.14, 0.68, 0.92], "gloss_ratio": 0.70, "numbers": [7, 17] },
+    { "id": 4, "name": "Silvercrest Works", "primary_rgb": [0.74, 0.77, 0.80], "secondary_rgb": [0.07, 0.09, 0.11], "accent_rgb": [0.04, 0.76, 0.68], "gloss_ratio": 0.92, "numbers": [9, 19] },
+    { "id": 5, "name": "Verdant Aero", "primary_rgb": [0.03, 0.34, 0.25], "secondary_rgb": [0.08, 0.10, 0.09], "accent_rgb": [0.78, 0.90, 0.14], "gloss_ratio": 0.88, "numbers": [14, 28] },
+    { "id": 6, "name": "Kronos Racing", "primary_rgb": [0.12, 0.14, 0.28], "secondary_rgb": [0.85, 0.12, 0.18], "accent_rgb": [0.96, 0.72, 0.08], "gloss_ratio": 0.35, "numbers": [21, 33] },
+    { "id": 7, "name": "Nordic Pulse", "primary_rgb": [0.91, 0.93, 0.96], "secondary_rgb": [0.08, 0.16, 0.36], "accent_rgb": [0.88, 0.14, 0.24], "gloss_ratio": 0.80, "numbers": [27, 47] },
+    { "id": 8, "name": "Obsidian Works", "primary_rgb": [0.11, 0.11, 0.12], "secondary_rgb": [0.22, 0.23, 0.25], "accent_rgb": [0.95, 0.26, 0.42], "gloss_ratio": 0.25, "numbers": [44, 55] },
+    { "id": 9, "name": "Aurelia Scuderia", "primary_rgb": [0.88, 0.68, 0.08], "secondary_rgb": [0.10, 0.10, 0.11], "accent_rgb": [0.94, 0.94, 0.94], "gloss_ratio": 0.85, "numbers": [63, 73] },
+    { "id": 10, "name": "Cobalt Stratos", "primary_rgb": [0.10, 0.44, 0.82], "secondary_rgb": [0.90, 0.24, 0.56], "accent_rgb": [0.96, 0.96, 0.98], "gloss_ratio": 0.78, "numbers": [77, 87] },
+    { "id": 11, "name": "Helios Prototype", "primary_rgb": [0.36, 0.12, 0.48], "secondary_rgb": [0.10, 0.11, 0.13], "accent_rgb": [0.20, 0.92, 0.62], "gloss_ratio": 0.65, "numbers": [88, 99] }
+  ]
+}
