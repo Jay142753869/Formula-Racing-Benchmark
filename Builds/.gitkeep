@@ -1,0 +1,1 @@
+# Keep Builds directory in Git; packaged executables are ignored via .gitignore

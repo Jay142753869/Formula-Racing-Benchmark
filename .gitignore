@@ -1,0 +1,59 @@
+# Formula Racing Benchmark — `.gitignore`
+# Keep source, configs, docs, scripts, and shared procedural specs in Git.
+# Ignore large engine caches, intermediate build outputs, and temporary artifacts.
+
+# Unity generated folders
+Unity-URP/Library/
+Unity-URP/Temp/
+Unity-URP/Obj/
+Unity-URP/Build/
+Unity-URP/Builds/
+Unity-URP/Logs/
+Unity-URP/UserSettings/
+Unity-URP/MemoryCaptures/
+Unity-URP/*.csproj
+Unity-URP/*.sln
+Unity-URP/*.user
+Unity-URP/*.pidb
+Unity-URP/*.booproj
+Unity-URP/Assets/SharedAssets_Imported/
+
+Unity-HDRP/Library/
+Unity-HDRP/Temp/
+Unity-HDRP/Obj/
+Unity-HDRP/Build/
+Unity-HDRP/Builds/
+Unity-HDRP/Logs/
+Unity-HDRP/UserSettings/
+Unity-HDRP/MemoryCaptures/
+Unity-HDRP/*.csproj
+Unity-HDRP/*.sln
+Unity-HDRP/*.user
+Unity-HDRP/*.pidb
+Unity-HDRP/*.booproj
+Unity-HDRP/Assets/SharedAssets_Imported/
+
+# Unreal Engine generated folders
+Unreal-Engine/Binaries/
+Unreal-Engine/DerivedDataCache/
+Unreal-Engine/Intermediate/
+Unreal-Engine/Saved/
+Unreal-Engine/*.sln
+Unreal-Engine/.vs/
+Unreal-Engine/.idea/
+Unreal-Engine/Content/Imported/
+
+# Packaged builds & heavy raw captures
+Builds/*/
+!Builds/.gitkeep
+Results/Videos/*.mp4
+Results/Videos/*.mkv
+Results/RawData/*.etl
+
+# Python & OS caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.tmp
