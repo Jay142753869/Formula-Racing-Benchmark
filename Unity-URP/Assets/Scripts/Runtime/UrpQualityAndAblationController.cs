@@ -17,12 +17,14 @@ namespace FormulaBenchmark.URP
         [Header("URP Pipeline Assets per Tier (Assigned by ProjectBootstrap)")]
         public UniversalRenderPipelineAsset urpPerformanceAsset;
         public UniversalRenderPipelineAsset urpBalancedAsset;
+        public UniversalRenderPipelineAsset urpOptimizedAsset;
         public UniversalRenderPipelineAsset urpQualityAsset;
         public UniversalRenderPipelineAsset urpUltraAsset;
 
         [Header("URP Renderer Data Assets per Tier (Assigned by ProjectBootstrap)")]
         public ScriptableRendererData rendererPerformance;
         public ScriptableRendererData rendererBalanced;
+        public ScriptableRendererData rendererOptimized;
         public ScriptableRendererData rendererQuality;
         public ScriptableRendererData rendererUltra;
 
@@ -92,7 +94,28 @@ namespace FormulaBenchmark.URP
             string normTier = qualityTierId.Trim().ToLowerInvariant();
             string normAblation = ablationFlag.Trim().ToLowerInvariant();
 
-            if (!m_QualityConfig.tiers.TryGetValue(normTier, out UrpQualityTierData tier))
+            UrpQualityTierData tier;
+            if (normTier == "optimized")
+            {
+                tier = new UrpQualityTierData
+                {
+                    tier_id = "optimized",
+                    render_path = "ForwardPlus",
+                    render_scale = 1.0f,
+                    anti_aliasing = "TAA_Balanced",
+                    shadow_resolution = 2048,
+                    shadow_cascades = 4,
+                    shadow_distance_m = 160.0f,
+                    ssao = true,
+                    ssr = false,
+                    clear_coat = true,
+                    gpu_resident_drawer = true,
+                    lod_bias = 1.0f,
+                    mirror_resolution = 384,
+                    mirror_refresh_hz = 30
+                };
+            }
+            else if (!m_QualityConfig.tiers.TryGetValue(normTier, out tier))
             {
                 Debug.LogWarning($"[UrpQualityAndAblationController] Unknown quality tier '{normTier}', falling back to 'balanced'.");
                 normTier = "balanced";
@@ -150,6 +173,16 @@ namespace FormulaBenchmark.URP
             bool enableProbes = normAblation != "no_probes";
             bool enableBakedGi = normAblation != "no_baked_gi";
 
+            bool isOptimizedProfile = normTier == "optimized";
+            if (raceGridManager != null)
+            {
+                raceGridManager.SetOptimizedBatching(isOptimizedProfile);
+            }
+            if (trackSectorOptimizer != null)
+            {
+                trackSectorOptimizer.SetKeepProbesWarm(isOptimizedProfile);
+            }
+
             ApplyRendererFeatures(targetUrpAsset, ResolveRendererData(normTier), enableSsao, enableSsr);
             ApplyClearCoatState(enableClearCoat);
             ApplyReflectionProbesState(enableProbes);
@@ -168,17 +201,27 @@ namespace FormulaBenchmark.URP
         public Dictionary<string, object> GetActivePipelineTelemetry()
         {
             UniversalRenderPipelineAsset activeUrp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Camera cam = cameraRigController != null ? cameraRigController.TargetCamera : Camera.main;
+            UniversalAdditionalCameraData camData = cam != null ? cam.GetUniversalAdditionalCameraData() : null;
             return new Dictionary<string, object>
             {
                 { "quality_tier", m_ActiveQualityTier },
                 { "ablation", m_ActiveAblation },
                 { "render_path", m_ActiveTierData != null ? m_ActiveTierData.render_path : "ForwardPlus" },
                 { "render_scale", activeUrp != null ? activeUrp.renderScale : 1.0f },
+                { "anti_aliasing_mode", camData != null ? camData.antialiasing.ToString() : "Unknown" },
+                { "upscaling_filter", activeUrp != null ? activeUrp.upscalingFilter.ToString() : "Unknown" },
+                { "srp_batcher_active", activeUrp != null && activeUrp.useSRPBatcher },
+                { "use_material_property_block", raceGridManager != null && raceGridManager.useMaterialPropertyBlock },
+                { "main_light_shadow_resolution", activeUrp != null ? activeUrp.mainLightShadowmapResolution : 0 },
                 { "shadow_distance_m", activeUrp != null ? activeUrp.shadowDistance : 0f },
                 { "shadow_cascades", activeUrp != null ? activeUrp.shadowCascadeCount : 0 },
+                { "require_opaque_texture", activeUrp != null && activeUrp.supportsCameraOpaqueTexture },
                 { "lod_bias", QualitySettings.lodBias },
                 { "gpu_resident_drawer_active", activeUrp != null && activeUrp.gpuResidentDrawerMode == GPUResidentDrawerMode.InstancedDrawing },
+                { "gpu_resident_drawer_occlusion_culling", activeUrp != null && activeUrp.gpuResidentDrawerEnableOcclusionCullingInCameras },
                 { "ssao_active", m_LastSsaoActive },
+                { "ssao_downsample", m_ActiveQualityTier == "optimized" },
                 { "ssr_active", m_LastSsrActive },
                 { "ssr_feature_supported_in_urp_version", m_LastSsrFeaturePresent },
                 { "clear_coat_active", m_LastClearCoatActive },
@@ -415,6 +458,7 @@ namespace FormulaBenchmark.URP
             {
                 case "performance": return 0;
                 case "balanced": return 1;
+                case "optimized": return 1;
                 case "quality": return 2;
                 case "ultra": return 3;
                 default: return 1;
@@ -427,6 +471,7 @@ namespace FormulaBenchmark.URP
             {
                 case "performance": return urpPerformanceAsset;
                 case "balanced": return urpBalancedAsset;
+                case "optimized": return urpOptimizedAsset != null ? urpOptimizedAsset : urpBalancedAsset;
                 case "quality": return urpQualityAsset;
                 case "ultra": return urpUltraAsset;
                 default: return urpBalancedAsset;
@@ -439,6 +484,7 @@ namespace FormulaBenchmark.URP
             {
                 case "performance": return rendererPerformance;
                 case "balanced": return rendererBalanced;
+                case "optimized": return rendererOptimized != null ? rendererOptimized : rendererBalanced;
                 case "quality": return rendererQuality;
                 case "ultra": return rendererUltra;
                 default: return rendererBalanced;

@@ -33,6 +33,7 @@ namespace FormulaBenchmark.URP
         [Header("Autonomous & Driving Parameters")]
         public bool allowManualOverride = false;
         public bool isStaticShowcase = false;
+        public bool useOptimizedBatching = false;
         public float speedMultiplier = 1.0f;
         public float lateralOffsetBiasM = 0.0f;
         public float racelineFollowWeight = 1.0f;
@@ -53,6 +54,18 @@ namespace FormulaBenchmark.URP
 
         private MaterialPropertyBlock m_PaintPropertyBlock;
         private MaterialPropertyBlock m_RainLightBlock;
+        private Renderer[] m_FlWheelRenderers;
+        private Renderer[] m_FrWheelRenderers;
+        private Renderer[] m_RlWheelRenderers;
+        private Renderer[] m_RrWheelRenderers;
+        private bool m_WheelRenderersCached;
+        private bool m_ShadowTierApplied;
+        private bool m_LastHighDetailShadows;
+        private bool m_LastAllowWheelShadows;
+        private bool m_RainLightStateApplied;
+        private bool m_LastRainLightLit;
+        private static Material s_SharedRainLightOnMat;
+        private static Material s_SharedRainLightOffMat;
         private Vector3 m_ChassisBaseLocalPos;
         private Quaternion m_ChassisBaseLocalRot;
         private Quaternion m_SteeringBaseLocalRot;
@@ -144,14 +157,15 @@ namespace FormulaBenchmark.URP
                 {
                     Renderer r = paintRenderers[i];
                     if (r == null) continue;
+                    r.SetPropertyBlock(null);
                     Material[] mats = r.sharedMaterials;
                     bool modified = false;
                     for (int m = 0; m < mats.Length; m++)
                     {
+                        r.SetPropertyBlock(null, m);
                         if (mats[m] != null && IsCarPaintMaterial(mats[m]))
                         {
                             mats[m] = sharedTeamMaterial;
-                            r.SetPropertyBlock(null, m);
                             modified = true;
                         }
                     }
@@ -210,6 +224,37 @@ namespace FormulaBenchmark.URP
 
         public void SetDistanceLodTier(bool highDetailShadows, bool allowWheelShadows)
         {
+            if (useOptimizedBatching)
+            {
+                if (m_ShadowTierApplied && m_LastHighDetailShadows == highDetailShadows && m_LastAllowWheelShadows == allowWheelShadows)
+                {
+                    return;
+                }
+                EnsureWheelRenderersCached();
+                m_ShadowTierApplied = true;
+                m_LastHighDetailShadows = highDetailShadows;
+                m_LastAllowWheelShadows = allowWheelShadows;
+
+                if (detailShadowRenderers != null)
+                {
+                    ShadowCastingMode mode = highDetailShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    for (int i = 0; i < detailShadowRenderers.Length; i++)
+                    {
+                        if (detailShadowRenderers[i] != null)
+                        {
+                            detailShadowRenderers[i].shadowCastingMode = mode;
+                        }
+                    }
+                }
+
+                ShadowCastingMode wheelShadowOpt = allowWheelShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                ApplyShadowModeCached(m_FlWheelRenderers, wheelShadowOpt);
+                ApplyShadowModeCached(m_FrWheelRenderers, wheelShadowOpt);
+                ApplyShadowModeCached(m_RlWheelRenderers, wheelShadowOpt);
+                ApplyShadowModeCached(m_RrWheelRenderers, wheelShadowOpt);
+                return;
+            }
+
             if (detailShadowRenderers != null)
             {
                 ShadowCastingMode mode = highDetailShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
@@ -227,6 +272,34 @@ namespace FormulaBenchmark.URP
             SetHierarchyShadowMode(frontRightWheelMesh, wheelShadow);
             SetHierarchyShadowMode(rearLeftWheelMesh, wheelShadow);
             SetHierarchyShadowMode(rearRightWheelMesh, wheelShadow);
+        }
+
+        private void EnsureWheelRenderersCached()
+        {
+            if (m_WheelRenderersCached) return;
+            m_FlWheelRenderers = frontLeftWheelMesh != null ? frontLeftWheelMesh.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
+            m_FrWheelRenderers = frontRightWheelMesh != null ? frontRightWheelMesh.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
+            m_RlWheelRenderers = rearLeftWheelMesh != null ? rearLeftWheelMesh.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
+            m_RrWheelRenderers = rearRightWheelMesh != null ? rearRightWheelMesh.GetComponentsInChildren<Renderer>(true) : System.Array.Empty<Renderer>();
+            m_WheelRenderersCached = true;
+        }
+
+        private static void ApplyShadowModeCached(Renderer[] renderers, ShadowCastingMode mode)
+        {
+            if (renderers == null) return;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null && renderers[i].shadowCastingMode != mode)
+                {
+                    renderers[i].shadowCastingMode = mode;
+                }
+            }
+        }
+
+        public void RefreshRainLightBatching()
+        {
+            m_RainLightStateApplied = false;
+            UpdateRainLightVisual();
         }
 
         private static void SetHierarchyShadowMode(Transform root, ShadowCastingMode mode)
@@ -362,9 +435,57 @@ namespace FormulaBenchmark.URP
         private void UpdateRainLightVisual()
         {
             if (rainLightRenderer == null) return;
-            if (m_RainLightBlock == null) m_RainLightBlock = new MaterialPropertyBlock();
 
             bool lit = m_RainLightActive && (!m_RainLightBlink || Mathf.Sin(m_SimClockS * Mathf.PI * 8f) > 0f);
+
+            if (useOptimizedBatching)
+            {
+                if (m_RainLightStateApplied && m_LastRainLightLit == lit)
+                {
+                    return;
+                }
+                m_RainLightStateApplied = true;
+                m_LastRainLightLit = lit;
+
+                Material[] optMats = rainLightRenderer.sharedMaterials;
+                if (optMats == null || optMats.Length == 0) return;
+
+                int rainSlot = optMats.Length == 1 ? 0 : -1;
+                if (rainSlot < 0)
+                {
+                    for (int m = 0; m < optMats.Length; m++)
+                    {
+                        if (optMats[m] != null && optMats[m].name.IndexOf("RainLight", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            rainSlot = m;
+                            break;
+                        }
+                    }
+                }
+                if (rainSlot < 0) return;
+
+                if (s_SharedRainLightOnMat == null || s_SharedRainLightOffMat == null)
+                {
+                    Material src = optMats[rainSlot];
+                    s_SharedRainLightOffMat = new Material(src) { name = "MAT_Emissive_RainLight_Off", enableInstancing = true };
+                    s_SharedRainLightOffMat.EnableKeyword("_EMISSION");
+                    s_SharedRainLightOffMat.SetColor(PropEmissionColor, Color.black);
+
+                    s_SharedRainLightOnMat = new Material(src) { name = "MAT_Emissive_RainLight_On", enableInstancing = true };
+                    s_SharedRainLightOnMat.EnableKeyword("_EMISSION");
+                    s_SharedRainLightOnMat.SetColor(PropEmissionColor, new Color(6.0f, 0.15f, 0.08f, 1.0f));
+                }
+
+                // Clear MaterialPropertyBlock so renderer remains SRP Batcher & GPU Resident Drawer eligible
+                rainLightRenderer.SetPropertyBlock(null);
+                rainLightRenderer.SetPropertyBlock(null, rainSlot);
+                optMats[rainSlot] = lit ? s_SharedRainLightOnMat : s_SharedRainLightOffMat;
+                rainLightRenderer.sharedMaterials = optMats;
+                return;
+            }
+
+            if (m_RainLightBlock == null) m_RainLightBlock = new MaterialPropertyBlock();
+
             Color emissive = lit ? new Color(6.0f, 0.15f, 0.08f, 1.0f) : Color.black;
             m_RainLightBlock.SetColor(PropEmissionColor, emissive);
 

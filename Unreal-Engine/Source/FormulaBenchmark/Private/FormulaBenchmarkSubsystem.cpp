@@ -434,8 +434,21 @@ void UFormulaBenchmarkSubsystem::ApplyWindowAndResolutionSettings()
 	{
 		Settings->SetVSyncEnabled(false);
 		Settings->SetFrameRateLimit(0.0f);
-		Settings->SetScreenResolution(FIntPoint(Config.Width, Config.Height));
-		Settings->SetFullscreenMode(bForceWindowedMode ? EWindowMode::Windowed : EWindowMode::WindowedFullscreen);
+		const FIntPoint RequestedRes(Config.Width, Config.Height);
+		const FIntPoint DesktopRes = Settings->GetDesktopResolution();
+		EWindowMode::Type TargetMode = EWindowMode::WindowedFullscreen;
+		if (bForceWindowedMode)
+		{
+			TargetMode = EWindowMode::Windowed;
+		}
+		else if (DesktopRes.X > 0 && DesktopRes.Y > 0 && RequestedRes != DesktopRes)
+		{
+			// Requesting a lower native resolution (e.g. 1920x1200 on 2560x1600 display):
+			// WindowedFullscreen forces desktop dimensions, so use Exclusive Fullscreen for true 1:1 native pixels.
+			TargetMode = EWindowMode::Fullscreen;
+		}
+		Settings->SetScreenResolution(RequestedRes);
+		Settings->SetFullscreenMode(TargetMode);
 		Settings->ApplyResolutionSettings(false);
 		Settings->ApplyNonResolutionSettings();
 	}
@@ -538,6 +551,68 @@ void UFormulaBenchmarkSubsystem::ApplyQualityTierAndAblationCVars()
 		bEffectiveLumenRefl = false;
 		bEffectiveHWRT = false;
 		bEffectiveVolClouds = false;
+		bEffectiveVolFog = true;
+		bEffectiveClearCoat = true;
+		break;
+
+	case EFormulaQualityTier::Optimized:
+		// Targeted racing-game optimization for 8GB RTX 4070 Laptop:
+		// - Replace Lumen GI+Refl SWRT with calibrated RealTime SkyLight + SSR Quality 3 + SphereReflectionCaptures
+		// - Replace Nanite + VSM (dynamic-car cache invalidation) with hand-authored LOD0-2 + 4-cascade 2048px CSM @ 160m
+		// - Preserve cloudy sky visuals with raymarch-budgeted Volumetric Clouds
+		// - Optimize Volumetric Fog grid (16x64), TSR history (R11G11B10), Texture Pool (2000MB, 8x Aniso), AO2/Bloom4
+		SetCVarInt(TEXT("sg.ShadowQuality"), 1);
+		SetCVarInt(TEXT("sg.GlobalIlluminationQuality"), 1);
+		SetCVarInt(TEXT("sg.ReflectionQuality"), 1);
+		SetCVarInt(TEXT("sg.AntiAliasingQuality"), 1);
+		SetCVarInt(TEXT("sg.EffectsQuality"), 1);
+		SetCVarInt(TEXT("sg.PostProcessQuality"), 1);
+		SetCVarInt(TEXT("sg.TextureQuality"), 1);
+		SetCVarInt(TEXT("sg.ViewDistanceQuality"), 1);
+		SetCVarInt(TEXT("r.AntiAliasingMethod"), 4); // TSR native 100%
+		SetCVarInt(TEXT("r.TSR.History.R11G11B10"), 1);
+		SetCVarInt(TEXT("r.TSR.ShadingRejection.Flickering"), 1);
+		SetCVarInt(TEXT("r.TSR.Velocity.Extrapolation"), 1);
+		SetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 0); // SkyLight RealTimeCapture (no Lumen GI pop-in)
+		SetCVarInt(TEXT("r.ReflectionMethod"), 2); // SSR + Reflection Captures
+		SetCVarInt(TEXT("r.SSR.Quality"), 3);
+		SetCVarInt(TEXT("r.SSR.HalfResSceneColor"), 0);
+		SetCVarFloat(TEXT("r.SSR.MaxRoughness"), 0.6f);
+		SetCVarInt(TEXT("r.Nanite"), 0);
+		SetCVarInt(TEXT("r.Shadow.Virtual.Enable"), 0);
+		SetCVarInt(TEXT("r.Shadow.MaxResolution"), 2048);
+		SetCVarInt(TEXT("r.Shadow.MaxCSMResolution"), 2048);
+		SetCVarInt(TEXT("r.Shadow.CSM.MaxCascades"), 4);
+		SetCVarFloat(TEXT("r.Shadow.RadiusThreshold"), 0.03f);
+		SetCVarFloat(TEXT("r.Shadow.DistanceScale"), 1.0f);
+		SetCVarInt(TEXT("r.VolumetricCloud"), 1);
+		SetCVarInt(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount"), 48);
+		SetCVarInt(TEXT("r.VolumetricCloud.Shadow.ViewRaySampleMaxCount"), 12);
+		SetCVarFloat(TEXT("r.VolumetricCloud.ReflectionSampleCountScale"), 0.5f);
+		SetCVarInt(TEXT("r.VolumetricCloud.SkyAO"), 0);
+		SetCVarInt(TEXT("r.VolumetricCloud.EnableLocalLightsSampling"), 0);
+		SetCVarInt(TEXT("r.VolumetricCloud.StepSizeOnZeroConservativeDensity"), 2);
+		SetCVarInt(TEXT("r.VolumetricFog"), 1);
+		SetCVarInt(TEXT("r.VolumetricFog.GridPixelSize"), 16);
+		SetCVarInt(TEXT("r.VolumetricFog.GridSizeZ"), 64);
+		SetCVarInt(TEXT("r.VolumetricFog.TemporalReprojection"), 1);
+		SetCVarInt(TEXT("r.Streaming.PoolSize"), 2000);
+		SetCVarInt(TEXT("r.Streaming.LimitPoolSizeToVRAM"), 1);
+		SetCVarInt(TEXT("r.MaxAnisotropy"), 8);
+		SetCVarInt(TEXT("r.AmbientOcclusionLevels"), 2);
+		SetCVarFloat(TEXT("r.AmbientOcclusionRadiusScale"), 1.1f);
+		SetCVarInt(TEXT("r.BloomQuality"), 4);
+		SetCVarInt(TEXT("r.DepthOfFieldQuality"), 0);
+		SetCVarInt(TEXT("r.LensFlareQuality"), 0);
+		SetCVarInt(TEXT("r.Lumen.HardwareRayTracing"), 0);
+		SetCVarFloat(TEXT("r.StaticMeshLODDistanceScale"), 1.05f);
+		SetCVarFloat(TEXT("r.ViewDistanceScale"), 1.0f);
+		bEffectiveNanite = false;
+		bEffectiveVSM = false;
+		bEffectiveLumenGI = false;
+		bEffectiveLumenRefl = false;
+		bEffectiveHWRT = false;
+		bEffectiveVolClouds = true;
 		bEffectiveVolFog = true;
 		bEffectiveClearCoat = true;
 		break;
@@ -1050,7 +1125,71 @@ bool UFormulaBenchmarkSubsystem::FinalizeAndWriteOutputs()
 	}
 
 	const FString SummaryPath = FPaths::Combine(Config.OutputDir, TEXT("run_summary.json"));
+	const FString RuntimeLogFilePath = FPaths::Combine(Config.OutputDir, TEXT("ue5_runtime.log"));
+	WriteRuntimeLog(RuntimeLogFilePath);
 	return WriteRunSummaryJson(SummaryPath) && bCsvSaved;
+}
+
+bool UFormulaBenchmarkSubsystem::WriteRuntimeLog(const FString& FilePath) const
+{
+	FViewport* Viewport = GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+	const FIntPoint Size = Viewport ? Viewport->GetSizeXY() : FIntPoint::ZeroValue;
+	const TSharedPtr<SWindow> Window = Viewport ? GEngine->GameViewport->GetWindow() : TSharedPtr<SWindow>();
+	FString Pres = TEXT("Other");
+	if (Window.IsValid())
+	{
+		switch (Window->GetWindowMode())
+		{
+		case EWindowMode::Fullscreen:         Pres = TEXT("ExclusiveFullscreen"); break;
+		case EWindowMode::WindowedFullscreen: Pres = TEXT("FullScreenWindow"); break;
+		case EWindowMode::Windowed:           Pres = TEXT("Windowed"); break;
+		default: break;
+		}
+	}
+	auto ReadCVar = [](const TCHAR* Name) -> FString
+	{
+		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
+		{
+			return CVar->GetString();
+		}
+		return TEXT("N/A");
+	};
+	FString Log;
+	Log += FString::Printf(TEXT("[FormulaBenchmark UE5 Shipping Runtime Log]\n"));
+	Log += FString::Printf(TEXT("TimestampUTC: %s\n"), *FDateTime::UtcNow().ToIso8601());
+	Log += FString::Printf(TEXT("EngineVersion: %s\n"), *FEngineVersion::Current().ToString());
+	Log += FString::Printf(TEXT("RHI: %s | GPU: %s | PID: %u\n"),
+		GDynamicRHI ? *FString(GDynamicRHI->GetName()) : TEXT("Unknown"), *GRHIAdapterName, FPlatformProcess::GetCurrentProcessId());
+	Log += FString::Printf(TEXT("CommandLine: %s\n"), FCommandLine::Get());
+	Log += FString::Printf(TEXT("Scenario=%s Weather=%s Cars=%d Camera=%s Quality=%s Ablation=%s\n"),
+		*FFormulaEnumUtils::ScenarioToString(Config.Scenario),
+		*FFormulaEnumUtils::WeatherToString(Config.Weather),
+		Config.CarCount,
+		*FFormulaEnumUtils::CameraToString(Config.Camera),
+		*FFormulaEnumUtils::QualityToString(Config.Quality),
+		*FFormulaEnumUtils::AblationToString(Config.Ablation));
+	Log += FString::Printf(TEXT("RequestedRes=%dx%d ActualViewport=%dx%d Presentation=%s ScreenPercentage=%s\n"),
+		Config.Width, Config.Height, Size.X, Size.Y, *Pres, *ReadCVar(TEXT("r.ScreenPercentage")));
+	Log += FString::Printf(TEXT("VSync=%s MaxFPS=%s DynRes=%s AA=%s TSR_R11G11B10=%s\n"),
+		*ReadCVar(TEXT("r.VSync")), *ReadCVar(TEXT("t.MaxFPS")), *ReadCVar(TEXT("r.DynamicRes.OperationMode")),
+		*ReadCVar(TEXT("r.AntiAliasingMethod")), *ReadCVar(TEXT("r.TSR.History.R11G11B10")));
+	Log += FString::Printf(TEXT("Nanite=%s VSM=%s LumenGI=%s ReflMethod=%s SSR_Q=%s HWRT=%s\n"),
+		*ReadCVar(TEXT("r.Nanite")), *ReadCVar(TEXT("r.Shadow.Virtual.Enable")),
+		*ReadCVar(TEXT("r.DynamicGlobalIlluminationMethod")), *ReadCVar(TEXT("r.ReflectionMethod")),
+		*ReadCVar(TEXT("r.SSR.Quality")), *ReadCVar(TEXT("r.Lumen.HardwareRayTracing")));
+	Log += FString::Printf(TEXT("CSM_Res=%s CSM_Cascades=%s ShadowDistM=%.1f VolCloud=%s VolCloudSamples=%s VolFog=%s VolFogGrid=%sx%s\n"),
+		*ReadCVar(TEXT("r.Shadow.MaxCSMResolution")), *ReadCVar(TEXT("r.Shadow.CSM.MaxCascades")),
+		EnvironmentManager ? EnvironmentManager->GetActiveShadowDistanceM() : -1.0f,
+		*ReadCVar(TEXT("r.VolumetricCloud")), *ReadCVar(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount")),
+		*ReadCVar(TEXT("r.VolumetricFog")), *ReadCVar(TEXT("r.VolumetricFog.GridPixelSize")), *ReadCVar(TEXT("r.VolumetricFog.GridSizeZ")));
+	Log += FString::Printf(TEXT("TexPoolMB=%s MaxAniso=%s LODScale=%s AO=%s Bloom=%s MotionBlur=%s\n"),
+		*ReadCVar(TEXT("r.Streaming.PoolSize")), *ReadCVar(TEXT("r.MaxAnisotropy")),
+		*ReadCVar(TEXT("r.StaticMeshLODDistanceScale")), *ReadCVar(TEXT("r.AmbientOcclusionLevels")),
+		*ReadCVar(TEXT("r.BloomQuality")), *ReadCVar(TEXT("r.DefaultFeature.MotionBlur")));
+	Log += FString::Printf(TEXT("SceneLoadS=%.4f WarmupElapsedS=%.4f CaptureElapsedS=%.4f CapturedFrames=%d\n"),
+		SceneLoadTimeS, WarmupElapsedS, CaptureElapsedS, TelemetryFrames.Num());
+	Log += FString::Printf(TEXT("QPC: Ready=%llu Start=%llu End=%llu\n"), ReadyQpc, StartQpc, EndQpc);
+	return FFileHelper::SaveStringToFile(Log, *FilePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 }
 
 bool UFormulaBenchmarkSubsystem::WriteTelemetryCsv(const FString& FilePath) const
@@ -1103,8 +1242,26 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 	FViewport* Viewport = GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
 	const FIntPoint Size = Viewport ? Viewport->GetSizeXY() : FIntPoint::ZeroValue;
 	const TSharedPtr<SWindow> Window = Viewport ? GEngine->GameViewport->GetWindow() : TSharedPtr<SWindow>();
-	Root->SetStringField(TEXT("presentation"), Window.IsValid() && Window->GetWindowMode() == EWindowMode::WindowedFullscreen
-		? TEXT("FullScreenWindow") : TEXT("Other"));
+	FString PresentationMode = TEXT("Other");
+	if (Window.IsValid())
+	{
+		switch (Window->GetWindowMode())
+		{
+		case EWindowMode::Fullscreen:         PresentationMode = TEXT("ExclusiveFullscreen"); break;
+		case EWindowMode::WindowedFullscreen: PresentationMode = TEXT("FullScreenWindow"); break;
+		case EWindowMode::Windowed:           PresentationMode = TEXT("Windowed"); break;
+		default: break;
+		}
+	}
+	Root->SetStringField(TEXT("presentation"), PresentationMode);
+
+	float EffectiveScreenPct = 100.0f;
+	if (IConsoleVariable* PctCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+	{
+		EffectiveScreenPct = PctCVar->GetFloat();
+	}
+	const int32 InternalRenderW = FMath::RoundToInt(static_cast<float>(Size.X) * EffectiveScreenPct / 100.0f);
+	const int32 InternalRenderH = FMath::RoundToInt(static_cast<float>(Size.Y) * EffectiveScreenPct / 100.0f);
 
 	// CLI & Configuration block
 	TSharedRef<FJsonObject> CfgObj = MakeShared<FJsonObject>();
@@ -1117,6 +1274,8 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 	CfgObj->SetBoolField(TEXT("ablation_coupled"), FFormulaEnumUtils::IsAblationCoupled(Config.Ablation));
 	CfgObj->SetNumberField(TEXT("actual_width"), Size.X);
 	CfgObj->SetNumberField(TEXT("actual_height"), Size.Y);
+	CfgObj->SetNumberField(TEXT("internal_render_width"), InternalRenderW);
+	CfgObj->SetNumberField(TEXT("internal_render_height"), InternalRenderH);
 	CfgObj->SetNumberField(TEXT("width"), Config.Width);
 	CfgObj->SetNumberField(TEXT("height"), Config.Height);
 	CfgObj->SetNumberField(TEXT("warmup_s"), Config.WarmupSeconds);
@@ -1148,13 +1307,28 @@ bool UFormulaBenchmarkSubsystem::WriteRunSummaryJson(const FString& FilePath) co
 	RecordSetting(TEXT("reflection_method"), TEXT("r.ReflectionMethod"), false);
 	RecordSetting(TEXT("lumen_hwrt_enabled"), TEXT("r.Lumen.HardwareRayTracing"), true);
 	RecordSetting(TEXT("volumetric_clouds_enabled"), TEXT("r.VolumetricCloud"), true);
+	RecordSetting(TEXT("volumetric_cloud_ray_samples"), TEXT("r.VolumetricCloud.ViewRaySampleMaxCount"), false);
 	RecordSetting(TEXT("volumetric_fog_enabled"), TEXT("r.VolumetricFog"), true);
+	RecordSetting(TEXT("volumetric_fog_grid_pixel_size"), TEXT("r.VolumetricFog.GridPixelSize"), false);
+	RecordSetting(TEXT("volumetric_fog_grid_size_z"), TEXT("r.VolumetricFog.GridSizeZ"), false);
+	RecordSetting(TEXT("ssr_quality"), TEXT("r.SSR.Quality"), false);
+	RecordSetting(TEXT("csm_max_resolution"), TEXT("r.Shadow.MaxCSMResolution"), false);
+	RecordSetting(TEXT("csm_max_cascades"), TEXT("r.Shadow.CSM.MaxCascades"), false);
 	RecordSetting(TEXT("aa_method"), TEXT("r.AntiAliasingMethod"), false);
+	RecordSetting(TEXT("tsr_r11g11b10"), TEXT("r.TSR.History.R11G11B10"), true);
+	RecordSetting(TEXT("ao_levels"), TEXT("r.AmbientOcclusionLevels"), false);
+	RecordSetting(TEXT("bloom_quality"), TEXT("r.BloomQuality"), false);
+	RecordSetting(TEXT("lod_distance_scale"), TEXT("r.StaticMeshLODDistanceScale"), false);
+	RecordSetting(TEXT("max_anisotropy"), TEXT("r.MaxAnisotropy"), false);
 	RecordSetting(TEXT("streaming_pool_mb"), TEXT("r.Streaming.PoolSize"), false);
 	RecordSetting(TEXT("screen_percentage"), TEXT("r.ScreenPercentage"), false);
 	RecordSetting(TEXT("vsync"), TEXT("r.VSync"), true);
 	RecordSetting(TEXT("fps_cap"), TEXT("t.MaxFPS"), false);
 	RecordSetting(TEXT("dynamic_resolution"), TEXT("r.DynamicRes.OperationMode"), false);
+	if (EnvironmentManager)
+	{
+		RenderObj->SetNumberField(TEXT("shadow_distance_m"), EnvironmentManager->GetActiveShadowDistanceM());
+	}
 	RenderObj->SetStringField(TEXT("primitive_count_semantics"),
 		TEXT("RHI primitives include proxies and are not comparable to Unity triangle counts."));
 	Root->SetObjectField(TEXT("renderer_state"), RenderObj);

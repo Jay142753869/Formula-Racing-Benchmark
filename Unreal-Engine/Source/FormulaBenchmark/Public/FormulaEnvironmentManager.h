@@ -57,6 +57,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "FormulaEnvironment")
 	bool AreTrackLightsOn() const { return ActiveWeatherConfig.bTrackLightsOn; }
 
+	UFUNCTION(BlueprintPure, Category = "FormulaEnvironment")
+	float GetActiveShadowDistanceM() const { return ActiveShadowDistanceM; }
+
 protected:
 	void BuildDefaultWeatherPresets();
 	void UpdateMaterialParameterCollection(const FFormulaWeatherConfig& Config);
@@ -98,4 +101,6 @@ protected:
 	bool bActorsDiscovered = false;
 	bool bTierVolumetricFogEnabled = true;
 	bool bTierVolumetricCloudsEnabled = true;
+	EFormulaQualityTier ActiveQualityTier = EFormulaQualityTier::Balanced;
+	float ActiveShadowDistanceM = 160.0f;
 };

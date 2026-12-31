@@ -87,6 +87,7 @@ protected:
 	bool FinalizeAndWriteOutputs();
 	bool WriteTelemetryCsv(const FString& FilePath) const;
 	bool WriteRunSummaryJson(const FString& FilePath) const;
+	bool WriteRuntimeLog(const FString& FilePath) const;
 
 	void SetCVarInt(const TCHAR* Name, int32 Value);
 	void SetCVarFloat(const TCHAR* Name, float Value);

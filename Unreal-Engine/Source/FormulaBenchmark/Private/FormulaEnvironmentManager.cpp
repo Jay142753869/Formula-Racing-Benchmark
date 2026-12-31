@@ -384,6 +384,11 @@ void AFormulaEnvironmentManager::ApplyWeatherPreset(EFormulaWeatherPreset Preset
 			SkyComp->SetMobility(EComponentMobility::Movable);
 			SkyComp->bRealTimeCapture = true;
 			float EffectiveSkyIntensity = W.SkyIntensityMultiplier;
+			if (ActiveQualityTier == EFormulaQualityTier::Optimized)
+			{
+				// Compensate for disabled Lumen diffuse GI bounce so shadowed car sidepods retain visual legibility
+				EffectiveSkyIntensity *= 1.30f;
+			}
 			if (Preset == EFormulaWeatherPreset::SunsetDusk)
 			{
 				EffectiveSkyIntensity = FMath::Max(EffectiveSkyIntensity * 1.6f, 1.15f);
@@ -474,6 +479,7 @@ void AFormulaEnvironmentManager::ApplyShadowAndFogForTier(
 	bool bEnableVolumetricFog,
 	bool bEnableVolumetricClouds)
 {
+	ActiveQualityTier = Tier;
 	bTierVolumetricFogEnabled = bEnableVolumetricFog;
 	bTierVolumetricCloudsEnabled = bEnableVolumetricClouds;
 
@@ -486,6 +492,7 @@ void AFormulaEnvironmentManager::ApplyShadowAndFogForTier(
 		CsmCascades = 2;
 		break;
 	case EFormulaQualityTier::Balanced:
+	case EFormulaQualityTier::Optimized:
 		ShadowDistM = 160.0f;
 		CsmCascades = 4;
 		break;
@@ -498,6 +505,7 @@ void AFormulaEnvironmentManager::ApplyShadowAndFogForTier(
 		CsmCascades = 4;
 		break;
 	}
+	ActiveShadowDistanceM = ShadowDistM;
 
 	if (SunLight)
 	{

@@ -19,6 +19,7 @@ enum class EFormulaQualityTier : uint8
 {
 	Performance UMETA(DisplayName = "performance"),
 	Balanced    UMETA(DisplayName = "balanced"),
+	Optimized   UMETA(DisplayName = "optimized"),
 	Quality     UMETA(DisplayName = "quality"),
 	Ultra       UMETA(DisplayName = "ultra")
 };
@@ -465,6 +466,7 @@ namespace FFormulaEnumUtils
 		{
 		case EFormulaQualityTier::Performance: return TEXT("performance");
 		case EFormulaQualityTier::Balanced:    return TEXT("balanced");
+		case EFormulaQualityTier::Optimized:   return TEXT("optimized");
 		case EFormulaQualityTier::Quality:     return TEXT("quality");
 		case EFormulaQualityTier::Ultra:       return TEXT("ultra");
 		default:                               return TEXT("balanced");
@@ -475,6 +477,7 @@ namespace FFormulaEnumUtils
 	{
 		const FString Lower = Str.ToLower();
 		if (Lower == TEXT("performance")) return EFormulaQualityTier::Performance;
+		if (Lower == TEXT("optimized"))   return EFormulaQualityTier::Optimized;
 		if (Lower == TEXT("quality"))     return EFormulaQualityTier::Quality;
 		if (Lower == TEXT("ultra"))       return EFormulaQualityTier::Ultra;
 		return EFormulaQualityTier::Balanced;

@@ -62,6 +62,7 @@ void UFormulaMirrorCaptureComponent::GetTierMirrorSettings(EFormulaQualityTier T
 		OutRefreshHz = 20.0f;
 		break;
 	case EFormulaQualityTier::Balanced:
+	case EFormulaQualityTier::Optimized:
 		OutResolutionPx = 384;
 		OutRefreshHz = 30.0f;
 		break;

@@ -43,6 +43,7 @@ namespace FormulaBenchmark.URP
 
         private int m_LastActiveSector = -1;
         private bool m_ProbesExternallyDisabled;
+        private bool m_KeepProbesWarm;
         private bool m_Initialized;
 
         public int ActiveSectorId => m_LastActiveSector;
@@ -113,6 +114,23 @@ namespace FormulaBenchmark.URP
             }
         }
 
+        public void SetKeepProbesWarm(bool warm)
+        {
+            m_KeepProbesWarm = warm;
+            for (int s = 0; s < sectors.Count; s++)
+            {
+                SectorRuntimeGroup g = sectors[s];
+                if (g?.reflectionProbes == null) continue;
+                for (int i = 0; i < g.reflectionProbes.Length; i++)
+                {
+                    if (g.reflectionProbes[i] != null)
+                    {
+                        g.reflectionProbes[i].enabled = !m_ProbesExternallyDisabled && (m_KeepProbesWarm || g.isFullDetail);
+                    }
+                }
+            }
+        }
+
         public void SetProbesExternallyDisabled(bool disabled)
         {
             m_ProbesExternallyDisabled = disabled;
@@ -124,7 +142,7 @@ namespace FormulaBenchmark.URP
                 {
                     if (g.reflectionProbes[i] != null)
                     {
-                        g.reflectionProbes[i].enabled = !disabled && g.isFullDetail;
+                        g.reflectionProbes[i].enabled = !disabled && (m_KeepProbesWarm || g.isFullDetail);
                     }
                 }
             }
@@ -197,7 +215,7 @@ namespace FormulaBenchmark.URP
                     {
                         ReflectionProbe probe = g.reflectionProbes[p];
                         if (probe == null) continue;
-                        probe.enabled = !m_ProbesExternallyDisabled && fullDetail;
+                        probe.enabled = !m_ProbesExternallyDisabled && (m_KeepProbesWarm || fullDetail);
                         probe.importance = aheadDelta == 0 ? 3 : (aheadDelta == 1 ? 2 : 1);
                     }
                 }

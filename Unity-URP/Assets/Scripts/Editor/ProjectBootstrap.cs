@@ -314,7 +314,106 @@ namespace FormulaBenchmark.URP.Editor
             // Fix steering wheel mount (asset_manifest.json: [0, 0.50, 0.54], -14 deg) and left-wheel 180-deg outward mirroring
             SanitizeCarPrefab();
 
+            // Create / update dedicated URP_Optimized pipeline & renderer assets and wire them into FormulaCircuit_URP.unity
+            EnsureOptimizedUrpAssetsAndWireScene();
+
             AssetDatabase.SaveAssets();
+        }
+
+        private static void EnsureOptimizedUrpAssetsAndWireScene()
+        {
+            string optRendererPath = $"{SettingsRoot}/URP_Renderer_Optimized.asset";
+            string optPipelinePath = $"{SettingsRoot}/URP_Optimized.asset";
+
+            if (File.Exists(optPipelinePath)) AssetDatabase.DeleteAsset(optPipelinePath);
+            if (File.Exists(optRendererPath)) AssetDatabase.DeleteAsset(optRendererPath);
+
+            var optCfg = new UrpQualityTierData
+            {
+                tier_id = "optimized",
+                render_path = "ForwardPlus",
+                render_scale = 1.0f,
+                anti_aliasing = "TAA_Balanced",
+                shadow_resolution = 2048,
+                shadow_cascades = 4,
+                shadow_distance_m = 160.0f,
+                ssao = true,
+                ssr = false,
+                clear_coat = true,
+                gpu_resident_drawer = true,
+                lod_bias = 1.0f,
+                mirror_resolution = 384,
+                mirror_refresh_hz = 30
+            };
+
+            var optRenderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            optRenderer.name = "URP_Renderer_Optimized";
+            ResourceReloader.ReloadAllNullIn(optRenderer, UrpPackagePath);
+            EnsurePostProcessDataBound(optRenderer);
+            AssetDatabase.CreateAsset(optRenderer, optRendererPath);
+            ConfigureUniversalRendererData(optRenderer, optCfg);
+
+            // Configure SSAO feature on URP_Renderer_Optimized for half-res Downsample & medium blur
+            if (optRenderer.rendererFeatures != null)
+            {
+                for (int i = 0; i < optRenderer.rendererFeatures.Count; i++)
+                {
+                    ScriptableRendererFeature feat = optRenderer.rendererFeatures[i];
+                    if (feat == null || feat.GetType().Name.IndexOf("AmbientOcclusion", StringComparison.OrdinalIgnoreCase) < 0)
+                        continue;
+                    var featSo = new SerializedObject(feat);
+                    SerializedProperty settingsProp = featSo.FindProperty("m_Settings");
+                    if (settingsProp != null)
+                    {
+                        SerializedProperty ds = settingsProp.FindPropertyRelative("Downsample");
+                        if (ds != null && ds.propertyType == SerializedPropertyType.Boolean) ds.boolValue = true;
+                        SerializedProperty bq = settingsProp.FindPropertyRelative("BlurQuality");
+                        if (bq != null && bq.propertyType == SerializedPropertyType.Enum) bq.enumValueIndex = 1; // Medium
+                    }
+                    featSo.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(feat);
+                }
+            }
+            EditorUtility.SetDirty(optRenderer);
+
+            UniversalRenderPipelineAsset optUrp = UniversalRenderPipelineAsset.Create(optRenderer);
+            optUrp.name = "URP_Optimized";
+            ResourceReloader.ReloadAllNullIn(optUrp, UrpPackagePath);
+            ConfigureUrpPipelineAsset(optUrp, optCfg);
+
+            // Targeted racing optimizations while preserving full visual parity:
+            // - Disable unused _CameraOpaqueTexture full-screen copy pass
+            // - Enable Unity 6 GPU Resident Drawer occlusion culling
+            // - Keep SRP Batcher ON, 2048px 4-cascade 160m Soft Shadows (Medium), Reflection Probes ON, RenderScale=1.0
+            var so = new SerializedObject(optUrp);
+            SetBoolProp(so, "m_RequireOpaqueTexture", false);
+            SetBoolProp(so, "m_GPUResidentDrawerEnableOcclusionCullingInCameras", true);
+            SetBoolProp(so, "m_SupportsLightCookies", false);
+            SetBoolProp(so, "m_SupportsTerrainHoles", false);
+            SetBoolProp(so, "m_MixedLightingSupported", false);
+            SetBoolProp(so, "m_EnableLODCrossFade", false);
+            SetSerializedInt(so, "m_SoftShadowQuality", 1); // Medium PCF
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            AssetDatabase.CreateAsset(optUrp, optPipelinePath);
+            EditorUtility.SetDirty(optUrp);
+            AssetDatabase.SaveAssets();
+
+            // Wire into existing FormulaCircuit_URP.unity without recreating the scene
+            if (File.Exists(MainScenePath))
+            {
+                Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                UrpQualityAndAblationController qualCtrl = UnityEngine.Object.FindFirstObjectByType<UrpQualityAndAblationController>();
+                if (qualCtrl != null)
+                {
+                    qualCtrl.urpOptimizedAsset = optUrp;
+                    qualCtrl.rendererOptimized = optRenderer;
+                    EditorUtility.SetDirty(qualCtrl);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene, MainScenePath);
+                    Debug.Log("[ProjectBootstrap] Wired URP_Optimized & URP_Renderer_Optimized into FormulaCircuit_URP.unity.");
+                }
+            }
         }
 
         private static void BindBrakeBoardTexture(string matPath, string key)

@@ -164,6 +164,25 @@ namespace FormulaBenchmark.URP
             }
         }
 
+        public void SetOptimizedBatching(bool enabled)
+        {
+            useMaterialPropertyBlock = !enabled;
+            if (m_TeamsConfig == null)
+            {
+                m_TeamsConfig = TeamsLiveriesConfigData.LoadDefaultOrFile();
+            }
+            for (int i = 0; i < m_ActiveCars.Count; i++)
+            {
+                FormulaCarController car = m_ActiveCars[i];
+                if (car == null) continue;
+                car.useOptimizedBatching = enabled;
+                TeamLiveryData team = m_TeamsConfig.GetByTeamId(car.TeamId);
+                Material sharedMat = useMaterialPropertyBlock ? null : GetOrCreateTeamMaterial(team);
+                car.ApplyTeamLivery(team, car.CarNumber, sharedMat, useMaterialPropertyBlock);
+                car.RefreshRainLightBatching();
+            }
+        }
+
         public List<Material> CollectAllCarPaintMaterials()
         {
             var result = new List<Material>();

@@ -166473,10 +166473,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   urpPerformanceAsset: {fileID: 11400000, guid: ac6cf2f786cb4e840bd0c04f10cc5a97, type: 2}
   urpBalancedAsset: {fileID: 11400000, guid: a590e3d2a4eb2ba4ebe27171a4b5cb59, type: 2}
+  urpOptimizedAsset: {fileID: 11400000, guid: 60542b1ffc0955c41afa7d109b103abc, type: 2}
   urpQualityAsset: {fileID: 11400000, guid: 6903a809179797545a46346b21c0abb2, type: 2}
   urpUltraAsset: {fileID: 11400000, guid: df4fc7fa23c7b9147b1e01c5a369e9d3, type: 2}
   rendererPerformance: {fileID: 11400000, guid: ba3c20059837c2a49b8cc71ed7de8789, type: 2}
   rendererBalanced: {fileID: 11400000, guid: b222b33dfa00c8244b6ca6f665a5a89d, type: 2}
+  rendererOptimized: {fileID: 11400000, guid: 626659f272abe984bb1164d37d38e99a, type: 2}
   rendererQuality: {fileID: 11400000, guid: 905470a902a00fe4a9ee2f182fedc7a3, type: 2}
   rendererUltra: {fileID: 11400000, guid: ae76d44c6dc59fb47b75a9d3157d50d5, type: 2}
   cameraRigController: {fileID: 470032067}

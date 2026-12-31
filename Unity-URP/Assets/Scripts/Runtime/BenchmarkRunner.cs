@@ -625,6 +625,8 @@ namespace FormulaBenchmark.URP
                         { "height", m_Args.height },
                         { "actual_width", Screen.width },
                         { "actual_height", Screen.height },
+                        { "internal_render_width", Mathf.RoundToInt(Screen.width * ((GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)?.renderScale ?? 1.0f)) },
+                        { "internal_render_height", Mathf.RoundToInt(Screen.height * ((GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)?.renderScale ?? 1.0f)) },
                         { "vsync", QualitySettings.vSyncCount },
                         { "fps_cap", Application.targetFrameRate },
                         { "warmup_s", m_Args.warmupSeconds },
