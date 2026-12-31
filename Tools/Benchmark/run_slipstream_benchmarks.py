@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import ctypes
+import ctypes.wintypes
 import datetime
 import hashlib
 import json
@@ -322,37 +323,60 @@ def check_presentmon_available() -> Tuple[bool, str]:
                 pass
 
 
-def query_proc_vram_mb(pid: int) -> Tuple[Optional[float], Optional[float]]:
-    """Query per-process Dedicated and Shared GPU memory via Windows PerfCounter (no admin required)."""
-    cmd = (
-        f"$ded = (Get-Counter '\\GPU Process Memory(pid_{pid}_*)\\Dedicated Usage' -ErrorAction SilentlyContinue).CounterSamples; "
-        f"$shr = (Get-Counter '\\GPU Process Memory(pid_{pid}_*)\\Shared Usage' -ErrorAction SilentlyContinue).CounterSamples; "
-        f"$d = if ($ded) {{ ($ded | Measure-Object CookedValue -Sum).Sum / 1MB }} else {{ -1 }}; "
-        f"$s = if ($shr) {{ ($shr | Measure-Object CookedValue -Sum).Sum / 1MB }} else {{ -1 }}; "
-        f"Write-Output \"$d,$s\""
-    )
-    try:
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", cmd],
-            capture_output=True,
-            text=True,
-            timeout=2.5,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        if r.returncode == 0 and r.stdout.strip():
-            parts = r.stdout.strip().splitlines()[-1].split(",")
-            if len(parts) == 2:
-                d = _safe_float(parts[0])
-                s = _safe_float(parts[1])
-                return (round(d, 2) if d is not None and d >= 0 else None,
-                        round(s, 2) if s is not None and s >= 0 else None)
-    except Exception:
-        pass
-    return None, None
+def query_proc_vram_pdh_once(pid: int) -> Tuple[Optional[float], Optional[float]]:
+    """Query per-process Dedicated and Shared GPU memory via native Windows pdh.dll (no subprocess, no admin)."""
+    pdh = ctypes.windll.pdh
+    wintypes = ctypes.wintypes
+    PDH_FMT_DOUBLE = 0x00000200
+    PDH_MORE_DATA = 0x800007D2
+
+    class PDH_FMT_COUNTERVALUE(ctypes.Structure):
+        _fields_ = [("CStatus", wintypes.DWORD), ("doubleValue", ctypes.c_double)]
+
+    class PDH_FMT_COUNTERVALUE_ITEM_W(ctypes.Structure):
+        _fields_ = [("szName", wintypes.LPWSTR), ("FmtValue", PDH_FMT_COUNTERVALUE)]
+
+    def _sum_wildcard(counter_path: str) -> Optional[float]:
+        q = wintypes.HANDLE()
+        if pdh.PdhOpenQueryW(None, 0, ctypes.byref(q)) != 0:
+            return None
+        try:
+            c = wintypes.HANDLE()
+            if pdh.PdhAddEnglishCounterW(q, counter_path, 0, ctypes.byref(c)) != 0:
+                return None
+            if pdh.PdhCollectQueryData(q) != 0:
+                return None
+            buf_size = wintypes.DWORD(0)
+            item_count = wintypes.DWORD(0)
+            rc = pdh.PdhGetFormattedCounterArrayW(c, PDH_FMT_DOUBLE, ctypes.byref(buf_size), ctypes.byref(item_count), None)
+            if (rc & 0xFFFFFFFF) != PDH_MORE_DATA or buf_size.value == 0:
+                # Fallback to single counter value
+                val = PDH_FMT_COUNTERVALUE()
+                if pdh.PdhGetFormattedCounterValue(c, PDH_FMT_DOUBLE, None, ctypes.byref(val)) == 0 and val.CStatus == 0:
+                    return round(val.doubleValue / (1024.0 * 1024.0), 2)
+                return None
+            buf = ctypes.create_string_buffer(buf_size.value)
+            rc2 = pdh.PdhGetFormattedCounterArrayW(c, PDH_FMT_DOUBLE, ctypes.byref(buf_size), ctypes.byref(item_count), buf)
+            if rc2 != 0:
+                return None
+            items = ctypes.cast(buf, ctypes.POINTER(PDH_FMT_COUNTERVALUE_ITEM_W))
+            total = 0.0
+            found = False
+            for i in range(item_count.value):
+                if items[i].FmtValue.CStatus == 0:
+                    total += items[i].FmtValue.doubleValue
+                    found = True
+            return round(total / (1024.0 * 1024.0), 2) if found else None
+        finally:
+            pdh.PdhCloseQuery(q)
+
+    ded = _sum_wildcard(rf"\GPU Process Memory(pid_{pid}_*)\Dedicated Usage")
+    shr = _sum_wildcard(rf"\GPU Process Memory(pid_{pid}_*)\Shared Usage")
+    return ded, shr
 
 
 class LiveTelemetrySampler:
-    """1Hz background sampler for nvidia-smi + psutil + Windows per-process GPU Dedicated/Shared VRAM."""
+    """1Hz background sampler for nvidia-smi + psutil + native PDH per-process GPU Dedicated/Shared VRAM."""
 
     COLUMNS = [
         "timestamp_iso",
@@ -384,15 +408,33 @@ class LiveTelemetrySampler:
         self.interval_s = interval_s
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
+        self._vram_thread = threading.Thread(target=self._run_vram_poll, daemon=True)
+        self._vram_lock = threading.Lock()
+        self._latest_vram: Tuple[Optional[float], Optional[float]] = (None, None)
         self.rows: List[Dict[str, Any]] = []
         self._cpu_count = max(1, psutil.cpu_count(logical=True) or 1)
 
     def start(self) -> None:
         self._thread.start()
+        self._vram_thread.start()
 
     def stop(self) -> None:
         self._stop.set()
         self._thread.join(timeout=10.0)
+        self._vram_thread.join(timeout=6.0)
+
+    def _run_vram_poll(self) -> None:
+        # Wait briefly for D3D12 device initialization before first PDH query
+        self._stop.wait(timeout=3.0)
+        while not self._stop.is_set():
+            try:
+                ded, shr = query_proc_vram_pdh_once(self.pid)
+                if ded is not None or shr is not None:
+                    with self._vram_lock:
+                        self._latest_vram = (ded, shr)
+            except Exception:
+                pass
+            self._stop.wait(timeout=2.0)
 
     def _run(self) -> None:
         self.output_csv.parent.mkdir(parents=True, exist_ok=True)
@@ -406,7 +448,6 @@ class LiveTelemetrySampler:
 
         t0 = time.monotonic()
         next_tick = t0
-        sample_idx = 0
 
         with self.output_csv.open("w", newline="", encoding="utf-8") as fp:
             writer = csv.DictWriter(fp, fieldnames=self.COLUMNS)
@@ -436,11 +477,8 @@ class LiveTelemetrySampler:
                     except psutil.Error:
                         proc_alive = 0
 
-                # Sample per-process Dedicated & Shared VRAM every 2s to keep overhead negligible
-                proc_vram_ded, proc_vram_shr = (None, None)
-                if proc_alive == 1 and (sample_idx % 2 == 0):
-                    proc_vram_ded, proc_vram_shr = query_proc_vram_mb(self.pid)
-                sample_idx += 1
+                with self._vram_lock:
+                    proc_vram_ded, proc_vram_shr = self._latest_vram if proc_alive == 1 else (None, None)
 
                 row = {
                     "timestamp_iso": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
@@ -748,10 +786,11 @@ def trim_and_summarize_telemetry(
     }
 
 
-def check_gpu_clean(max_idle_vram_mb: float, max_idle_gpu_util: float = 35.0) -> Tuple[bool, Dict[str, Any]]:
+def check_gpu_clean(max_idle_vram_mb: float, max_idle_power_w: float = 35.0) -> Tuple[bool, Dict[str, Any]]:
     snap = query_nvidia_smi(0)
     used = snap.get("vram_used_mb") or 0.0
     util = snap.get("gpu_util_pct") or 0.0
+    pwr = snap.get("gpu_power_w") or 0.0
     # Detect heavy non-dwm GPU consumers (>1024 MB Dedicated VRAM) via Windows PerfCounter
     heavy_procs = []
     try:
@@ -775,10 +814,11 @@ def check_gpu_clean(max_idle_vram_mb: float, max_idle_gpu_util: float = 35.0) ->
                     heavy_procs.append(line.strip())
     except Exception:
         pass
-    clean = (used <= max_idle_vram_mb) and (util <= max_idle_gpu_util) and (len(heavy_procs) == 0)
+    clean = (used <= max_idle_vram_mb) and (pwr <= max_idle_power_w) and (len(heavy_procs) == 0)
     return clean, {
         "idle_vram_mb": used,
         "idle_gpu_util_pct": util,
+        "idle_gpu_power_w": pwr,
         "gpu_temp_c": snap.get("gpu_temp_c"),
         "heavy_vram_procs": heavy_procs,
     }
@@ -921,6 +961,13 @@ def execute_single_run(
 
     if exit_code != 0:
         raise RuntimeError(f"Engine exited with non-zero code {exit_code}")
+
+    # Post-run contamination check: verify no external CUDA/GPU hog appeared during the run
+    time.sleep(2.0)
+    post_clean, post_info = check_gpu_clean(3600.0, 45.0)
+    if not post_clean:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise RuntimeError(f"Post-run GPU contamination detected (run discarded without COMPLETE): {post_info}")
 
     summary_path = run_dir / "run_summary.json"
     frames_path = run_dir / "engine_frames.csv"
