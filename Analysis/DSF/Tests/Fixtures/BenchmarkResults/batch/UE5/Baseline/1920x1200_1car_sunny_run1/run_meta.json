@@ -1,0 +1,15 @@
+{
+ "run_id": "fx_ue5_b_r1",
+ "engine": "UnrealEngine5",
+ "profile": "Baseline",
+ "case_id": "1920x1200_1car_sunny_noon",
+ "repeat": 1,
+ "actual_resolution": "1920x1200",
+ "internal_render_resolution": "1920x1200",
+ "exit_code": 0,
+ "frame_generation_enabled": false,
+ "upscaling_enabled": false,
+ "exe_path": "D:/fixture/FormulaBenchmark-Win64-Shipping.exe",
+ "start_qpc": 1000,
+ "end_qpc": 1000000000
+}

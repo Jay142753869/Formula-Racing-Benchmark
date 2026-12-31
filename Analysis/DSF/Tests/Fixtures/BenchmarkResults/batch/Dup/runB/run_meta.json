@@ -1,0 +1,15 @@
+{
+ "run_id": "fx_dup_b",
+ "engine": "UnrealEngine5",
+ "profile": "Baseline",
+ "case_id": "2560x1600_1car_sunny_noon",
+ "repeat": 2,
+ "actual_resolution": "2560x1600",
+ "internal_render_resolution": "2560x1600",
+ "exit_code": 0,
+ "frame_generation_enabled": false,
+ "upscaling_enabled": false,
+ "exe_path": "D:/fixture/FormulaBenchmark-Win64-Shipping.exe",
+ "start_qpc": 1000,
+ "end_qpc": 1000000000
+}

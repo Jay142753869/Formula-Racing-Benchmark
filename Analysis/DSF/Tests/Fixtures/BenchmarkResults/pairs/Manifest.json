@@ -1,0 +1,9 @@
+{
+ "results_root": "fixture",
+ "planned_matrix": [
+  {
+   "case_id": "x"
+  }
+ ],
+ "runs": []
+}

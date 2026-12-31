@@ -1,0 +1,14 @@
+test_bad (__main__.Check) ... ok
+test_duration (__main__.Check) ... ok
+test_effective_time (__main__.Check) ... ok
+test_explicit_ms_clock (__main__.Check) ... ok
+test_isolated_pipeline (__main__.Check) ... ok
+test_mixed (__main__.Check) ... ok
+test_pid (__main__.Check) ... ok
+test_sd (__main__.Check) ... ok
+test_tail (__main__.Check) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.232s
+
+OK

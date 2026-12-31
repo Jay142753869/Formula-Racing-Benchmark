@@ -1,0 +1,1114 @@
+{
+  "files": 276,
+  "archived": 123,
+  "mismatches": [],
+  "python_parse": {
+    "Tools/Analysis/analyze_benchmarks.py": "parsed",
+    "Tools/Analysis/tests/test_analysis_pipeline.py": "parsed",
+    "Tools/AssetGenerator/generate_circuit.py": "parsed",
+    "Tools/AssetGenerator/generate_formula_car.py": "parsed",
+    "Tools/AssetGenerator/generate_textures.py": "parsed",
+    "Tools/AssetGenerator/mesh_io.py": "parsed",
+    "Tools/Benchmark/telemetry_sidecar.py": "parsed",
+    "Tools/Capture/compose_comparisons.py": "parsed",
+    "Unreal-Engine/Content/Python/setup_ue5_project.py": "parsed"
+  },
+  "indicators": {
+    "fallback": {
+      "Build-All.ps1": [
+        73,
+        74
+      ],
+      "Setup-Project.ps1": [
+        69,
+        70
+      ],
+      "Tools/Analysis/analyze_benchmarks.py": [
+        288,
+        779
+      ],
+      "Tools/AssetGenerator/mesh_io.py": [
+        239,
+        244
+      ],
+      "Tools/Build/Find-Toolchains.ps1": [
+        468,
+        470,
+        476,
+        761,
+        789,
+        878,
+        879
+      ],
+      "Tools/Capture/compose_comparisons.py": [
+        84
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs": [
+        99,
+        112,
+        113
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/CircuitDataModels.cs": [
+        379,
+        380,
+        933,
+        936,
+        940,
+        1277,
+        1284,
+        1287,
+        1291,
+        1294,
+        1297,
+        1301,
+        1304,
+        1307,
+        1315,
+        1318,
+        1324,
+        1325,
+        1326,
+        1329,
+        1332,
+        1338,
+        1339,
+        1340,
+        1344,
+        1347,
+        1358,
+        1361,
+        1371
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs": [
+        235,
+        236,
+        239,
+        250,
+        263,
+        264,
+        265,
+        266,
+        272
+      ],
+      "Unity-HDRP/Assets/Shaders/FormulaAsphaltHDRP.shader": [
+        30,
+        31,
+        389
+      ],
+      "Unity-URP/Assets/Scripts/Editor/ProjectBootstrap.cs": [
+        268,
+        281,
+        724,
+        736,
+        843,
+        845,
+        1102,
+        1105,
+        1106,
+        1107,
+        1108,
+        1109,
+        1110,
+        1111,
+        1311,
+        1316,
+        1319,
+        1320
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs": [
+        609
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/CircuitDataModels.cs": [
+        63,
+        69,
+        72,
+        78,
+        81,
+        87,
+        90,
+        104,
+        107,
+        116,
+        119,
+        133,
+        136,
+        146,
+        920,
+        986
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/RaceGridManager.cs": [
+        248,
+        269,
+        272,
+        274,
+        298,
+        299,
+        300,
+        301,
+        307
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/TrackSpline.cs": [
+        87,
+        88,
+        94,
+        97,
+        214,
+        217,
+        221
+      ],
+      "Unity-URP/Assets/Shaders/FormulaAsphaltURP.shader": [
+        584
+      ],
+      "Unity-URP/Assets/Shaders/FormulaCarPaintURP.shader": [
+        533
+      ],
+      "Unity-URP/Assets/Shaders/FormulaCarbonURP.shader": [
+        528
+      ],
+      "Unreal-Engine/Content/Python/setup_ue5_project.py": [
+        27,
+        30,
+        947,
+        984,
+        986,
+        1013,
+        1014,
+        1038,
+        1090,
+        1178,
+        1181,
+        1352
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp": [
+        440,
+        446,
+        590
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCameraRig.cpp": [
+        257,
+        258,
+        291
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaEnvironmentManager.cpp": [
+        321
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp": [
+        59,
+        67,
+        109,
+        118
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaTrackManager.cpp": [
+        60,
+        62,
+        70,
+        71,
+        240,
+        241,
+        259,
+        261,
+        272
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h": [
+        83
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCameraRig.h": [
+        93,
+        94
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h": [
+        80
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaTrackManager.h": [
+        68
+      ]
+    },
+    "synthetic": {
+      "Tools/Analysis/tests/test_analysis_pipeline.py": [
+        6,
+        231,
+        314
+      ],
+      "Tools/AssetGenerator/generate_textures.py": [
+        852
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/BenchmarkRunner.cs": [
+        198,
+        201
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": [
+        7,
+        46,
+        113
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": [
+        8
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp": [
+        778,
+        781,
+        839,
+        842
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h": [
+        74,
+        130
+      ]
+    },
+    "random": {
+      "Tools/Analysis/tests/test_analysis_pipeline.py": [
+        250
+      ],
+      "Tools/AssetGenerator/generate_circuit.py": [
+        867,
+        931,
+        1032,
+        1143,
+        1164
+      ],
+      "Tools/AssetGenerator/generate_textures.py": [
+        32,
+        34,
+        57,
+        73,
+        79,
+        272,
+        278,
+        336,
+        398,
+        406,
+        467,
+        506,
+        512,
+        541,
+        545,
+        571,
+        603,
+        665,
+        726,
+        888,
+        998,
+        1030
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/BenchmarkRunner.cs": [
+        141
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": [
+        32
+      ],
+      "Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs": [
+        64
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs": [
+        304
+      ],
+      "Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": [
+        67
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp": [
+        257
+      ]
+    },
+    "placeholder": {
+      "Tools/Capture/compose_comparisons.py": [
+        147,
+        264,
+        265
+      ]
+    },
+    "simulate": {
+      "Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": [
+        13,
+        18,
+        19,
+        20,
+        21,
+        33,
+        58
+      ],
+      "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h": [
+        14
+      ]
+    },
+    "estimate": {
+      "Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs": [
+        613
+      ]
+    }
+  },
+  "assets": {
+    "SharedAssets/Cars/formula_car_body_lod0.obj": {
+      "obj": [
+        25718,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        25718,
+        []
+      ],
+      "target": [
+        18000,
+        35000
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.obj": {
+      "obj": [
+        9238,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        9238,
+        []
+      ],
+      "target": [
+        6500,
+        13000
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.obj": {
+      "obj": [
+        3898,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3898,
+        []
+      ],
+      "target": [
+        1800,
+        4500
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_steering_wheel.obj": {
+      "obj": [
+        644,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        644,
+        []
+      ]
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.obj": {
+      "obj": [
+        3304,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3304,
+        []
+      ],
+      "target": [
+        2200,
+        4500
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.obj": {
+      "obj": [
+        1284,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        1284,
+        []
+      ],
+      "target": [
+        800,
+        1600
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.obj": {
+      "obj": [
+        496,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        496,
+        []
+      ],
+      "target": [
+        250,
+        600
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.obj": {
+      "obj": [
+        3304,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3304,
+        []
+      ],
+      "target": [
+        2200,
+        4500
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.obj": {
+      "obj": [
+        1284,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        1284,
+        []
+      ],
+      "target": [
+        800,
+        1600
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.obj": {
+      "obj": [
+        496,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        496,
+        []
+      ],
+      "target": [
+        250,
+        600
+      ],
+      "in_range": true
+    },
+    "SharedAssets/Environment/prop_billboard.obj": {
+      "obj": [
+        50,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        50,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_brake_board_100.obj": {
+      "obj": [
+        38,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        38,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_brake_board_150.obj": {
+      "obj": [
+        38,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        38,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_brake_board_50.obj": {
+      "obj": [
+        38,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        38,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_floodlight_tower.obj": {
+      "obj": [
+        420,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        420,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_gantry_bridge.obj": {
+      "obj": [
+        280,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        280,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_grandstand.obj": {
+      "obj": [
+        444,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        444,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_pit_building.obj": {
+      "obj": [
+        308,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        308,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod0.obj": {
+      "obj": [
+        408,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        408,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod1.obj": {
+      "obj": [
+        100,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        100,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod2.obj": {
+      "obj": [
+        12,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        12,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod0.obj": {
+      "obj": [
+        824,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        824,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod1.obj": {
+      "obj": [
+        192,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        192,
+        []
+      ]
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod2.obj": {
+      "obj": [
+        12,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        12,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s0.obj": {
+      "obj": [
+        11188,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        11188,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s1.obj": {
+      "obj": [
+        3080,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        3080,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s2.obj": {
+      "obj": [
+        4900,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        4900,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s3.obj": {
+      "obj": [
+        3780,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        3780,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s4.obj": {
+      "obj": [
+        4200,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        4200,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_asphalt_s5.obj": {
+      "obj": [
+        6020,
+        [
+          6
+        ]
+      ],
+      "glb": [
+        6020,
+        [
+          "VEC4"
+        ]
+      ],
+      "alpha_min_max": [
+        0.0,
+        1.0
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s0.obj": {
+      "obj": [
+        5444,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        5444,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s1.obj": {
+      "obj": [
+        1768,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        1768,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s2.obj": {
+      "obj": [
+        2100,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        2100,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s3.obj": {
+      "obj": [
+        1620,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        1620,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s4.obj": {
+      "obj": [
+        3024,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3024,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_barriers_s5.obj": {
+      "obj": [
+        3442,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3442,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_distant_terrain.obj": {
+      "obj": [
+        32258,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        32258,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s0.obj": {
+      "obj": [
+        5440,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        5440,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s1.obj": {
+      "obj": [
+        1760,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        1760,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s2.obj": {
+      "obj": [
+        2800,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        2800,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s3.obj": {
+      "obj": [
+        2160,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        2160,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s4.obj": {
+      "obj": [
+        2400,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        2400,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_kerbs_s5.obj": {
+      "obj": [
+        3440,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3440,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s0.obj": {
+      "obj": [
+        12240,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        12240,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s1.obj": {
+      "obj": [
+        3960,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        3960,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s2.obj": {
+      "obj": [
+        6300,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        6300,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s3.obj": {
+      "obj": [
+        4860,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        4860,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s4.obj": {
+      "obj": [
+        5400,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        5400,
+        []
+      ]
+    },
+    "SharedAssets/Tracks/track_runoff_s5.obj": {
+      "obj": [
+        7740,
+        [
+          3
+        ]
+      ],
+      "glb": [
+        7740,
+        []
+      ]
+    }
+  },
+  "fov": {
+    "tcam_16_10": [
+      70.66,
+      70.92955
+    ],
+    "tcam_16_9": [
+      76.27,
+      76.72447
+    ],
+    "cockpit_16_10": [
+      77.77,
+      78.37664
+    ],
+    "cockpit_16_9": [
+      83.62,
+      84.34202
+    ],
+    "chase_16_10": [
+      75.45,
+      75.93497
+    ],
+    "chase_16_9": [
+      81.23,
+      81.85582
+    ],
+    "trackside_16_10": [
+      43.47,
+      43.49657
+    ],
+    "trackside_16_9": [
+      47.76,
+      47.81061
+    ],
+    "showcase_16_10": [
+      57.53,
+      57.70286
+    ],
+    "showcase_16_9": [
+      62.66,
+      62.94477
+    ]
+  },
+  "results": [],
+  "matrix": {
+    "core_cells_per_engine": 12,
+    "core_runs_per_engine": 28,
+    "ablation_cells": {
+      "unity_urp": 6,
+      "unity_hdrp": 8,
+      "ue5": 8
+    },
+    "budget_cells": []
+  },
+  "tier_workloads": {
+    "balanced": [
+      "EXP_A_BASE_1CAR",
+      "EXP_A_BASE_22CAR",
+      "EXP_B_BAL_SUNSET",
+      "EXP_SCALE_5CAR",
+      "EXP_SCALE_10CAR",
+      "EXP_RES_2560_1CAR",
+      "EXP_RES_2560_22CAR",
+      "EXP_CPU_SIM_22CAR"
+    ],
+    "performance": [
+      "EXP_B_PERF_1CAR"
+    ],
+    "quality": [
+      "EXP_B_QUAL_22CAR_WET",
+      "EXP_B_QUAL_22CAR_NIGHT"
+    ],
+    "ultra": [
+      "EXP_D_ULTRA_WET"
+    ]
+  },
+  "weight_sum": 100,
+  "track": {
+    "declared_m": 2250.0,
+    "straight_m": 678.0,
+    "polyline_closed_m": 2250.428287626361,
+    "samples": 1125,
+    "sectors": 6,
+    "slots": 22,
+    "widths_m": [
+      13.0
+    ],
+    "speed_range_kmh": [
+      80.0,
+      320.0
+    ],
+    "ordered": true,
+    "props": {
+      "pit_buildings": 3,
+      "grandstands": 7,
+      "gantries": 4,
+      "floodlights": 34,
+      "trees": 242,
+      "brake_boards": 9,
+      "billboards": 24,
+      "reflection_probes": 18
+    },
+    "missing_references": [],
+    "missing_glb_twins": []
+  }
+}

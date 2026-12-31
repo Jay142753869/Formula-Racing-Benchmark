@@ -11,9 +11,21 @@
 
 ---
 
-## 接手后的开发状态
+## Phase 0 最终结论（已归档 · 2026-12-31）
 
-三端工程源码、共享资源和采集脚本已入库。本机尚未完成 Unity 与 UE5 构建，保留的报表和对比图仅为未测试占位。镜面基线、车辆回放、排除规则与复算方法见[采集与复算说明](Docs/08_Automation_Report.md)。
+已完成 **52 轮 / 20 组** 目标机实测（`Lenovo Legion Y7000P IRX9` / `i7-14700HX` / `RTX 4070 Laptop 8GB` / `16GB DDR5`），全部通过 DSF 12 项完整性检查（0 异常），并正式拍板引擎选型：
+
+- **最终选型**：**Unreal Engine 5.6.1**（锁定实测通过的 **`UE5 Optimized`** 传统延迟管线：关闭 Nanite / VSM / Lumen，保留全分辨率 SSR 湿地倒影、预算步进体积云、RealTime SkyLight 与 2048px 4 级联 CSM）。
+- **核心性能结果（22 车同屏，T-Cam）**：
+  - `UE5 Optimized`：1920×1200 晴天 **174.7 FPS**（湿地 **167.3 FPS**）、2560×1600 晴天 **102.8 FPS**，进程专用显存仅 **0.88–1.12 GB**（整卡 **2.7–3.0 GB**）。
+  - `URP Optimized`（对比基线）：1920×1200 晴天 **344.9 FPS**、2560×1600 晴天 **310.1 FPS**，但 6000.0 URP 缺少原生 SSR 与体积云，实机湿地/黄昏画面氛围明显弱于 `UE5 Optimized`。
+- **选型理由**：产品定位为对标 **EA F1** 的高沉浸拟真向 Simcade 赛车游戏，强调真实赛道风景、黄昏/雨战氛围、F1 直播级 HUD/MFD 与轮胎衰减进站策略。`UE5 Optimized` 在本机已验证兼顾写实氛围与高帧率，因此正式采用 UE5 并清理本地 Unity 工程（Unity 源码仍完整保留于 Git 历史提交 `24792bb` 中）。
+
+### 归档资料索引
+- **DSF 性能与磁盘离线报告**：[Analysis/DSF/Report.html](Analysis/DSF/Report.html) ｜ [Analysis/DSF/CODEX_BRIEFING.md](Analysis/DSF/CODEX_BRIEFING.md) ｜ [Analysis/DSF/Results/Disk_Analysis.md](Analysis/DSF/Results/Disk_Analysis.md)
+- **UE5 实测汇总与截图**：[BenchmarkResults/SUMMARY.md](BenchmarkResults/SUMMARY.md) ｜ [BenchmarkResults/Screenshots/UE5/](BenchmarkResults/Screenshots/UE5/)
+- **技术调研与开源清单**：[Research/DSF/00_Executive_Summary.md](Research/DSF/00_Executive_Summary.md) ｜ [Analysis/DSF/Research/UE5.md](Analysis/DSF/Research/UE5.md) ｜ [Research/DSF_UE5_OpenSource_Prompt.md](Research/DSF_UE5_OpenSource_Prompt.md)
+- **游戏核心策划案（GDD）**：[Docs/GDD/策划.txt](Docs/GDD/策划.txt) ｜ [Docs/GDD/code_artifact.md](Docs/GDD/code_artifact.md)
 
 ## 目录结构
 

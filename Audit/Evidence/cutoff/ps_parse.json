@@ -1,0 +1,33 @@
+{
+  "version": "5.1.26100.10248",
+  "scripts": [
+    {
+      "file": "Build-All.ps1",
+      "errors": []
+    },
+    {
+      "file": "Check-Environment.ps1",
+      "errors": []
+    },
+    {
+      "file": "Generate-Assets.ps1",
+      "errors": []
+    },
+    {
+      "file": "Generate-Report.ps1",
+      "errors": []
+    },
+    {
+      "file": "Run-Benchmarks.ps1",
+      "errors": []
+    },
+    {
+      "file": "Setup-Project.ps1",
+      "errors": []
+    },
+    {
+      "file": "Tools/Build/Find-Toolchains.ps1",
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+test_complete_required (test_analysis.DiscoveryAndAggregationTests.test_complete_required) ... ok
+test_group_aggregation_mean_std (test_analysis.DiscoveryAndAggregationTests.test_group_aggregation_mean_std) ... ok
+test_self_contained_manifest_plus_complete (test_analysis.DiscoveryAndAggregationTests.test_self_contained_manifest_plus_complete) ... ok
+test_constant_10ms_is_100fps (test_analysis.FrameMetricsTests.test_constant_10ms_is_100fps) ... ok
+test_constant_20ms_is_50fps (test_analysis.FrameMetricsTests.test_constant_20ms_is_50fps) ... ok
+test_empty_file (test_analysis.FrameMetricsTests.test_empty_file) ... ok
+test_invalid_values_filtered (test_analysis.FrameMetricsTests.test_invalid_values_filtered) ... ok
+test_long_frames_series (test_analysis.FrameMetricsTests.test_long_frames_series) ... ok
+test_missing_field (test_analysis.FrameMetricsTests.test_missing_field) ... ok
+test_unit_declared_in_manifest (test_analysis.FrameMetricsTests.test_unit_declared_in_manifest) ... ok
+test_unit_inferred_flagged (test_analysis.FrameMetricsTests.test_unit_inferred_flagged) ... ok
+test_unit_microseconds_conversion (test_analysis.FrameMetricsTests.test_unit_microseconds_conversion) ... ok
+test_unit_seconds_conversion (test_analysis.FrameMetricsTests.test_unit_seconds_conversion) ... ok
+test_validation_empty (test_analysis.ValidationTests.test_validation_empty) ... ok
+test_validation_flags_verifiable_anomalies (test_analysis.ValidationTests.test_validation_flags_verifiable_anomalies) ... ok
+test_weather_variants_and_paired_resolutions_not_flagged (test_analysis.ValidationTests.test_weather_variants_and_paired_resolutions_not_flagged) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.092s
+
+OK

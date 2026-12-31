@@ -1,0 +1,14 @@
+{
+  "status": "COMPLETE",
+  "run_id": "c6510428e80e4dc4999ccb1c81aed052",
+  "completed_utc": "2026-12-31T10:53:08Z",
+  "run_meta_sha256": "30b0b2f980c37d7e77b87848bb6e65814fa1890f5eb3b379966723a2ecf8d1da",
+  "verified_files": [
+    "engine_frames.csv",
+    "run_meta.json",
+    "run_summary.json",
+    "system_telemetry.csv",
+    "system_telemetry_window.csv",
+    "ue5_runtime.log"
+  ]
+}

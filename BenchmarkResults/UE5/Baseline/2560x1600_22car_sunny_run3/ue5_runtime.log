@@ -1,0 +1,13 @@
+[FormulaBenchmark UE5 Shipping Runtime Log]
+TimestampUTC: 2026-12-31T10:26:06.738Z
+EngineVersion: 5.6.1-44394996+++UE5+Release-5.6
+RHI: D3D12 | GPU: NVIDIA GeForce RTX 4070 Laptop GPU | PID: 43424
+CommandLine:  -EnableHighDPIAwareness -ResX=2560 -ResY=1600 -nosound -dpcvars=r.Lumen.HardwareRayTracing=0 --scenario grid_22 --weather sunny_noon --cars 22 --camera tcam --quality quality --ablation none --width 2560 --height 1600 --warmup 30 --duration 60 --seed 20260101 --cpu-sim-load 0 --capture-shots 0 --output-dir D:\f1\BenchmarkResults\UE5\Baseline\2560x1600_22car_sunny_run3
+Scenario=grid_22 Weather=sunny_noon Cars=22 Camera=tcam Quality=quality Ablation=none
+RequestedRes=2560x1600 ActualViewport=2560x1600 Presentation=FullScreenWindow ScreenPercentage=100
+VSync=0 MaxFPS=0 DynRes=0 AA=4 TSR_R11G11B10=0
+Nanite=1 VSM=1 LumenGI=1 ReflMethod=1 SSR_Q=2 HWRT=0
+CSM_Res=4096 CSM_Cascades=4 ShadowDistM=240.0 VolCloud=1 VolCloudSamples=768 VolFog=1 VolFogGrid=8x128
+TexPoolMB=2400 MaxAniso=8 LODScale=1 AO=3 Bloom=5 MotionBlur=0
+SceneLoadS=0.0662 WarmupElapsedS=30.0115 CaptureElapsedS=60.0114 CapturedFrames=3433
+QPC: Ready=1692694849501 Start=1692995145890 End=1693595259442

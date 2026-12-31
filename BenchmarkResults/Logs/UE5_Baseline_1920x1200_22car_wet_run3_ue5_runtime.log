@@ -1,0 +1,13 @@
+[FormulaBenchmark UE5 Shipping Runtime Log]
+TimestampUTC: 2026-12-31T10:31:47.739Z
+EngineVersion: 5.6.1-44394996+++UE5+Release-5.6
+RHI: D3D12 | GPU: NVIDIA GeForce RTX 4070 Laptop GPU | PID: 44504
+CommandLine:  -EnableHighDPIAwareness -ResX=1920 -ResY=1200 -nosound -dpcvars=r.Lumen.HardwareRayTracing=0 --scenario grid_22 --weather overcast_wet --cars 22 --camera tcam --quality quality --ablation none --width 1920 --height 1200 --warmup 30 --duration 60 --seed 20260101 --cpu-sim-load 0 --capture-shots 0 --output-dir D:\f1\BenchmarkResults\UE5\Baseline\1920x1200_22car_wet_run3
+Scenario=grid_22 Weather=overcast_wet Cars=22 Camera=tcam Quality=quality Ablation=none
+RequestedRes=1920x1200 ActualViewport=1920x1200 Presentation=ExclusiveFullscreen ScreenPercentage=100
+VSync=0 MaxFPS=0 DynRes=0 AA=4 TSR_R11G11B10=0
+Nanite=1 VSM=1 LumenGI=1 ReflMethod=1 SSR_Q=2 HWRT=0
+CSM_Res=4096 CSM_Cascades=4 ShadowDistM=240.0 VolCloud=1 VolCloudSamples=768 VolFog=1 VolFogGrid=8x128
+TexPoolMB=2400 MaxAniso=8 LODScale=1 AO=3 Bloom=5 MotionBlur=0
+SceneLoadS=0.0650 WarmupElapsedS=30.0091 CaptureElapsedS=60.0033 CapturedFrames=4723
+QPC: Ready=1696104981851 Start=1696405177407 End=1697005210848

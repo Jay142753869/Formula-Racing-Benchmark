@@ -1,0 +1,16 @@
+{
+ "engine": "UnrealEngine5",
+ "config": {
+  "scenario": "grid_22",
+  "weather": "overcast_wet",
+  "cars": 22,
+  "quality": "quality",
+  "actual_width": 1920,
+  "actual_height": 1200,
+  "internal_render_width": 1920,
+  "internal_render_height": 1200,
+  "capture_shots": false
+ },
+ "start_qpc": 1000,
+ "end_qpc": 1000000000
+}

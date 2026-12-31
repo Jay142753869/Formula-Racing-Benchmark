@@ -1,0 +1,2044 @@
+{
+  "start_utc": "2026-12-30T07:00:06.241865+00:00",
+  "root": "D:\\f1\\Formula-Racing-Benchmark",
+  "head": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b\n",
+    "stderr": ""
+  },
+  "history": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b 2026-12-30T14:37:54+08:00 feat(phase0-2): establish environment audit, technical research, and unified cross-engine contracts\n",
+    "stderr": ""
+  },
+  "status": {
+    "exit": 0,
+    "stdout": "# branch.oid 23f71ad4b186bf68c358a476e5165d045cfcf43b\n# branch.head main\n? Build-All.ps1\n? Check-Environment.ps1\n? Generate-Assets.ps1\n? Generate-Report.ps1\n? Results/Logs/environment_snapshot.json\n? Run-Benchmarks.ps1\n? Setup-Project.ps1\n? SharedAssets/Cars/formula_car_body_lod0.glb\n? SharedAssets/Cars/formula_car_body_lod0.mtl\n? SharedAssets/Cars/formula_car_body_lod0.obj\n? SharedAssets/Cars/formula_car_body_lod1.glb\n? SharedAssets/Cars/formula_car_body_lod1.mtl\n? SharedAssets/Cars/formula_car_body_lod1.obj\n? SharedAssets/Cars/formula_car_body_lod2.glb\n? SharedAssets/Cars/formula_car_body_lod2.mtl\n? SharedAssets/Cars/formula_car_body_lod2.obj\n? SharedAssets/Cars/formula_steering_wheel.glb\n? SharedAssets/Cars/formula_steering_wheel.mtl\n? SharedAssets/Cars/formula_steering_wheel.obj\n? SharedAssets/Cars/formula_wheel_front_lod0.glb\n? SharedAssets/Cars/formula_wheel_front_lod0.mtl\n? SharedAssets/Cars/formula_wheel_front_lod0.obj\n? SharedAssets/Cars/formula_wheel_front_lod1.glb\n? SharedAssets/Cars/formula_wheel_front_lod1.mtl\n? SharedAssets/Cars/formula_wheel_front_lod1.obj\n? SharedAssets/Cars/formula_wheel_front_lod2.glb\n? SharedAssets/Cars/formula_wheel_front_lod2.mtl\n? SharedAssets/Cars/formula_wheel_front_lod2.obj\n? SharedAssets/Cars/formula_wheel_rear_lod0.glb\n? SharedAssets/Cars/formula_wheel_rear_lod0.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod0.obj\n? SharedAssets/Cars/formula_wheel_rear_lod1.glb\n? SharedAssets/Cars/formula_wheel_rear_lod1.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod1.obj\n? SharedAssets/Cars/formula_wheel_rear_lod2.glb\n? SharedAssets/Cars/formula_wheel_rear_lod2.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod2.obj\n? SharedAssets/Environment/prop_billboard.glb\n? SharedAssets/Environment/prop_billboard.mtl\n? SharedAssets/Environment/prop_billboard.obj\n? SharedAssets/Environment/prop_brake_board_100.glb\n? SharedAssets/Environment/prop_brake_board_100.mtl\n? SharedAssets/Environment/prop_brake_board_100.obj\n? SharedAssets/Environment/prop_brake_board_150.glb\n? SharedAssets/Environment/prop_brake_board_150.mtl\n? SharedAssets/Environment/prop_brake_board_150.obj\n? SharedAssets/Environment/prop_brake_board_50.glb\n? SharedAssets/Environment/prop_brake_board_50.mtl\n? SharedAssets/Environment/prop_brake_board_50.obj\n? SharedAssets/Environment/prop_floodlight_tower.glb\n? SharedAssets/Environment/prop_floodlight_tower.mtl\n? SharedAssets/Environment/prop_floodlight_tower.obj\n? SharedAssets/Environment/prop_gantry_bridge.glb\n? SharedAssets/Environment/prop_gantry_bridge.mtl\n? SharedAssets/Environment/prop_gantry_bridge.obj\n? SharedAssets/Environment/prop_grandstand.glb\n? SharedAssets/Environment/prop_grandstand.mtl\n? SharedAssets/Environment/prop_grandstand.obj\n? SharedAssets/Environment/prop_pit_building.glb\n? SharedAssets/Environment/prop_pit_building.mtl\n? SharedAssets/Environment/prop_pit_building.obj\n? SharedAssets/Environment/prop_tree_conifer_lod0.glb\n? SharedAssets/Environment/prop_tree_conifer_lod0.mtl\n? SharedAssets/Environment/prop_tree_conifer_lod0.obj\n? SharedAssets/Environment/prop_tree_conifer_lod1.glb\n? SharedAssets/Environment/prop_tree_conifer_lod1.mtl\n? SharedAssets/Environment/prop_tree_conifer_lod1.obj\n? SharedAssets/Environment/prop_tree_conifer_lod2.glb\n? SharedAssets/Environment/prop_tree_conifer_lod2.mtl\n? SharedAssets/Environment/prop_tree_conifer_lod2.obj\n? SharedAssets/Environment/prop_tree_deciduous_lod0.glb\n? SharedAssets/Environment/prop_tree_deciduous_lod0.mtl\n? SharedAssets/Environment/prop_tree_deciduous_lod0.obj\n? SharedAssets/Environment/prop_tree_deciduous_lod1.glb\n? SharedAssets/Environment/prop_tree_deciduous_lod1.mtl\n? SharedAssets/Environment/prop_tree_deciduous_lod1.obj\n? SharedAssets/Environment/prop_tree_deciduous_lod2.glb\n? SharedAssets/Environment/prop_tree_deciduous_lod2.mtl\n? SharedAssets/Environment/prop_tree_deciduous_lod2.obj\n? SharedAssets/Materials/material_catalog.json\n? SharedAssets/Previews/car_multiview_preview.png\n? SharedAssets/Previews/circuit_layout_and_telemetry_preview.png\n? SharedAssets/Previews/textures_and_skies_contact_sheet.png\n? SharedAssets/Textures/asphalt_albedo.png\n? SharedAssets/Textures/asphalt_ao.png\n? SharedAssets/Textures/asphalt_normal.png\n? SharedAssets/Textures/asphalt_puddle_mask.png\n? SharedAssets/Textures/asphalt_roughness.png\n? SharedAssets/Textures/asphalt_rubber_mask.png\n? SharedAssets/Textures/asphalt_ue_orm.png\n? SharedAssets/Textures/asphalt_unity_maskmap.png\n? SharedAssets/Textures/brake_board_100.png\n? SharedAssets/Textures/brake_board_150.png\n? SharedAssets/Textures/brake_board_50.png\n? SharedAssets/Textures/carbon_albedo.png\n? SharedAssets/Textures/carbon_ao.png\n? SharedAssets/Textures/carbon_normal.png\n? SharedAssets/Textures/carbon_roughness.png\n? SharedAssets/Textures/carbon_ue_orm.png\n? SharedAssets/Textures/carbon_unity_maskmap.png\n? SharedAssets/Textures/catchfence_albedo.png\n? SharedAssets/Textures/catchfence_alpha.png\n? SharedAssets/Textures/concrete_wall_albedo.png\n? SharedAssets/Textures/concrete_wall_normal.png\n? SharedAssets/Textures/concrete_wall_roughness.png\n? SharedAssets/Textures/foliage_albedo.png\n? SharedAssets/Textures/foliage_alpha.png\n? SharedAssets/Textures/grass_albedo.png\n? SharedAssets/Textures/grass_normal.png\n? SharedAssets/Textures/grass_roughness.png\n? SharedAssets/Textures/gravel_albedo.png\n? SharedAssets/Textures/gravel_normal.png\n? SharedAssets/Textures/gravel_roughness.png\n? SharedAssets/Textures/guardrail_albedo.png\n? SharedAssets/Textures/guardrail_metallic.png\n? SharedAssets/Textures/guardrail_normal.png\n? SharedAssets/Textures/guardrail_roughness.png\n? SharedAssets/Textures/kerb_albedo.png\n? SharedAssets/Textures/kerb_normal.png\n? SharedAssets/Textures/kerb_roughness.png\n? SharedAssets/Textures/pit_building_albedo.png\n? SharedAssets/Textures/pit_building_emissive.png\n? SharedAssets/Textures/pit_building_normal.png\n? SharedAssets/Textures/pit_building_roughness.png\n? SharedAssets/Textures/sky_night_race.hdr\n? SharedAssets/Textures/sky_night_race.png\n? SharedAssets/Textures/sky_overcast_wet.hdr\n? SharedAssets/Textures/sky_overcast_wet.png\n? SharedAssets/Textures/sky_sunny_noon.hdr\n? SharedAssets/Textures/sky_sunny_noon.png\n? SharedAssets/Textures/sky_sunset_dusk.hdr\n? SharedAssets/Textures/sky_sunset_dusk.png\n? SharedAssets/Textures/sponsor_atlas.png\n? SharedAssets/Textures/tire_albedo.png\n? SharedAssets/Textures/tire_normal.png\n? SharedAssets/Textures/tire_roughness.png\n? SharedAssets/Textures/tire_ue_orm.png\n? SharedAssets/Textures/tire_unity_maskmap.png\n? SharedAssets/Tracks/circuit_data.json\n? SharedAssets/Tracks/track_asphalt_s0.glb\n? SharedAssets/Tracks/track_asphalt_s0.mtl\n? SharedAssets/Tracks/track_asphalt_s0.obj\n? SharedAssets/Tracks/track_asphalt_s0_vcol.json\n? SharedAssets/Tracks/track_asphalt_s1.glb\n? SharedAssets/Tracks/track_asphalt_s1.mtl\n? SharedAssets/Tracks/track_asphalt_s1.obj\n? SharedAssets/Tracks/track_asphalt_s1_vcol.json\n? SharedAssets/Tracks/track_asphalt_s2.glb\n? SharedAssets/Tracks/track_asphalt_s2.mtl\n? SharedAssets/Tracks/track_asphalt_s2.obj\n? SharedAssets/Tracks/track_asphalt_s2_vcol.json\n? SharedAssets/Tracks/track_asphalt_s3.glb\n? SharedAssets/Tracks/track_asphalt_s3.mtl\n? SharedAssets/Tracks/track_asphalt_s3.obj\n? SharedAssets/Tracks/track_asphalt_s3_vcol.json\n? SharedAssets/Tracks/track_asphalt_s4.glb\n? SharedAssets/Tracks/track_asphalt_s4.mtl\n? SharedAssets/Tracks/track_asphalt_s4.obj\n? SharedAssets/Tracks/track_asphalt_s4_vcol.json\n? SharedAssets/Tracks/track_asphalt_s5.glb\n? SharedAssets/Tracks/track_asphalt_s5.mtl\n? SharedAssets/Tracks/track_asphalt_s5.obj\n? SharedAssets/Tracks/track_asphalt_s5_vcol.json\n? SharedAssets/Tracks/track_barriers_s0.glb\n? SharedAssets/Tracks/track_barriers_s0.mtl\n? SharedAssets/Tracks/track_barriers_s0.obj\n? SharedAssets/Tracks/track_barriers_s1.glb\n? SharedAssets/Tracks/track_barriers_s1.mtl\n? SharedAssets/Tracks/track_barriers_s1.obj\n? SharedAssets/Tracks/track_barriers_s2.glb\n? SharedAssets/Tracks/track_barriers_s2.mtl\n? SharedAssets/Tracks/track_barriers_s2.obj\n? SharedAssets/Tracks/track_barriers_s3.glb\n? SharedAssets/Tracks/track_barriers_s3.mtl\n? SharedAssets/Tracks/track_barriers_s3.obj\n? SharedAssets/Tracks/track_barriers_s4.glb\n? SharedAssets/Tracks/track_barriers_s4.mtl\n? SharedAssets/Tracks/track_barriers_s4.obj\n? SharedAssets/Tracks/track_barriers_s5.glb\n? SharedAssets/Tracks/track_barriers_s5.mtl\n? SharedAssets/Tracks/track_barriers_s5.obj\n? SharedAssets/Tracks/track_distant_terrain.glb\n? SharedAssets/Tracks/track_distant_terrain.mtl\n? SharedAssets/Tracks/track_distant_terrain.obj\n? SharedAssets/Tracks/track_kerbs_s0.glb\n? SharedAssets/Tracks/track_kerbs_s0.mtl\n? SharedAssets/Tracks/track_kerbs_s0.obj\n? SharedAssets/Tracks/track_kerbs_s1.glb\n? SharedAssets/Tracks/track_kerbs_s1.mtl\n? SharedAssets/Tracks/track_kerbs_s1.obj\n? SharedAssets/Tracks/track_kerbs_s2.glb\n? SharedAssets/Tracks/track_kerbs_s2.mtl\n? SharedAssets/Tracks/track_kerbs_s2.obj\n? SharedAssets/Tracks/track_kerbs_s3.glb\n? SharedAssets/Tracks/track_kerbs_s3.mtl\n? SharedAssets/Tracks/track_kerbs_s3.obj\n? SharedAssets/Tracks/track_kerbs_s4.glb\n? SharedAssets/Tracks/track_kerbs_s4.mtl\n? SharedAssets/Tracks/track_kerbs_s4.obj\n? SharedAssets/Tracks/track_kerbs_s5.glb\n? SharedAssets/Tracks/track_kerbs_s5.mtl\n? SharedAssets/Tracks/track_kerbs_s5.obj\n? SharedAssets/Tracks/track_runoff_s0.glb\n? SharedAssets/Tracks/track_runoff_s0.mtl\n? SharedAssets/Tracks/track_runoff_s0.obj\n? SharedAssets/Tracks/track_runoff_s1.glb\n? SharedAssets/Tracks/track_runoff_s1.mtl\n? SharedAssets/Tracks/track_runoff_s1.obj\n? SharedAssets/Tracks/track_runoff_s2.glb\n? SharedAssets/Tracks/track_runoff_s2.mtl\n? SharedAssets/Tracks/track_runoff_s2.obj\n? SharedAssets/Tracks/track_runoff_s3.glb\n? SharedAssets/Tracks/track_runoff_s3.mtl\n? SharedAssets/Tracks/track_runoff_s3.obj\n? SharedAssets/Tracks/track_runoff_s4.glb\n? SharedAssets/Tracks/track_runoff_s4.mtl\n? SharedAssets/Tracks/track_runoff_s4.obj\n? SharedAssets/Tracks/track_runoff_s5.glb\n? SharedAssets/Tracks/track_runoff_s5.mtl\n? SharedAssets/Tracks/track_runoff_s5.obj\n? SharedAssets/asset_manifest.json\n? Tools/Analysis/analyze_benchmarks.py\n? Tools/Analysis/tests/test_analysis_pipeline.py\n? Tools/AssetGenerator/blender_convert_fbx.py\n? Tools/AssetGenerator/generate_all.py\n? Tools/AssetGenerator/generate_circuit.py\n? Tools/AssetGenerator/generate_formula_car.py\n? Tools/AssetGenerator/generate_previews.py\n? Tools/AssetGenerator/generate_textures.py\n? Tools/AssetGenerator/mesh_io.py\n? Tools/Benchmark/telemetry_sidecar.py\n? Tools/Build/Find-Toolchains.ps1\n? Tools/Capture/compose_comparisons.py\n? Unity-HDRP/Assets/Scripts/Editor/FormulaBenchmark.HDRP.Editor.asmdef\n? Unity-HDRP/Assets/Scripts/Editor/HdrpAssetPostprocessor.cs\n? Unity-HDRP/Assets/Scripts/Editor/ProjectBootstrap.cs\n? Unity-HDRP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/BenchmarkRunner.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CameraRigController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CircuitDataModels.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs\n? Unity-HDRP/Assets/Scripts/Runtime/FormulaBenchmark.HDRP.Runtime.asmdef\n? Unity-HDRP/Assets/Scripts/Runtime/FormulaCarController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpAsphaltMaterialController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpEnvironmentController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpQualityAndAblationController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/MiniJson.cs\n? Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs\n? Unity-HDRP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs\n? Unity-HDRP/Assets/Scripts/Runtime/TrackSpline.cs\n? Unity-HDRP/Assets/Shaders/FormulaAsphaltHDRP.shader\n? Unity-HDRP/Packages/manifest.json\n? Unity-HDRP/ProjectSettings/EditorSettings.asset\n? Unity-HDRP/ProjectSettings/GraphicsSettings.asset\n? Unity-HDRP/ProjectSettings/ProjectSettings.asset\n? Unity-HDRP/ProjectSettings/ProjectVersion.txt\n? Unity-HDRP/ProjectSettings/QualitySettings.asset\n? Unity-HDRP/ProjectSettings/TagManager.asset\n? Unity-HDRP/ProjectSettings/TimeManager.asset\n? Unity-HDRP/README.md\n? Unity-URP/Assets/Scripts/Editor/FormulaBenchmark.URP.Editor.asmdef\n? Unity-URP/Assets/Scripts/Editor/ProjectBootstrap.cs\n? Unity-URP/Assets/Scripts/Editor/UrpAssetPostprocessor.cs\n? Unity-URP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs\n? Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs\n? Unity-URP/Assets/Scripts/Runtime/CameraRigController.cs\n? Unity-URP/Assets/Scripts/Runtime/CircuitDataModels.cs\n? Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs\n? Unity-URP/Assets/Scripts/Runtime/EnvironmentController.cs\n? Unity-URP/Assets/Scripts/Runtime/FormulaBenchmark.URP.Runtime.asmdef\n? Unity-URP/Assets/Scripts/Runtime/FormulaCarController.cs\n? Unity-URP/Assets/Scripts/Runtime/MiniJson.cs\n? Unity-URP/Assets/Scripts/Runtime/RaceGridManager.cs\n? Unity-URP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs\n? Unity-URP/Assets/Scripts/Runtime/TrackSpline.cs\n? Unity-URP/Assets/Scripts/Runtime/UrpQualityAndAblationController.cs\n? Unity-URP/Assets/Shaders/FormulaAsphaltURP.shader\n? Unity-URP/Assets/Shaders/FormulaCarPaintURP.shader\n? Unity-URP/Assets/Shaders/FormulaCarbonURP.shader\n? Unity-URP/Packages/manifest.json\n? Unity-URP/ProjectSettings/EditorSettings.asset\n? Unity-URP/ProjectSettings/GraphicsSettings.asset\n? Unity-URP/ProjectSettings/ProjectSettings.asset\n? Unity-URP/ProjectSettings/ProjectVersion.txt\n? Unity-URP/ProjectSettings/QualitySettings.asset\n? Unity-URP/ProjectSettings/TagManager.asset\n? Unity-URP/ProjectSettings/TimeManager.asset\n? Unity-URP/README.md\n? Unreal-Engine/Config/DefaultEngine.ini\n? Unreal-Engine/Config/DefaultGame.ini\n? Unreal-Engine/Config/DefaultInput.ini\n? Unreal-Engine/Config/DefaultScalability.ini\n? Unreal-Engine/Content/Python/setup_ue5_project.py\n? Unreal-Engine/FormulaBenchmark.uproject\n? Unreal-Engine/Source/FormulaBenchmark.Target.cs\n? Unreal-Engine/Source/FormulaBenchmark/FormulaBenchmark.Build.cs\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkGameMode.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkModule.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCameraRig.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCarActor.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaEnvironmentManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaInstancedPropActor.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaMirrorCapture.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaTrackManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkGameMode.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkModule.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkTypes.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCameraRig.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCarActor.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCoordUtils.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaEnvironmentManager.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaInstancedPropActor.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaMirrorCapture.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaTrackManager.h\n? Unreal-Engine/Source/FormulaBenchmarkEditor.Target.cs\n",
+    "stderr": ""
+  },
+  "index": {
+    "exit": 0,
+    "stdout": "100644 7d1dd42671297bf8a2669f3718691a15be2ce7de 0\t.gitignore\n100644 c7c9f871f2c8ea6fc5703fc2615bbfd40859a20f 0\tAGENTS.md\n100644 3e27cc7676e05f41f831f9816386b96b29f4241c 0\tBuilds/.gitkeep\n100644 f0cdb180c43033bc89c657574f49792368dfb9e0 0\tConfigs/ablation_matrix.json\n100644 bed5c4f8c6c31ffcd03ca03b1abde65bb5706a8e 0\tConfigs/benchmark_matrix.json\n100644 0cc048161c82b360cc4682e6811bacff0da235f6 0\tConfigs/cameras.json\n100644 57778b1848a187386114f9d16fa8bcb79ffc95f9 0\tConfigs/circuit_data_schema.json\n100644 b96846663c122c715038d7f49a0056e10b3d2899 0\tConfigs/coordinate_and_asset_spec.json\n100644 4def14251ec386415ef7f90172d830cf087a3bab 0\tConfigs/quality_tiers.json\n100644 db27f091192f1b67c1d9dad81143cfd7b241ce9e 0\tConfigs/scoring_rubric.json\n100644 ca1281a57ace25697e85fe53b8bc0214eebb2284 0\tConfigs/teams_liveries.json\n100644 21edb8fbff48ea4f094f95399496e6a58c86427d 0\tConfigs/weather_presets.json\n100644 431b185a29d588b005a1e27e10b7bdca178fe8d3 0\tDocs/00_Environment.md\n100644 2f90875e2af2f618f801ece026f9561c81adb5b8 0\tDocs/01_Technical_Research.md\n100644 005b072bd9bb7d04fa03fedc187a8d37b5ffa54b 0\tDocs/02_Benchmark_Protocol.md\n100644 b29c8df8fd0d3802840368ec3524d52c8291a7fa 0\tDocs/03_Asset_Design.md\n100644 da4aa492f8935c550166cd4177be5a5be97d8470 0\tREADME.md\n100644 883d29c2c801a2ebeba8b9e82ce0a69e7a70ff8e 0\tSharedAssets/Licenses/THIRD_PARTY_AND_ORIGINAL_LICENSES.md\n",
+    "stderr": ""
+  },
+  "end_head": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b\n",
+    "stderr": ""
+  },
+  "end_utc": "2026-12-30T07:00:08.115951+00:00",
+  "errors": [],
+  "directories": [
+    ".",
+    "Builds",
+    "Configs",
+    "Docs",
+    "Results",
+    "Results/CSV",
+    "Results/Charts",
+    "Results/Logs",
+    "Results/RawData",
+    "Results/Screenshots",
+    "Results/Videos",
+    "SharedAssets",
+    "SharedAssets/Cars",
+    "SharedAssets/Environment",
+    "SharedAssets/Licenses",
+    "SharedAssets/Materials",
+    "SharedAssets/Previews",
+    "SharedAssets/Textures",
+    "SharedAssets/Tracks",
+    "Tools",
+    "Tools/Analysis",
+    "Tools/Analysis/__pycache__",
+    "Tools/Analysis/tests",
+    "Tools/Analysis/tests/__pycache__",
+    "Tools/AssetGenerator",
+    "Tools/AssetGenerator/__pycache__",
+    "Tools/Benchmark",
+    "Tools/Benchmark/__pycache__",
+    "Tools/Build",
+    "Tools/Capture",
+    "Tools/Capture/__pycache__",
+    "Unity-HDRP",
+    "Unity-HDRP/Assets",
+    "Unity-HDRP/Assets/Scripts",
+    "Unity-HDRP/Assets/Scripts/Editor",
+    "Unity-HDRP/Assets/Scripts/Runtime",
+    "Unity-HDRP/Assets/Shaders",
+    "Unity-HDRP/Packages",
+    "Unity-HDRP/ProjectSettings",
+    "Unity-URP",
+    "Unity-URP/Assets",
+    "Unity-URP/Assets/Scripts",
+    "Unity-URP/Assets/Scripts/Editor",
+    "Unity-URP/Assets/Scripts/Runtime",
+    "Unity-URP/Assets/Shaders",
+    "Unity-URP/Packages",
+    "Unity-URP/ProjectSettings",
+    "Unreal-Engine",
+    "Unreal-Engine/Config",
+    "Unreal-Engine/Content",
+    "Unreal-Engine/Content/Python",
+    "Unreal-Engine/Source",
+    "Unreal-Engine/Source/FormulaBenchmark",
+    "Unreal-Engine/Source/FormulaBenchmark/Private",
+    "Unreal-Engine/Source/FormulaBenchmark/Public"
+  ],
+  "files": {
+    ".gitignore": {
+      "bytes": 1249,
+      "mtime_ns": 1798612542072248000,
+      "sha256": "e4b269014277a61526863129bd811d0b2229d7355c6d887d8ab59c765e66af88",
+      "archived": true
+    },
+    "AGENTS.md": {
+      "bytes": 3904,
+      "mtime_ns": 1798612542164218900,
+      "sha256": "ad0bd4625a2e564eb04d7c2b99363a67cb45e856deeb11f48704f1dbf54882a7",
+      "archived": true
+    },
+    "Build-All.ps1": {
+      "bytes": 12377,
+      "mtime_ns": 1798613144604104900,
+      "sha256": "b12e123ec32b27e1401ec68b4da49091ad2138541cca955115773e24d8239b3c",
+      "archived": true
+    },
+    "Check-Environment.ps1": {
+      "bytes": 7382,
+      "mtime_ns": 1798613095679023500,
+      "sha256": "13f7d68cdaa62d0bbef0be9a569e6ffd46ba26eacab3b775fd88bee7cc715178",
+      "archived": true
+    },
+    "Generate-Assets.ps1": {
+      "bytes": 4752,
+      "mtime_ns": 1798613104774228000,
+      "sha256": "45cb6b34aff9a186286e9b7ff2ff369d11295ea31036a6d720fd8457bd9294d6",
+      "archived": true
+    },
+    "Generate-Report.ps1": {
+      "bytes": 2650,
+      "mtime_ns": 1798613227379794800,
+      "sha256": "d9615b2f41f780c259d9ef5fde944eca4fd1731cd6f5d8cbc3ed792aa424c867",
+      "archived": true
+    },
+    "README.md": {
+      "bytes": 5573,
+      "mtime_ns": 1798612623231493400,
+      "sha256": "251ae8da6cec91c8c22085a3a297d742a7e7b029b60adde47c6adccc0ff3c723",
+      "archived": true
+    },
+    "Run-Benchmarks.ps1": {
+      "bytes": 26908,
+      "mtime_ns": 1798613227284217200,
+      "sha256": "a3d8849739644d26a1cd95f2bee034770b207d074922c3f7bc61b39938dcc74d",
+      "archived": true
+    },
+    "Setup-Project.ps1": {
+      "bytes": 10923,
+      "mtime_ns": 1798613144515918200,
+      "sha256": "bc5a197ef5f6bc19a3c9e7c9e003044e4b23db7923ca2f6698d2dc4b6d157812",
+      "archived": true
+    },
+    "Builds/.gitkeep": {
+      "bytes": 80,
+      "mtime_ns": 1798612623760502500,
+      "sha256": "162e60c426c6b4d1c7703f5ed06495738e940392141097f928772d57b0bcb877"
+    },
+    "Configs/ablation_matrix.json": {
+      "bytes": 4179,
+      "mtime_ns": 1798612542680597800,
+      "sha256": "dd406a1ac30d072893dd12b1d1009532242179673bd1a501efbef7fd7f37c192",
+      "archived": true
+    },
+    "Configs/benchmark_matrix.json": {
+      "bytes": 5350,
+      "mtime_ns": 1798612542598192300,
+      "sha256": "0667331585689dd1e2e47648a75ea4ef3d243a3ec04b6038ed7842973362c4d3",
+      "archived": true
+    },
+    "Configs/cameras.json": {
+      "bytes": 2877,
+      "mtime_ns": 1798612542333390900,
+      "sha256": "126571e6c251b67dc0d4b4d591ec90f3130f27c8042e5abfbc34084075dc4282",
+      "archived": true
+    },
+    "Configs/circuit_data_schema.json": {
+      "bytes": 2696,
+      "mtime_ns": 1798612659133700800,
+      "sha256": "31f5b350fcdc1f1f0f0d27f40833d175b79cc87817d8290917cbfdf31333813d",
+      "archived": true
+    },
+    "Configs/coordinate_and_asset_spec.json": {
+      "bytes": 5731,
+      "mtime_ns": 1798612542249946100,
+      "sha256": "db7e733edb974a5e3f645439027dd9912b81e6b1aa1e3f9d4e5cd94e71e7e4df",
+      "archived": true
+    },
+    "Configs/quality_tiers.json": {
+      "bytes": 6651,
+      "mtime_ns": 1798612542509636900,
+      "sha256": "95bdfc8be48c8631bf71aab7e34154e932c31d119e9208776584d0e7b69dda24",
+      "archived": true
+    },
+    "Configs/scoring_rubric.json": {
+      "bytes": 2739,
+      "mtime_ns": 1798612542856235300,
+      "sha256": "8b9639f7b934cdf7403ed6d1c44402d61aea7f863f5f4df2d3b817731941b7ec",
+      "archived": true
+    },
+    "Configs/teams_liveries.json": {
+      "bytes": 2274,
+      "mtime_ns": 1798612542769514500,
+      "sha256": "4e8cb5fe29b379f89795c94468d42616e4899b50c7923c848ed888e3f949d705",
+      "archived": true
+    },
+    "Configs/weather_presets.json": {
+      "bytes": 3383,
+      "mtime_ns": 1798612542418404200,
+      "sha256": "e0bb8b682c945b9abc6b0a79b0e2bca4b112ad9710f08d63c38780939f19e316",
+      "archived": true
+    },
+    "Docs/00_Environment.md": {
+      "bytes": 6212,
+      "mtime_ns": 1798612623319106900,
+      "sha256": "c0889d5560ca5b4a8f93f014cf92f9a9f3cd65874cea41d5fdc2e9eca49c7819",
+      "archived": true
+    },
+    "Docs/01_Technical_Research.md": {
+      "bytes": 9626,
+      "mtime_ns": 1798612623407477000,
+      "sha256": "2546fc53cc666655279d5534c7920c1d1a93adea180f7e1c0ca1bdd03c0bf967",
+      "archived": true
+    },
+    "Docs/02_Benchmark_Protocol.md": {
+      "bytes": 6625,
+      "mtime_ns": 1798612623496942200,
+      "sha256": "ac680468b64289cffc0904621d9a3f6c2afbcc9f51461e001ebc24116e68d3eb",
+      "archived": true
+    },
+    "Docs/03_Asset_Design.md": {
+      "bytes": 4867,
+      "mtime_ns": 1798612623579685500,
+      "sha256": "79ec24fa56018aee203c3798e2629dc9940a05956276742dbebf9cb63fd07893",
+      "archived": true
+    },
+    "Results/Logs/environment_snapshot.json": {
+      "bytes": 8678,
+      "mtime_ns": 1798613987094603600,
+      "sha256": "375b2d54d4b39efcb7ef8ac8961f64714c253d277a81d67823c5aa4383f64be0",
+      "archived": true
+    },
+    "SharedAssets/asset_manifest.json": {
+      "bytes": 61481,
+      "mtime_ns": 1798613960210267500,
+      "sha256": "6cf7444f1c0f7db30cf0ffc4dd0a46c8e443b60c3c3b6ab646e7683615a91035",
+      "archived": true
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.glb": {
+      "bytes": 912752,
+      "mtime_ns": 1798613946132440600,
+      "sha256": "b458a7791b721c0aacba996b4f39e7af4c803571ee1930cc1900dc00b20ab4b5"
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613945904001200,
+      "sha256": "b06152c07a1d77287244a5129f7cd2064b75ad707435f4ebb2c7b8d253f32afd"
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.obj": {
+      "bytes": 3053088,
+      "mtime_ns": 1798613946087035100,
+      "sha256": "35c8282e621035ce201e784c9653a6458bdc673d5a19974f52ea6b53c6f6e388"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.glb": {
+      "bytes": 424448,
+      "mtime_ns": 1798613946609586400,
+      "sha256": "8a24b32eb442699f21a548ef5048bc9f2e8479d9befd0acf53b771e936198d5d"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613946493155400,
+      "sha256": "b06152c07a1d77287244a5129f7cd2064b75ad707435f4ebb2c7b8d253f32afd"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.obj": {
+      "bytes": 1276963,
+      "mtime_ns": 1798613946575865800,
+      "sha256": "1c2fce755f4518928e024138418c67c2e1a33624a77f1e54ff688bcb122fa1b7"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.glb": {
+      "bytes": 224204,
+      "mtime_ns": 1798613946931658800,
+      "sha256": "90c2fdf56a54382f65c5c7727d47d22fe1207c40f48fddc24a47f38c408aa593"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613946873235000,
+      "sha256": "5ce4da92b22bd066e93571a7a6f4b98d08a98dd90e6b7814dc6ebc24410a2154"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.obj": {
+      "bytes": 628621,
+      "mtime_ns": 1798613946904914700,
+      "sha256": "61f3699b24a11f8cd5254b1f54a3e6eb4f164cf9d4aea738bedce18ff7d02d34"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.glb": {
+      "bytes": 53688,
+      "mtime_ns": 1798613947419552200,
+      "sha256": "8c868e73f4b9b8dd85c413160673186b872a97b599ecbb7cba67f13d47d187eb"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.mtl": {
+      "bytes": 1260,
+      "mtime_ns": 1798613947395827100,
+      "sha256": "391cf07152858264a30a7ba1a22a1250cb16229e52352ae0c48b2aeb1b93d26e"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.obj": {
+      "bytes": 128852,
+      "mtime_ns": 1798613947408531900,
+      "sha256": "57fa830dfee3d7146a288b5e02acb99d4a73ac6a3e91310b87c321721d8f7455"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.glb": {
+      "bytes": 137244,
+      "mtime_ns": 1798613947053656000,
+      "sha256": "e88561591dc5397dc595e87bedd0004edea440fdcd10e3932c05fc2bc5fd8470"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613947016325600,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.obj": {
+      "bytes": 404393,
+      "mtime_ns": 1798613947042233100,
+      "sha256": "498b3faa4305ebd20da371ee23d019f158b4ef7dfb11e42c7fce32e1a17550bc"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.glb": {
+      "bytes": 59824,
+      "mtime_ns": 1798613947116616300,
+      "sha256": "7dcbf8bf224499f7bd58a9d1f4744968407dde5715cef81091c1c5d397e6d389"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613947093737800,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.obj": {
+      "bytes": 161626,
+      "mtime_ns": 1798613947107943600,
+      "sha256": "8a92cd865035baa5a13385c328cd9407f4cc1773cc8c2aa6686d0ff40202671c"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.glb": {
+      "bytes": 19472,
+      "mtime_ns": 1798613947139003800,
+      "sha256": "0be8c5a4875a4915a1d4449bfd88d74d670f31229188b6984b6c41fedfaab6bf"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.mtl": {
+      "bytes": 675,
+      "mtime_ns": 1798613947125854700,
+      "sha256": "d5dc27b26ed521f47d0826c309060b52de780efa2932ec974f0ab0ff3d2f5f49"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.obj": {
+      "bytes": 48852,
+      "mtime_ns": 1798613947132368000,
+      "sha256": "d25a9c19b20dc774e4ae73146dad97c0d9ac5a6044931d60e2c7c2600e36fbcf"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.glb": {
+      "bytes": 137220,
+      "mtime_ns": 1798613947247481800,
+      "sha256": "22d4dc702fa2b8570a475a1b4c50b69f6c5d8de538eac939840e4185d5eea83d"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613947209977600,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.obj": {
+      "bytes": 404338,
+      "mtime_ns": 1798613947235846500,
+      "sha256": "99c8c05dcec01d3a54eb8f0977e6aabc6dbfec563bcf0465a89b810e0f96743e"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.glb": {
+      "bytes": 59800,
+      "mtime_ns": 1798613947312307100,
+      "sha256": "3cf287c8d2c1b93f66ffe0268b1faef033dbdee14f7fcebc5987c2cc418ff6a0"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613947288905400,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.obj": {
+      "bytes": 161643,
+      "mtime_ns": 1798613947304467400,
+      "sha256": "f0aa3c7827b0dd5fd62a5c3f9b1aa072289a14cb49bac96b490a411b7a1c9296"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.glb": {
+      "bytes": 19448,
+      "mtime_ns": 1798613947335263000,
+      "sha256": "21ca6dfea6fa32fa2aeab20ec2559497ccad25f644acab555197eaee614ac443"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.mtl": {
+      "bytes": 675,
+      "mtime_ns": 1798613947324797800,
+      "sha256": "d5dc27b26ed521f47d0826c309060b52de780efa2932ec974f0ab0ff3d2f5f49"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.obj": {
+      "bytes": 48846,
+      "mtime_ns": 1798613947330466600,
+      "sha256": "ff8c3ea98164fb6c04704b479e365c54c16d06d4f44606e0d561f380eb1beccc"
+    },
+    "SharedAssets/Environment/prop_billboard.glb": {
+      "bytes": 7260,
+      "mtime_ns": 1798613951259673600,
+      "sha256": "498776a6d248f69df9f9fa4f58ab257ad0a9cb88196029c39ddcaa72bac9682c"
+    },
+    "SharedAssets/Environment/prop_billboard.mtl": {
+      "bytes": 472,
+      "mtime_ns": 1798613951250756500,
+      "sha256": "d4f0bd06289147e2884bd1fe4c79bb352e67397c181abbbd3ecbc8b271e9f8ad"
+    },
+    "SharedAssets/Environment/prop_billboard.obj": {
+      "bytes": 12931,
+      "mtime_ns": 1798613951253083600,
+      "sha256": "6594e728dab71248e26ddb6def1214ed588bda61c838bf54a6ee5456badaa616"
+    },
+    "SharedAssets/Environment/prop_brake_board_100.glb": {
+      "bytes": 6092,
+      "mtime_ns": 1798613951229075000,
+      "sha256": "b5423d74d28ffe8745ed95be184d3355c053c466df9865249166a8a8e3e99442"
+    },
+    "SharedAssets/Environment/prop_brake_board_100.mtl": {
+      "bytes": 476,
+      "mtime_ns": 1798613951220715600,
+      "sha256": "143ae445ebad6ebb445a6bda7ba2b061d90eb3f2b628d173853e8ef01c578792"
+    },
+    "SharedAssets/Environment/prop_brake_board_100.obj": {
+      "bytes": 9857,
+      "mtime_ns": 1798613951223544700,
+      "sha256": "d6c2a5099bd6065af70fb1409383848e785bc5c2772030fc326625208585a39a"
+    },
+    "SharedAssets/Environment/prop_brake_board_150.glb": {
+      "bytes": 6092,
+      "mtime_ns": 1798613951242922800,
+      "sha256": "b47931fe3b06c9f6a8729c7d8fbb34aad561ec543b494cee70f059997e7ca208"
+    },
+    "SharedAssets/Environment/prop_brake_board_150.mtl": {
+      "bytes": 476,
+      "mtime_ns": 1798613951233559000,
+      "sha256": "5d9dcfebbc55774398d16e080bcfbb8859dc1e0b49493813c5124d6d3cf458f3"
+    },
+    "SharedAssets/Environment/prop_brake_board_150.obj": {
+      "bytes": 9857,
+      "mtime_ns": 1798613951236865200,
+      "sha256": "931b9f0d58ebe8f49110f709a20e9ac4d484e9d9128ab4985555dc20a220f940"
+    },
+    "SharedAssets/Environment/prop_brake_board_50.glb": {
+      "bytes": 6088,
+      "mtime_ns": 1798613951213457200,
+      "sha256": "02f1a41b178010a83f2fc6d99268f7e6010c15527c984e9086f81d3e69ebd250"
+    },
+    "SharedAssets/Environment/prop_brake_board_50.mtl": {
+      "bytes": 474,
+      "mtime_ns": 1798613951204828600,
+      "sha256": "67e371492a2ec7208cfec67f6a7afa224015d6e9793c2f76253a80e539c5e6d7"
+    },
+    "SharedAssets/Environment/prop_brake_board_50.obj": {
+      "bytes": 9850,
+      "mtime_ns": 1798613951207833900,
+      "sha256": "c7aa0ec86abea01259a36effd229f1fcf4dcfea7ec9693ec3aafe92f61ad2298"
+    },
+    "SharedAssets/Environment/prop_floodlight_tower.glb": {
+      "bytes": 39852,
+      "mtime_ns": 1798613951102300400,
+      "sha256": "9e038c8a0ccd637c0081a02b2df8b99becdfeb02ef0a8ec1e0cd41f32e2d9c04"
+    },
+    "SharedAssets/Environment/prop_floodlight_tower.mtl": {
+      "bytes": 865,
+      "mtime_ns": 1798613951080486200,
+      "sha256": "78fd3e888948815834438e3034e9662b97446518a55076838d8691a4cad8aaab"
+    },
+    "SharedAssets/Environment/prop_floodlight_tower.obj": {
+      "bytes": 93234,
+      "mtime_ns": 1798613951090212700,
+      "sha256": "d99dffd026a6eec1beaa963db4bda8e7ab33005e000fde0eb030a6e7e94fe098"
+    },
+    "SharedAssets/Environment/prop_gantry_bridge.glb": {
+      "bytes": 33668,
+      "mtime_ns": 1798613951053889400,
+      "sha256": "5b4211cf6eeb38b367a68177d9a7ee1317972e4b06e657ef549d3f0190584621"
+    },
+    "SharedAssets/Environment/prop_gantry_bridge.mtl": {
+      "bytes": 1064,
+      "mtime_ns": 1798613951031059700,
+      "sha256": "df6b9cac9e07e1208c78aa811a5cfbe8744a6978960a826354d649d6be18256f"
+    },
+    "SharedAssets/Environment/prop_gantry_bridge.obj": {
+      "bytes": 73806,
+      "mtime_ns": 1798613951038501500,
+      "sha256": "dbaf03d44fa2fab0046cc25deb08a5988eb29ad5e62af2d4178c6cb2ffa755b1"
+    },
+    "SharedAssets/Environment/prop_grandstand.glb": {
+      "bytes": 50328,
+      "mtime_ns": 1798613951000279900,
+      "sha256": "67e827fa3bea6b118970aa72095bd5b8fe249c08123b5ed477bfaebb4a4e7441"
+    },
+    "SharedAssets/Environment/prop_grandstand.mtl": {
+      "bytes": 1154,
+      "mtime_ns": 1798613950972513000,
+      "sha256": "67a4778b484d4a16a62a955aa596edd82546a30c080432866b4614c094de191b"
+    },
+    "SharedAssets/Environment/prop_grandstand.obj": {
+      "bytes": 118729,
+      "mtime_ns": 1798613950981322600,
+      "sha256": "f57cace0db195ded3bc766ae9e771c8fbee2300d4740da65b5765fe4833dd6bc"
+    },
+    "SharedAssets/Environment/prop_pit_building.glb": {
+      "bytes": 35360,
+      "mtime_ns": 1798613950946192700,
+      "sha256": "96272ced404848a33f952ad0c92f53319e53c64c0346688e414022ebb24eaf31"
+    },
+    "SharedAssets/Environment/prop_pit_building.mtl": {
+      "bytes": 991,
+      "mtime_ns": 1798613950925650600,
+      "sha256": "bbc2f1149ea7c483bb6e241b5697d2fcfe268bfa60e369d605f5d9f7b0ac5c75"
+    },
+    "SharedAssets/Environment/prop_pit_building.obj": {
+      "bytes": 81168,
+      "mtime_ns": 1798613950933555300,
+      "sha256": "61358679d3a1d6caab0385fce75e521922c93dd77d44a25b7f290ee0ccce028f"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod0.glb": {
+      "bytes": 40440,
+      "mtime_ns": 1798613951130307100,
+      "sha256": "e03fb40a4a10f1c2620c0ac6b394689d9c497e196ef5af5d7fc9f90d4a6fde07"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod0.mtl": {
+      "bytes": 506,
+      "mtime_ns": 1798613951116017200,
+      "sha256": "5691b1209c75c3b662423d03b99cef31a7910c4ad89fb380b1a1b4d41bbf5f65"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod0.obj": {
+      "bytes": 98604,
+      "mtime_ns": 1798613951124811700,
+      "sha256": "438660391c3fa8818cfb3b023dacb9f7a5641162a53ef2e0d36571bccd46a734"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod1.glb": {
+      "bytes": 9908,
+      "mtime_ns": 1798613951145108500,
+      "sha256": "9625351dab01fdf4b476733b121d3e2796a5ca0d37d123e52d5dffa3b0fe8879"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod1.mtl": {
+      "bytes": 506,
+      "mtime_ns": 1798613951137371400,
+      "sha256": "5691b1209c75c3b662423d03b99cef31a7910c4ad89fb380b1a1b4d41bbf5f65"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod1.obj": {
+      "bytes": 19828,
+      "mtime_ns": 1798613951140563600,
+      "sha256": "2211b41e531fcb2fb0a1e6c636574193c48f521d41baa80610e1a8a932a25d42"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod2.glb": {
+      "bytes": 2548,
+      "mtime_ns": 1798613951157071600,
+      "sha256": "a796d7d6e6ce1d352fda72fe18668f6b825770e2a401d29c9e51114c0db0bcb8"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod2.mtl": {
+      "bytes": 343,
+      "mtime_ns": 1798613951151065300,
+      "sha256": "fd9780229f25f9c5b25c406fe60b51b4d37cc9913fa49c5b6415176531699ac6"
+    },
+    "SharedAssets/Environment/prop_tree_conifer_lod2.obj": {
+      "bytes": 3280,
+      "mtime_ns": 1798613951153349900,
+      "sha256": "8e82b77a43bb2ad52bce88800d941736d7cffa37a5a33a7f42539d189d2ffc9a"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod0.glb": {
+      "bytes": 39884,
+      "mtime_ns": 1798613951177734200,
+      "sha256": "10b6042f0b92fe797380c5e90f58f942d2d282dc2bf63510c8423024c1df4f0d"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod0.mtl": {
+      "bytes": 506,
+      "mtime_ns": 1798613951164296500,
+      "sha256": "5691b1209c75c3b662423d03b99cef31a7910c4ad89fb380b1a1b4d41bbf5f65"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod0.obj": {
+      "bytes": 107403,
+      "mtime_ns": 1798613951170825500,
+      "sha256": "93061f1d9dd67b37bbf8344ad47cd0903c01cc04591f05220df1ff7af9d00831"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod1.glb": {
+      "bytes": 11636,
+      "mtime_ns": 1798613951191160000,
+      "sha256": "8b8a27fe67d7b25177b33a3e7039ed7e386c0b29e1f05490c3ef2d64f998595e"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod1.mtl": {
+      "bytes": 506,
+      "mtime_ns": 1798613951184074500,
+      "sha256": "5691b1209c75c3b662423d03b99cef31a7910c4ad89fb380b1a1b4d41bbf5f65"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod1.obj": {
+      "bytes": 25969,
+      "mtime_ns": 1798613951186588300,
+      "sha256": "a7b8ca2da39261f7f4bfe74e6b95266425401f84c48ebce3b928327a112f8448"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod2.glb": {
+      "bytes": 2568,
+      "mtime_ns": 1798613951201076400,
+      "sha256": "f59f5c23c3e2b7dbfc0fa6a836ebd9ed743021971b24e01461fa051aacb6e386"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod2.mtl": {
+      "bytes": 343,
+      "mtime_ns": 1798613951195845700,
+      "sha256": "fd9780229f25f9c5b25c406fe60b51b4d37cc9913fa49c5b6415176531699ac6"
+    },
+    "SharedAssets/Environment/prop_tree_deciduous_lod2.obj": {
+      "bytes": 3288,
+      "mtime_ns": 1798613951197711800,
+      "sha256": "d56ce44adbce46f012d25eeeccbe31b318049b60367cd68dd5dba1cf23a35c2a"
+    },
+    "SharedAssets/Licenses/THIRD_PARTY_AND_ORIGINAL_LICENSES.md": {
+      "bytes": 900,
+      "mtime_ns": 1798612623672874800,
+      "sha256": "251a4dd12e3a7d782f7497b76d09ee0a458d6214381877b2f59781ab2bb86b22",
+      "archived": true
+    },
+    "SharedAssets/Materials/material_catalog.json": {
+      "bytes": 15652,
+      "mtime_ns": 1798613951508140100,
+      "sha256": "ba4c1e60ef3efcc9d360767817372d88253e69ff5f55d1df3b868ca9da53e48b",
+      "archived": true
+    },
+    "SharedAssets/Previews/car_multiview_preview.png": {
+      "bytes": 339005,
+      "mtime_ns": 1798613956870455500,
+      "sha256": "26485d46e313e79731a01d6a44cf3d04dbb9bec903cedd4ee404c5a966f889d8"
+    },
+    "SharedAssets/Previews/circuit_layout_and_telemetry_preview.png": {
+      "bytes": 450319,
+      "mtime_ns": 1798613957942763100,
+      "sha256": "c06c3c1caf6e022e8d64ca13d603a4d022e8fe672c573dff6b37e6e06dceba37"
+    },
+    "SharedAssets/Previews/textures_and_skies_contact_sheet.png": {
+      "bytes": 902142,
+      "mtime_ns": 1798613960202589800,
+      "sha256": "b8d074bd902ae6062f98cf0987f3440507355b56cf6fed583c2f49767274c7b3"
+    },
+    "SharedAssets/Textures/asphalt_albedo.png": {
+      "bytes": 3475180,
+      "mtime_ns": 1798613924988893200,
+      "sha256": "11189cc2831e22ee78574598cc96d248616d873318d1b210fcfb8351fc831cc1"
+    },
+    "SharedAssets/Textures/asphalt_ao.png": {
+      "bytes": 1980176,
+      "mtime_ns": 1798613925940699800,
+      "sha256": "5e3adc6b2909ac7477b91b3443a133619335a0acfd029449dcc6281a87e08e97"
+    },
+    "SharedAssets/Textures/asphalt_normal.png": {
+      "bytes": 7360678,
+      "mtime_ns": 1798613925516051600,
+      "sha256": "e7d867f6ad7e09946ba9cd3798f3e92ddc5a9283b2666c7653ebe7527d5ba95e"
+    },
+    "SharedAssets/Textures/asphalt_puddle_mask.png": {
+      "bytes": 280997,
+      "mtime_ns": 1798613926034259200,
+      "sha256": "7998207aae1bdd14edb755b3b9da5f7e6fb0da44820fa6d1e4b26cfda74ef4c5"
+    },
+    "SharedAssets/Textures/asphalt_roughness.png": {
+      "bytes": 1507315,
+      "mtime_ns": 1798613925710791800,
+      "sha256": "a9d64b94ea3451862d3393106ff08c506839131191923902e10fd306d521896a"
+    },
+    "SharedAssets/Textures/asphalt_rubber_mask.png": {
+      "bytes": 705915,
+      "mtime_ns": 1798613926169059400,
+      "sha256": "6cd3e0a06de07d44e151af018c896d4fee7ae26020f2eb4808d1c09afcdc709a"
+    },
+    "SharedAssets/Textures/asphalt_ue_orm.png": {
+      "bytes": 4056968,
+      "mtime_ns": 1798613927329682900,
+      "sha256": "dc9a454e2c29f8787b25dfe65282a69dfe8dd2a40e552f5b4c8925aab525cc5b"
+    },
+    "SharedAssets/Textures/asphalt_unity_maskmap.png": {
+      "bytes": 7119096,
+      "mtime_ns": 1798613926806600600,
+      "sha256": "f46771c7da5f0c482e3ef920cfa666b02b05e6239cdf434f83455c604b6eb85f"
+    },
+    "SharedAssets/Textures/brake_board_100.png": {
+      "bytes": 9883,
+      "mtime_ns": 1798613935445833100,
+      "sha256": "5cd15d1d55c9a877c3f263b657cd243764104fbfe2242752b24e8e9fa4a4dfb8"
+    },
+    "SharedAssets/Textures/brake_board_150.png": {
+      "bytes": 12727,
+      "mtime_ns": 1798613935477292600,
+      "sha256": "0cd473543ad3c1d3f7c1e1ad9b164a7011d7e17611d9bedd5c64611637c4189b"
+    },
+    "SharedAssets/Textures/brake_board_50.png": {
+      "bytes": 12810,
+      "mtime_ns": 1798613935417664400,
+      "sha256": "844321d5fee7d6b5bcd48700d1a7a73cd2e86b19b6f86e31594eb38a6bef6671"
+    },
+    "SharedAssets/Textures/carbon_albedo.png": {
+      "bytes": 33860,
+      "mtime_ns": 1798613927979228900,
+      "sha256": "a1697d036f2726522035ca02542a5db0ba590a45b2fc8885a9fcb2d05b1f7276"
+    },
+    "SharedAssets/Textures/carbon_ao.png": {
+      "bytes": 12064,
+      "mtime_ns": 1798613928046727700,
+      "sha256": "9ffbc22805bbef17c0b6d11686aae9e8cc1fbe482126481caad99b32a487dc41"
+    },
+    "SharedAssets/Textures/carbon_normal.png": {
+      "bytes": 30785,
+      "mtime_ns": 1798613928006049300,
+      "sha256": "077cbd1fb0c22fa7e4e43e8b24120e859dd672bd016bb4a25edbe01543c39520"
+    },
+    "SharedAssets/Textures/carbon_roughness.png": {
+      "bytes": 12061,
+      "mtime_ns": 1798613928025267500,
+      "sha256": "625818c5c04022c608b0f21c5595f5f4b4488c431e10cb702fedef02f497754a"
+    },
+    "SharedAssets/Textures/carbon_ue_orm.png": {
+      "bytes": 30324,
+      "mtime_ns": 1798613928122081400,
+      "sha256": "f763d0f69db4cb1e4b1d6bc8de625367941ec2c7d3abeb5a0a52c1b8192d7f56"
+    },
+    "SharedAssets/Textures/carbon_unity_maskmap.png": {
+      "bytes": 57528,
+      "mtime_ns": 1798613928094405300,
+      "sha256": "c54712a861a0d29b4fc16ac488507d6ef0b21e65c478970ebe4d3f109cd7e00a"
+    },
+    "SharedAssets/Textures/catchfence_albedo.png": {
+      "bytes": 41306,
+      "mtime_ns": 1798613934384594600,
+      "sha256": "cb362d7753ecf2f73bfaa4173cedf1479206a3e28a5b4ea40efd9f6e748aaf90"
+    },
+    "SharedAssets/Textures/catchfence_alpha.png": {
+      "bytes": 10802,
+      "mtime_ns": 1798613934405631000,
+      "sha256": "45090ab7ddc5c797deb0b16cd159c2280126bcd2fd01ea648c55284b1c94b87f"
+    },
+    "SharedAssets/Textures/concrete_wall_albedo.png": {
+      "bytes": 609144,
+      "mtime_ns": 1798613933119993600,
+      "sha256": "b53ec3ff4b8b70b88e0d31582c5c6c1c0f56ecacae9585a5091b6f89a7033cc7"
+    },
+    "SharedAssets/Textures/concrete_wall_normal.png": {
+      "bytes": 657910,
+      "mtime_ns": 1798613933229507800,
+      "sha256": "d84974370c6cabd940df47c93fb66105aa659bb983a71cd0a33dce53da60ee17"
+    },
+    "SharedAssets/Textures/concrete_wall_roughness.png": {
+      "bytes": 282235,
+      "mtime_ns": 1798613933289816800,
+      "sha256": "1eb87423330989db17cb45384d9ef86d72cfbc335b4316aa6ba189739cdeee69"
+    },
+    "SharedAssets/Textures/foliage_albedo.png": {
+      "bytes": 89816,
+      "mtime_ns": 1798613934753612900,
+      "sha256": "498ee1baa0431e4260b8a9f9852510d5c9f0f7b1fb30c99b4578323494170b09"
+    },
+    "SharedAssets/Textures/foliage_alpha.png": {
+      "bytes": 11362,
+      "mtime_ns": 1798613934805049000,
+      "sha256": "52809c391ab703134eabb42cbbe847df5543969a33a91d91ce049e1c2c50b59d"
+    },
+    "SharedAssets/Textures/grass_albedo.png": {
+      "bytes": 791429,
+      "mtime_ns": 1798613932063755200,
+      "sha256": "0281873124e76b9d09c84935f8ecf154a6993366d5b0eefcff7a1c1b34031965"
+    },
+    "SharedAssets/Textures/grass_normal.png": {
+      "bytes": 2061022,
+      "mtime_ns": 1798613932231875400,
+      "sha256": "e15614fc9282a3453c7484dd43f4406b39b38e2227eec97fdf2bc9389c1f7e79"
+    },
+    "SharedAssets/Textures/grass_roughness.png": {
+      "bytes": 321963,
+      "mtime_ns": 1798613932279701100,
+      "sha256": "a57e2f68bef2410e8d8ffd5e068bc436131a5fec729881a8cd8715063f149b3d"
+    },
+    "SharedAssets/Textures/gravel_albedo.png": {
+      "bytes": 1107138,
+      "mtime_ns": 1798613931087837900,
+      "sha256": "dc5950326286ee8018794ed7d4f5c897e3c7e243b41685a38e9e393bbaf49c3c"
+    },
+    "SharedAssets/Textures/gravel_normal.png": {
+      "bytes": 1730251,
+      "mtime_ns": 1798613931236167000,
+      "sha256": "2ae762fb2f8f7c6034a4f86025dfc42e6b36a3188bb689ee2c01b9cd1610c438"
+    },
+    "SharedAssets/Textures/gravel_roughness.png": {
+      "bytes": 293780,
+      "mtime_ns": 1798613931294048300,
+      "sha256": "c0f1cd6defc77d5f2a25362db5bf9281c62efa0c25a4223523ea0ba40a10ad65"
+    },
+    "SharedAssets/Textures/guardrail_albedo.png": {
+      "bytes": 512373,
+      "mtime_ns": 1798613933985708700,
+      "sha256": "20260f0469f613358920a882b5eb6a8f6f1a66d459b04ae6c1286cef6b867a15"
+    },
+    "SharedAssets/Textures/guardrail_metallic.png": {
+      "bytes": 160140,
+      "mtime_ns": 1798613934139894600,
+      "sha256": "d89ecbda98866cc91a4df999c1d2c6a9b9ea12ce9c887027823c153e8bec8b57"
+    },
+    "SharedAssets/Textures/guardrail_normal.png": {
+      "bytes": 325801,
+      "mtime_ns": 1798613934055965500,
+      "sha256": "99d907c2489f61a4b3fbfb87e5119f4b45f5fa913028e7cf19e0b98ad3abe6fc"
+    },
+    "SharedAssets/Textures/guardrail_roughness.png": {
+      "bytes": 213419,
+      "mtime_ns": 1798613934103371400,
+      "sha256": "6d0f7db2b7bec2ec30eb371e2e1e3c67eed07fa2feed6610a639fa0c6d3610b1"
+    },
+    "SharedAssets/Textures/kerb_albedo.png": {
+      "bytes": 474454,
+      "mtime_ns": 1798613930193584100,
+      "sha256": "b5621b80f8def601d5403b184e776bc0e4b2c99811fb28bfbceae5145b88c09d"
+    },
+    "SharedAssets/Textures/kerb_normal.png": {
+      "bytes": 238064,
+      "mtime_ns": 1798613930254182500,
+      "sha256": "5143875eb487b8d1795ba2506017941c9f31345d79eb8109c5ada075b821ec27"
+    },
+    "SharedAssets/Textures/kerb_roughness.png": {
+      "bytes": 197920,
+      "mtime_ns": 1798613930300281300,
+      "sha256": "7809bfc446aa41d4f500467ae3075757c120b9d6832fd473765e229efe95a083"
+    },
+    "SharedAssets/Textures/pit_building_albedo.png": {
+      "bytes": 142791,
+      "mtime_ns": 1798613935277637600,
+      "sha256": "c9f8b94fb88ef965507d5014d018b73f85a8688cfcf5e8fb844bb917a7b3a63a"
+    },
+    "SharedAssets/Textures/pit_building_emissive.png": {
+      "bytes": 4530,
+      "mtime_ns": 1798613935380618500,
+      "sha256": "19aced1d71d51f7b5915624bfcf9c16016fd52ba74138b71f22f5f207905b1c7"
+    },
+    "SharedAssets/Textures/pit_building_normal.png": {
+      "bytes": 89426,
+      "mtime_ns": 1798613935318886900,
+      "sha256": "b0481d630631d8526e6f71a74c7927cf29efc3f746c0c593ea305bc76c01eca9"
+    },
+    "SharedAssets/Textures/pit_building_roughness.png": {
+      "bytes": 94967,
+      "mtime_ns": 1798613935345172900,
+      "sha256": "f5f18c23a137b44f3b13f7de5038a847e9c9421ad2b686639f5282d53f8bd783"
+    },
+    "SharedAssets/Textures/sky_night_race.hdr": {
+      "bytes": 8523915,
+      "mtime_ns": 1798613944732868800,
+      "sha256": "2b0796164112fbb7a8bec179a4ca6e7a4bea96ffd0ffc10b80d4524f49547067"
+    },
+    "SharedAssets/Textures/sky_night_race.png": {
+      "bytes": 20123,
+      "mtime_ns": 1798613945441914200,
+      "sha256": "95da555e9d5106f6a7f52f3a0a5d60023ca29d957f4f0ae7b370c0b3c22728c0"
+    },
+    "SharedAssets/Textures/sky_overcast_wet.hdr": {
+      "bytes": 8523915,
+      "mtime_ns": 1798613942430654600,
+      "sha256": "128a68511d06530ec765b4ae9e339d22cef4dfc6ae7ffa0aeb5b4a79a0cad7ba"
+    },
+    "SharedAssets/Textures/sky_overcast_wet.png": {
+      "bytes": 74716,
+      "mtime_ns": 1798613943340954100,
+      "sha256": "11ee61da8304b3b477001ebb638c2e4274bd03e90026be219b48e26b29673a14"
+    },
+    "SharedAssets/Textures/sky_sunny_noon.hdr": {
+      "bytes": 8523915,
+      "mtime_ns": 1798613938227525900,
+      "sha256": "b12c02e050c2c35fb7c246f1ea35d8451b88328fd8c49a5bafab4cd2e21172f1"
+    },
+    "SharedAssets/Textures/sky_sunny_noon.png": {
+      "bytes": 46523,
+      "mtime_ns": 1798613939024641400,
+      "sha256": "267a9f055b9507c1809658c0308fe143b3bb11ef6480887e28ae7f1d3d322bd7"
+    },
+    "SharedAssets/Textures/sky_sunset_dusk.hdr": {
+      "bytes": 8523915,
+      "mtime_ns": 1798613940538933600,
+      "sha256": "bf92f8762d2dcb8ebc91f5d011c195a1dc938983b9fd0805b79e4ce62df69da7"
+    },
+    "SharedAssets/Textures/sky_sunset_dusk.png": {
+      "bytes": 143906,
+      "mtime_ns": 1798613941409432500,
+      "sha256": "6f7f944ba037e557d9575691ff3bde5ed70bf53ca9ec199e273206d022791016"
+    },
+    "SharedAssets/Textures/sponsor_atlas.png": {
+      "bytes": 90491,
+      "mtime_ns": 1798613935689093700,
+      "sha256": "6bc5dc96d144ca3d2064fc34d9b5e1046624d78f7a69d6200e99ad25b140a9c6"
+    },
+    "SharedAssets/Textures/tire_albedo.png": {
+      "bytes": 421044,
+      "mtime_ns": 1798613928888919100,
+      "sha256": "0b7bac9119ce3a1ad372949a99ae53849529bd69f9735557b3395acdda4f1283"
+    },
+    "SharedAssets/Textures/tire_normal.png": {
+      "bytes": 1345366,
+      "mtime_ns": 1798613929026969600,
+      "sha256": "187c9fa5f9f2a31bb9e5e55690c1d9efafacfc6356b31ca2b7dd477ef0228756"
+    },
+    "SharedAssets/Textures/tire_roughness.png": {
+      "bytes": 169535,
+      "mtime_ns": 1798613929067071500,
+      "sha256": "ba3f67f987cfb6fd04ef550d76d74ad9597d512d5a2b7fa0065e7497e96d46ca"
+    },
+    "SharedAssets/Textures/tire_ue_orm.png": {
+      "bytes": 674848,
+      "mtime_ns": 1798613929325950800,
+      "sha256": "6382af57cb2a06f1a8e3611997645167641345bcdc2e68a2ddae2c44561d3dc1"
+    },
+    "SharedAssets/Textures/tire_unity_maskmap.png": {
+      "bytes": 1129131,
+      "mtime_ns": 1798613929231034600,
+      "sha256": "92464e0775cc7f9abb31adf1b4a8f3a0511bc1b6323ad67d85c9c6f99f3fcbd3"
+    },
+    "SharedAssets/Tracks/circuit_data.json": {
+      "bytes": 786008,
+      "mtime_ns": 1798613951500253400,
+      "sha256": "3473d5d5f89dd285c0bfb26a2aff5e3a28a1364583750813f6bab44585d9fab0",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s0.glb": {
+      "bytes": 361148,
+      "mtime_ns": 1798613947723979100,
+      "sha256": "336414bf9415304656735170d66101beaa32c5917da631aec6c1d06a9dea728c"
+    },
+    "SharedAssets/Tracks/track_asphalt_s0.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613947605569400,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s0.obj": {
+      "bytes": 1104968,
+      "mtime_ns": 1798613947671771400,
+      "sha256": "54a008f7e25aebfbec32939dd27725cb8579d280d52fbd88d66e5f8a346eef9a"
+    },
+    "SharedAssets/Tracks/track_asphalt_s0_vcol.json": {
+      "bytes": 380747,
+      "mtime_ns": 1798613947718112900,
+      "sha256": "68eee8781dfa80dc4e0aeb35f71e67e776dd88a0422d073e86f1772612313daa",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s1.glb": {
+      "bytes": 99864,
+      "mtime_ns": 1798613948389301700,
+      "sha256": "8be574fcf873778784914cdbe83c9baa0421d5ad261c4aedbf6bbdc199dc271f"
+    },
+    "SharedAssets/Tracks/track_asphalt_s1.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613948350471300,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s1.obj": {
+      "bytes": 293147,
+      "mtime_ns": 1798613948367144400,
+      "sha256": "56056d33e59d3c2670eea92e4341b76956a77675f8b38e4038b18768c9d73345"
+    },
+    "SharedAssets/Tracks/track_asphalt_s1_vcol.json": {
+      "bytes": 104542,
+      "mtime_ns": 1798613948384707200,
+      "sha256": "6e9a9be4ad2236f7f23e084c2b63658cdfac791e3fed5459066ff065850dd655",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s2.glb": {
+      "bytes": 157584,
+      "mtime_ns": 1798613948737747700,
+      "sha256": "f598e2a524475cd3abf2be9134e7b210ac2311edfb0e9b75af98d64c9990913f"
+    },
+    "SharedAssets/Tracks/track_asphalt_s2.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613948679530000,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s2.obj": {
+      "bytes": 478733,
+      "mtime_ns": 1798613948708866600,
+      "sha256": "46a8a12e2e78307f86c7ff10851223258fc94a8f26e0a80c09c06a1bd1b362e5"
+    },
+    "SharedAssets/Tracks/track_asphalt_s2_vcol.json": {
+      "bytes": 161868,
+      "mtime_ns": 1798613948728676900,
+      "sha256": "ab2e71585ee6539aa5503f5158bd1ce323ec43865209b1b6913c4718556c058b",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s3.glb": {
+      "bytes": 122064,
+      "mtime_ns": 1798613949078754400,
+      "sha256": "3dc1a38f87f537bb838f169c65072412e38411828a8dd4570248818315ee9e74"
+    },
+    "SharedAssets/Tracks/track_asphalt_s3.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949035045800,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s3.obj": {
+      "bytes": 365976,
+      "mtime_ns": 1798613949056054800,
+      "sha256": "ae9a0e7732aff49e8fc777c77eb88b82a9440137d50a774e895764cec4fcd660"
+    },
+    "SharedAssets/Tracks/track_asphalt_s3_vcol.json": {
+      "bytes": 122029,
+      "mtime_ns": 1798613949073021400,
+      "sha256": "81d6fe157f4f493ef25cd26bffb76db32ae9ab848a2f1c93108c2cb300187c10",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s4.glb": {
+      "bytes": 135388,
+      "mtime_ns": 1798613949400918900,
+      "sha256": "ea03ec627136d909474485525c00e288e4bc2dfb8f213a6d54428e89fb70480b"
+    },
+    "SharedAssets/Tracks/track_asphalt_s4.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949347764200,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s4.obj": {
+      "bytes": 408600,
+      "mtime_ns": 1798613949375274700,
+      "sha256": "cfaa62a70057afb659325efe01c8e631d4e5f258eb4981bc47846b9f306d7aa0"
+    },
+    "SharedAssets/Tracks/track_asphalt_s4_vcol.json": {
+      "bytes": 136802,
+      "mtime_ns": 1798613949394187800,
+      "sha256": "fd8671fd63942e3e7f4e39e56ff671ec2231f53d3dce0ad0748c2ecae423b5fd",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_asphalt_s5.glb": {
+      "bytes": 193104,
+      "mtime_ns": 1798613949968577900,
+      "sha256": "cac023ddcb5e378a9d717f9c14ef54d7e26eddfa9359cbd2a87344bb6bf32d96"
+    },
+    "SharedAssets/Tracks/track_asphalt_s5.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949894688000,
+      "sha256": "fb99fe74c44a667d05d5b841c9d31441d79979bbb6fe6639340720e68f77f751"
+    },
+    "SharedAssets/Tracks/track_asphalt_s5.obj": {
+      "bytes": 588186,
+      "mtime_ns": 1798613949931324900,
+      "sha256": "705d2367161c1c5b16440140716431845a4f78a503549e06cbebad7e42490652"
+    },
+    "SharedAssets/Tracks/track_asphalt_s5_vcol.json": {
+      "bytes": 197179,
+      "mtime_ns": 1798613949962024800,
+      "sha256": "7103f55042ca8f33bafb66781ba8d9550eb3da695a3a0e553288efc7f14c23ef",
+      "archived": true
+    },
+    "SharedAssets/Tracks/track_barriers_s0.glb": {
+      "bytes": 558576,
+      "mtime_ns": 1798613948292933700,
+      "sha256": "bc6f6d9b1cdf385c82073873df2973d1f17621ddd324d4e94197d58ba1e2dc37"
+    },
+    "SharedAssets/Tracks/track_barriers_s0.mtl": {
+      "bytes": 856,
+      "mtime_ns": 1798613948177645600,
+      "sha256": "2bc31e6348923445b4516fad2302f909916829d74d43e024be47a7cbb28b790d"
+    },
+    "SharedAssets/Tracks/track_barriers_s0.obj": {
+      "bytes": 1545491,
+      "mtime_ns": 1798613948262778500,
+      "sha256": "778858fa01724ae1671c2230da26d11b6d0c041fda6877410ea341309e129161"
+    },
+    "SharedAssets/Tracks/track_barriers_s1.glb": {
+      "bytes": 183604,
+      "mtime_ns": 1798613948604885200,
+      "sha256": "a59de3853a4e6f10e784f301d98959896919d95a5396b53330cec47ba53ea362"
+    },
+    "SharedAssets/Tracks/track_barriers_s1.mtl": {
+      "bytes": 856,
+      "mtime_ns": 1798613948556403700,
+      "sha256": "b631a80e5522b8acfaa65d3f6a8c873b441965d9217ed10bcb33d9400f64b59c"
+    },
+    "SharedAssets/Tracks/track_barriers_s1.obj": {
+      "bytes": 500160,
+      "mtime_ns": 1798613948590252500,
+      "sha256": "7a4a8f24d287ca4bbf925cc77d8e51cb88ad75ff4892fd80b7d004679c27109d"
+    },
+    "SharedAssets/Tracks/track_barriers_s2.glb": {
+      "bytes": 215516,
+      "mtime_ns": 1798613948978406400,
+      "sha256": "dc3489a6db830ac6cce6c6c26b45a312b512582683e5d8aec2e65afcebb34b2b"
+    },
+    "SharedAssets/Tracks/track_barriers_s2.mtl": {
+      "bytes": 354,
+      "mtime_ns": 1798613948930690400,
+      "sha256": "25033310cf815320585483af58ae2ba71ea67ccf96a01533f9c4725c0dfd99a3"
+    },
+    "SharedAssets/Tracks/track_barriers_s2.obj": {
+      "bytes": 603680,
+      "mtime_ns": 1798613948972759300,
+      "sha256": "a593032b0d916bcfe4211f7b6e9ada9a1dc1b94fd80d84aceeebed9fab997d69"
+    },
+    "SharedAssets/Tracks/track_barriers_s3.glb": {
+      "bytes": 166556,
+      "mtime_ns": 1798613949283232700,
+      "sha256": "adbc86ff5e55e8171fc25f5f8e596f098f47fbb406fba3ad4c806ccf39a117b6"
+    },
+    "SharedAssets/Tracks/track_barriers_s3.mtl": {
+      "bytes": 354,
+      "mtime_ns": 1798613949241974000,
+      "sha256": "25033310cf815320585483af58ae2ba71ea67ccf96a01533f9c4725c0dfd99a3"
+    },
+    "SharedAssets/Tracks/track_barriers_s3.obj": {
+      "bytes": 467048,
+      "mtime_ns": 1798613949277204200,
+      "sha256": "2945ce6ec5fb5410686b378c573f576291d6d51166f49529f159014372171c94"
+    },
+    "SharedAssets/Tracks/track_barriers_s4.glb": {
+      "bytes": 311728,
+      "mtime_ns": 1798613949779006300,
+      "sha256": "912deae5b21cb4cf8fda1e20020bf1534afab5c941af1338356dc018778d1393"
+    },
+    "SharedAssets/Tracks/track_barriers_s4.mtl": {
+      "bytes": 856,
+      "mtime_ns": 1798613949680532300,
+      "sha256": "2bc31e6348923445b4516fad2302f909916829d74d43e024be47a7cbb28b790d"
+    },
+    "SharedAssets/Tracks/track_barriers_s4.obj": {
+      "bytes": 866581,
+      "mtime_ns": 1798613949746614600,
+      "sha256": "fafc466fe789ecdd0bba3b13bf6e363ed79b36132e5f27840986d4a2a8ea3ccc"
+    },
+    "SharedAssets/Tracks/track_barriers_s5.glb": {
+      "bytes": 353404,
+      "mtime_ns": 1798613950359250800,
+      "sha256": "20830e87de644daca16f21680757579c8458b71b9b646a6fa65e4999cf043061"
+    },
+    "SharedAssets/Tracks/track_barriers_s5.mtl": {
+      "bytes": 599,
+      "mtime_ns": 1798613950261373900,
+      "sha256": "9d2a744fd24817c3fa245f55ad85e7cb9972161468cbfe4ffed50c80e12b9a77"
+    },
+    "SharedAssets/Tracks/track_barriers_s5.obj": {
+      "bytes": 977054,
+      "mtime_ns": 1798613950334862100,
+      "sha256": "1db051210b9b9c2e5c313ce61e94c1ab4101d46e776fdbc6aeeb0a4ef28fb3d1"
+    },
+    "SharedAssets/Tracks/track_distant_terrain.glb": {
+      "bytes": 719156,
+      "mtime_ns": 1798613950613633400,
+      "sha256": "4f31581dbab37b4bfdfea662844ee172c659d5f33c5868e8b410fb2689244a3d"
+    },
+    "SharedAssets/Tracks/track_distant_terrain.mtl": {
+      "bytes": 345,
+      "mtime_ns": 1798613950458085100,
+      "sha256": "40d0a170a9c180f3a10728947caca34be1a57496b31a5ef3bc30e8f3b594d814"
+    },
+    "SharedAssets/Tracks/track_distant_terrain.obj": {
+      "bytes": 2958483,
+      "mtime_ns": 1798613950600020800,
+      "sha256": "67ce97e7d7efc03468531d3612da2e7abddf7ec9efda5a8edd02287046cda399"
+    },
+    "SharedAssets/Tracks/track_kerbs_s0.glb": {
+      "bytes": 556192,
+      "mtime_ns": 1798613947865581400,
+      "sha256": "39baf17f62861abc9afbfa4aeb0139ca51ba09b6fbe05b1e7c190211cefc026e"
+    },
+    "SharedAssets/Tracks/track_kerbs_s0.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613947751562600,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s0.obj": {
+      "bytes": 1526419,
+      "mtime_ns": 1798613947853300700,
+      "sha256": "b1fcfede379dba98f12ae3b897c7fb1350afcb96c63aae90773f9a388d6105ed"
+    },
+    "SharedAssets/Tracks/track_kerbs_s1.glb": {
+      "bytes": 180832,
+      "mtime_ns": 1798613948444195800,
+      "sha256": "1859a1f14f9a4a15a3929d38e84f99d9049e8a1b1e846eb01727a175961b1ab3"
+    },
+    "SharedAssets/Tracks/track_kerbs_s1.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613948405843800,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s1.obj": {
+      "bytes": 495695,
+      "mtime_ns": 1798613948438344300,
+      "sha256": "63ecf03ef8f2faa7623065291c18e828eaf33438fb03335072df54346d370a6e"
+    },
+    "SharedAssets/Tracks/track_kerbs_s2.glb": {
+      "bytes": 286912,
+      "mtime_ns": 1798613948824495600,
+      "sha256": "1a9581bf4c1f07535e3df427b3fce7e288bc4381b886ff43fed05e7a1f4d544b"
+    },
+    "SharedAssets/Tracks/track_kerbs_s2.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613948760392900,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s2.obj": {
+      "bytes": 801588,
+      "mtime_ns": 1798613948815737400,
+      "sha256": "8752ce93307273fad56880d0273a542b5a4e49c4f773e44b17b86c926c6cffeb"
+    },
+    "SharedAssets/Tracks/track_kerbs_s3.glb": {
+      "bytes": 221628,
+      "mtime_ns": 1798613949156670100,
+      "sha256": "3f709a8c5aa3714c55d1fd0a2cd1ccd667ea2d1143aa1e82e1f1ee3c3b182077"
+    },
+    "SharedAssets/Tracks/track_kerbs_s3.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949099710200,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s3.obj": {
+      "bytes": 620590,
+      "mtime_ns": 1798613949146670800,
+      "sha256": "73aaeae52e8287fc5204640c8a468cd789bb73ad5288ce3276212e6b7ee5ce2f"
+    },
+    "SharedAssets/Tracks/track_kerbs_s4.glb": {
+      "bytes": 246108,
+      "mtime_ns": 1798613949485214100,
+      "sha256": "589a8c8b3558c8159fd28adc3eda9d7a4076fc24cdfe1a302d061fe2e6090475"
+    },
+    "SharedAssets/Tracks/track_kerbs_s4.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949421870500,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s4.obj": {
+      "bytes": 686548,
+      "mtime_ns": 1798613949472032700,
+      "sha256": "659b45ead942fe1ec9d4084dab76fa89bf091da735253dd5ef316d35d16bcbc4"
+    },
+    "SharedAssets/Tracks/track_kerbs_s5.glb": {
+      "bytes": 352200,
+      "mtime_ns": 1798613950066625700,
+      "sha256": "9994aba89ca6799c10b55c976514970e5d72b21a89c0a71ac8f0378fc7760326"
+    },
+    "SharedAssets/Tracks/track_kerbs_s5.mtl": {
+      "bytes": 342,
+      "mtime_ns": 1798613949991449400,
+      "sha256": "40cc9a6d13caaee7b6d69a118e64684b76006e8d925e935d3733e9a210853572"
+    },
+    "SharedAssets/Tracks/track_kerbs_s5.obj": {
+      "bytes": 974572,
+      "mtime_ns": 1798613950057181600,
+      "sha256": "ff7429600fc902b391cd7e411d2859725d35e06290a4d193c6a7f50bcddbfa74"
+    },
+    "SharedAssets/Tracks/track_runoff_s0.glb": {
+      "bytes": 314812,
+      "mtime_ns": 1798613948010839800,
+      "sha256": "733fdb7ac630b29a2fb44e552a85f644811aa29d83c9c43caaaad9fac155f788"
+    },
+    "SharedAssets/Tracks/track_runoff_s0.mtl": {
+      "bytes": 335,
+      "mtime_ns": 1798613947943727100,
+      "sha256": "9216750e15482663e574b9b97d9a631a47b879a67561efc12cf36d79474884c9"
+    },
+    "SharedAssets/Tracks/track_runoff_s0.obj": {
+      "bytes": 1145650,
+      "mtime_ns": 1798613948003280900,
+      "sha256": "e853160edc79f74f31bd67541a374cd8e5c903effd9c47b7483f0e8ec13d9ac5"
+    },
+    "SharedAssets/Tracks/track_runoff_s1.glb": {
+      "bytes": 104148,
+      "mtime_ns": 1798613948501598600,
+      "sha256": "a09d5703bbb802a80b1b60223b0ca8268ab2fe60c7254520238085842c3cda82"
+    },
+    "SharedAssets/Tracks/track_runoff_s1.mtl": {
+      "bytes": 571,
+      "mtime_ns": 1798613948472452700,
+      "sha256": "7eab00cdf2d2fae41045aecbec7d35faa8e3b3d18cd85155fe184f06cd8c1824"
+    },
+    "SharedAssets/Tracks/track_runoff_s1.obj": {
+      "bytes": 363597,
+      "mtime_ns": 1798613948494474600,
+      "sha256": "b1d9ec51df41eed806574042bdff072839cc18555eb5e39a7d2d30a078b21f25"
+    },
+    "SharedAssets/Tracks/track_runoff_s2.glb": {
+      "bytes": 163012,
+      "mtime_ns": 1798613948908626100,
+      "sha256": "11795761b8ffbeb436f06d1a13ba665ab0d834d3db6764702912c9d9fa68f005"
+    },
+    "SharedAssets/Tracks/track_runoff_s2.mtl": {
+      "bytes": 335,
+      "mtime_ns": 1798613948868620900,
+      "sha256": "9216750e15482663e574b9b97d9a631a47b879a67561efc12cf36d79474884c9"
+    },
+    "SharedAssets/Tracks/track_runoff_s2.obj": {
+      "bytes": 589409,
+      "mtime_ns": 1798613948902808600,
+      "sha256": "23dad0c2fcd13d28443163738e4eb936ba8107d642c1c2432145ce3ee2f4f0b8"
+    },
+    "SharedAssets/Tracks/track_runoff_s3.glb": {
+      "bytes": 127156,
+      "mtime_ns": 1798613949227477400,
+      "sha256": "a5b4c0377b8c6bc4eacaf636ea1f06e851e57bdba7b4d792e436ecde3e3123a5"
+    },
+    "SharedAssets/Tracks/track_runoff_s3.mtl": {
+      "bytes": 571,
+      "mtime_ns": 1798613949194405400,
+      "sha256": "7eab00cdf2d2fae41045aecbec7d35faa8e3b3d18cd85155fe184f06cd8c1824"
+    },
+    "SharedAssets/Tracks/track_runoff_s3.obj": {
+      "bytes": 452770,
+      "mtime_ns": 1798613949221205500,
+      "sha256": "7b21f8c59621841761521016f030715f0586f805a0e5956fbb610e3daca624d8"
+    },
+    "SharedAssets/Tracks/track_runoff_s4.glb": {
+      "bytes": 140960,
+      "mtime_ns": 1798613949544323200,
+      "sha256": "33288d37f8e25df3938c726f77c114659733959a18c22d143d9111844425398a"
+    },
+    "SharedAssets/Tracks/track_runoff_s4.mtl": {
+      "bytes": 571,
+      "mtime_ns": 1798613949513858900,
+      "sha256": "e04ae8f662b331065a7d5374061a708d642db9f8f6aa21ec7c1a547a0b08d16e"
+    },
+    "SharedAssets/Tracks/track_runoff_s4.obj": {
+      "bytes": 504141,
+      "mtime_ns": 1798613949538633400,
+      "sha256": "a9a57c08da4ccbfcb6782624e1b677e217d3b829232ef140fceab48782c23095"
+    },
+    "SharedAssets/Tracks/track_runoff_s5.glb": {
+      "bytes": 199808,
+      "mtime_ns": 1798613950154178700,
+      "sha256": "9cb03cdd746e331590ae405db4de4003d114607384d4dfd885471a8226424dc9"
+    },
+    "SharedAssets/Tracks/track_runoff_s5.mtl": {
+      "bytes": 335,
+      "mtime_ns": 1798613950103570300,
+      "sha256": "9216750e15482663e574b9b97d9a631a47b879a67561efc12cf36d79474884c9"
+    },
+    "SharedAssets/Tracks/track_runoff_s5.obj": {
+      "bytes": 723347,
+      "mtime_ns": 1798613950146916200,
+      "sha256": "b3b743f9bc365b7f476615648b4560d48a60f7666dc43e9d16568444c4ebb0bd"
+    },
+    "Tools/Analysis/analyze_benchmarks.py": {
+      "bytes": 49260,
+      "mtime_ns": 1798613589136311600,
+      "sha256": "873f2e16b10d4e969e019fe156c865fe3aa551c464ff254be35bb19ea6871943",
+      "archived": true
+    },
+    "Tools/Analysis/__pycache__/analyze_benchmarks.cpython-310.pyc": {
+      "bytes": 37926,
+      "mtime_ns": 1798613664917550300,
+      "sha256": "02fc4a44fd254b46ac624481ecb8474b4d66c43906d15cf77c92dac06536615c"
+    },
+    "Tools/Analysis/tests/test_analysis_pipeline.py": {
+      "bytes": 17607,
+      "mtime_ns": 1798613628794471800,
+      "sha256": "025188c730b7bc2940d06f3c9b83af7bada5daba85bd641bafb871d54a3ff7de",
+      "archived": true
+    },
+    "Tools/Analysis/tests/__pycache__/test_analysis_pipeline.cpython-310.pyc": {
+      "bytes": 14539,
+      "mtime_ns": 1798613665408427400,
+      "sha256": "b2c865d7a91015bac753ff1d6d1b5fb24ffe9e7e69d4a38523344f39b5a81892"
+    },
+    "Tools/AssetGenerator/blender_convert_fbx.py": {
+      "bytes": 2411,
+      "mtime_ns": 1798613787927282100,
+      "sha256": "3916bdd2a1913f4f42a2889c09bdc2015fdea5d1ae6a0ede036446ce002731bc",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_all.py": {
+      "bytes": 14188,
+      "mtime_ns": 1798613787808016600,
+      "sha256": "f510c491a4543d7190acce38f9fd8f46999123e0117b3255d06827ad185622fb",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_circuit.py": {
+      "bytes": 63445,
+      "mtime_ns": 1798613683852404300,
+      "sha256": "45c73dbfeb8238099a8b3d726695ff5a43febcb0678eaf39b7cfd660a336c855",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_formula_car.py": {
+      "bytes": 51718,
+      "mtime_ns": 1798613410722841600,
+      "sha256": "c0d042a2599808eb01bec7ae98cdde8f817338c3569b2d539209e8b382867244",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_previews.py": {
+      "bytes": 23401,
+      "mtime_ns": 1798613758464543800,
+      "sha256": "baa10cbb6965a7149a09987cce2c18674ab41ac8978dc48a4baab700783c79ad",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_textures.py": {
+      "bytes": 48923,
+      "mtime_ns": 1798613891397009700,
+      "sha256": "ac5d201c3a29ac1d34742fa33681c941dd9a986dfe68c4bf22d812f55130af03",
+      "archived": true
+    },
+    "Tools/AssetGenerator/mesh_io.py": {
+      "bytes": 54227,
+      "mtime_ns": 1798613683820230200,
+      "sha256": "0b1f4e467c2b0248ffb8d31504fd23928cfc032a86c9d0774a8717b26292bf84",
+      "archived": true
+    },
+    "Tools/AssetGenerator/__pycache__/generate_circuit.cpython-310.pyc": {
+      "bytes": 38389,
+      "mtime_ns": 1798613813078082800,
+      "sha256": "fdde2fb29e3150fe98ef0f236d16645a4e231d36b1de3fbea457aa64bac12501"
+    },
+    "Tools/AssetGenerator/__pycache__/generate_formula_car.cpython-310.pyc": {
+      "bytes": 31009,
+      "mtime_ns": 1798613815402314900,
+      "sha256": "f8effc6e8908a1977761ce50aee427e21fcd00d8782112d0c3feb704669ce41b"
+    },
+    "Tools/AssetGenerator/__pycache__/generate_previews.cpython-310.pyc": {
+      "bytes": 20350,
+      "mtime_ns": 1798613815424860800,
+      "sha256": "9debb719ec6577c298c798cbe2a20dd44743fdd954e6bba597850f3a5ab16880"
+    },
+    "Tools/AssetGenerator/__pycache__/generate_textures.cpython-310.pyc": {
+      "bytes": 36491,
+      "mtime_ns": 1798613915403926800,
+      "sha256": "434b746206f42190504eff0c79e5897c0f68e73ccb393f1086850e420a53f8ae"
+    },
+    "Tools/AssetGenerator/__pycache__/mesh_io.cpython-310.pyc": {
+      "bytes": 41994,
+      "mtime_ns": 1798613700083740600,
+      "sha256": "3ddc328b6733b259f1ac244a68fcd68d7e75e617f912f7b348de8f998ef58f26"
+    },
+    "Tools/Benchmark/telemetry_sidecar.py": {
+      "bytes": 15413,
+      "mtime_ns": 1798613174096170800,
+      "sha256": "0fc0c609611b75890538e862864f4fa6ceac1ee45b1b5c91f6f9bf8f1b59d151",
+      "archived": true
+    },
+    "Tools/Benchmark/__pycache__/telemetry_sidecar.cpython-310.pyc": {
+      "bytes": 10391,
+      "mtime_ns": 1798613663785700900,
+      "sha256": "dcc9caf1eab854b6666d0ab1719e38b87bb7cd3323c5fb09085756b14dfc41f8"
+    },
+    "Tools/Build/Find-Toolchains.ps1": {
+      "bytes": 45142,
+      "mtime_ns": 1798613952755259600,
+      "sha256": "4ae20f5039ced7a44b7107096a649fb386e29d9cbfd8b5bbf26772af480a0c70",
+      "archived": true
+    },
+    "Tools/Capture/compose_comparisons.py": {
+      "bytes": 15762,
+      "mtime_ns": 1798613260949521400,
+      "sha256": "76641bd90c1001f615eedce5ad0ae74fade562ad1d85a363a18ebfce35bdaed9",
+      "archived": true
+    },
+    "Tools/Capture/__pycache__/compose_comparisons.cpython-310.pyc": {
+      "bytes": 12462,
+      "mtime_ns": 1798613664337372600,
+      "sha256": "9b11fd02b354d6d7db8ce070e17818480324ea48e3681479abb9c8374bed3f52"
+    },
+    "Unity-HDRP/README.md": {
+      "bytes": 3511,
+      "mtime_ns": 1798613235061502300,
+      "sha256": "3e15db4ae9526600705b31e59eb4ba9169123d7eb0d71a25e4e82db4ca5743a8",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Editor/FormulaBenchmark.HDRP.Editor.asmdef": {
+      "bytes": 607,
+      "mtime_ns": 1798613291781268200,
+      "sha256": "e540fb65bccccf3baed261b46929a60af2dbdf13dac20edb055ed470b8b9eeee",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Editor/HdrpAssetPostprocessor.cs": {
+      "bytes": 6226,
+      "mtime_ns": 1798613826555558800,
+      "sha256": "803fba6865976533aa492e1dddad9c9c99f296f8877b56bab8298252341686a3",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Editor/ProjectBootstrap.cs": {
+      "bytes": 77433,
+      "mtime_ns": 1798613863423664600,
+      "sha256": "019ab495a9bf078096f29e01821334d7d641e49d35b26535d0ac3bd10b82af8b",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs": {
+      "bytes": 9125,
+      "mtime_ns": 1798613573656443100,
+      "sha256": "0acc040eee92665512445380c3a2a469dfbfa7d62628e3ff93e96703476e3f78",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/BenchmarkRunner.cs": {
+      "bytes": 38009,
+      "mtime_ns": 1798613863497210900,
+      "sha256": "cf4b22cec88ff3ac38bd14abb16ca95825a8db03563ebc73f2822a13b12a05c1",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CameraRigController.cs": {
+      "bytes": 9643,
+      "mtime_ns": 1798613863334161600,
+      "sha256": "33d0a8d47a193f2c686fd929ff9a913079a389c8e7b475b0b68a732eac320ff7",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CircuitDataModels.cs": {
+      "bytes": 61642,
+      "mtime_ns": 1798613444318080900,
+      "sha256": "592de490e1fa6920cca80e30fc85ba854b00f5a5c3fdd17361153d32d14220a8",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": {
+      "bytes": 5487,
+      "mtime_ns": 1798613573687489600,
+      "sha256": "06d33dd93db307d4e4c6528167a6ba14990d1a142d3802694cc3dad20a1533e0",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/FormulaBenchmark.HDRP.Runtime.asmdef": {
+      "bytes": 484,
+      "mtime_ns": 1798613291693984000,
+      "sha256": "5e89cee10fdcdd05578a3fc76c7f561b3979df3ddde1efd1efe1492cbb7b3456",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/FormulaCarController.cs": {
+      "bytes": 12442,
+      "mtime_ns": 1798613444467949300,
+      "sha256": "60a60cb512f3586168ff3fa68b9fc772b9bc4b3b6ce291c0306c2c56c03ff6f4",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpAsphaltMaterialController.cs": {
+      "bytes": 9362,
+      "mtime_ns": 1798613573559889900,
+      "sha256": "773f6dcae0299a737145f32b2ce03a0b676ff1381b5916523d851eab91ac0001",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpEnvironmentController.cs": {
+      "bytes": 19559,
+      "mtime_ns": 1798613573594820800,
+      "sha256": "caef2b943aafd93ac42579e2236bfa9b551c9c632e179e602b17779895e4e28e",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpQualityAndAblationController.cs": {
+      "bytes": 15417,
+      "mtime_ns": 1798613619406763300,
+      "sha256": "4a2eaa1073d4cc457e484f95d5cf9215b812284d16e5b63f1527fac828b3771c",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/MiniJson.cs": {
+      "bytes": 17712,
+      "mtime_ns": 1798613444238725500,
+      "sha256": "8f85ebf39fe30a151ad353f6b50bc654ca351d914a87adbf21d7fb335a5ce5eb",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs": {
+      "bytes": 12027,
+      "mtime_ns": 1798613444543878400,
+      "sha256": "5526be80fdb5a52b76ec376e5961ad89b25a5023e3473ead60a0fc04a6cea874",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs": {
+      "bytes": 8166,
+      "mtime_ns": 1798613573626496000,
+      "sha256": "e6bcb8098de1fffcf120bf6d4ed35adc50a49d7fcc193beffa6fbe72937b1a76",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/TrackSpline.cs": {
+      "bytes": 5123,
+      "mtime_ns": 1798613444392467600,
+      "sha256": "eae9c925ae3890d8076f36cbfadabb3b48da0c751789253cd3413280f98f5926",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Shaders/FormulaAsphaltHDRP.shader": {
+      "bytes": 17261,
+      "mtime_ns": 1798613309367008200,
+      "sha256": "4e4a30ce42a77cda989044aa1c4810fa568a7c48096f2fa338055ac5cdb721c9",
+      "archived": true
+    },
+    "Unity-HDRP/Packages/manifest.json": {
+      "bytes": 1048,
+      "mtime_ns": 1798613235174683900,
+      "sha256": "aa0d763a5aa2d56b4fb8f25d0a9079ad38a0a15d7f4032665121b98fbbc91370",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/EditorSettings.asset": {
+      "bytes": 1500,
+      "mtime_ns": 1798613235379169300,
+      "sha256": "96ad1a8d65824108df7da0cdda88cea7df7e9157d5d86292c1161e2095b35737",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/GraphicsSettings.asset": {
+      "bytes": 1109,
+      "mtime_ns": 1798613235827282400,
+      "sha256": "402655544c6202f6ee55313bef74ee1c2f172594c98c5300fe9f1ce29c52a688",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/ProjectSettings.asset": {
+      "bytes": 878,
+      "mtime_ns": 1798613235926374700,
+      "sha256": "4fd1847837b9d71670d56561f6469378b356991d7f6358939bf8f3c1b4c4628b",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/ProjectVersion.txt": {
+      "bytes": 85,
+      "mtime_ns": 1798613235277705500,
+      "sha256": "8defed13d43a536935fdea7fb08bbc00fcd39899667f3b897e73d779ffa08b98",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/QualitySettings.asset": {
+      "bytes": 5899,
+      "mtime_ns": 1798613235713215500,
+      "sha256": "8c0112f234cdaf91c4b7ed658882f1ead106ed37f367c746a36ec4d93383b24d",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/TagManager.asset": {
+      "bytes": 584,
+      "mtime_ns": 1798613235482059800,
+      "sha256": "6e9cd82e6925a516d00787157ab6e762e954b0eb116c62703c241abec5b88070",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/TimeManager.asset": {
+      "bytes": 195,
+      "mtime_ns": 1798613235582365800,
+      "sha256": "64446c122c1254d8b1c7ec8a01d78ddb9c20a9714f4377d508b7fddfecac7008",
+      "archived": true
+    },
+    "Unity-URP/README.md": {
+      "bytes": 6090,
+      "mtime_ns": 1798613050875444400,
+      "sha256": "f5d465206dca55cc8567e4f82a4223e98e80626f3c748dd10170f04c51381110",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Editor/FormulaBenchmark.URP.Editor.asmdef": {
+      "bytes": 594,
+      "mtime_ns": 1798613628963687000,
+      "sha256": "9dc90b9687211e4d0d7bd122cfd94f388c4fc40802b83bb7d3b7600cbdca7ced",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Editor/ProjectBootstrap.cs": {
+      "bytes": 86118,
+      "mtime_ns": 1798613933883294900,
+      "sha256": "a7278cda37dd2ae0157a2b7957a35ca037cd42ec8b0903f641c139e1602f51a1",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Editor/UrpAssetPostprocessor.cs": {
+      "bytes": 4602,
+      "mtime_ns": 1798613629071052500,
+      "sha256": "3545e611d0d3684a73082d2cd7ff043fab212af3d02e3856b7b45420caa53b9c",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs": {
+      "bytes": 5738,
+      "mtime_ns": 1798613418147578900,
+      "sha256": "61c149881bcbc96156f58d1a026b93b3ad0c6d10b94edf4d79de1ddbed0399d8",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs": {
+      "bytes": 41099,
+      "mtime_ns": 1798613500157401300,
+      "sha256": "59893b227f7cae8bdda3d2c9cebef05d7e0badf06ee0b718e91ca0b3e00372e1",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CameraRigController.cs": {
+      "bytes": 7460,
+      "mtime_ns": 1798613417953562400,
+      "sha256": "2ebec390f5052e5bde38d72863ecee98fba5cf33961226fea556889e30b13074",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CircuitDataModels.cs": {
+      "bytes": 55750,
+      "mtime_ns": 1798613300408122900,
+      "sha256": "dc4ad5a6617f384cc06262dd2badc1099434d28c4f9ed6689a25f99dd416019e",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": {
+      "bytes": 9948,
+      "mtime_ns": 1798613418216276500,
+      "sha256": "a283009b86d90b617cbd872f50468af2fc09fe3d9cc625b958181155818ff515",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/EnvironmentController.cs": {
+      "bytes": 11936,
+      "mtime_ns": 1798613418016037700,
+      "sha256": "34229ed6df6d9561c2d6f27347fa18282100f8a7404c7d534fc8a328e84ec61d",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/FormulaBenchmark.URP.Runtime.asmdef": {
+      "bytes": 449,
+      "mtime_ns": 1798613300336913200,
+      "sha256": "44820589d8a9f7c3bca6acbe32889583a7ccc92e3c2a54ac1bc585fce57a4234",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/FormulaCarController.cs": {
+      "bytes": 17310,
+      "mtime_ns": 1798613940938595000,
+      "sha256": "0c93823255834d4d595c968c238d00b64d6738a4fa2934e4f32395eb8aa2b385",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/MiniJson.cs": {
+      "bytes": 17763,
+      "mtime_ns": 1798613300366554600,
+      "sha256": "0d391b2e07dae5b8ef97dcdbe41fa27cd41901197a657b5a1eb573e6b96371b3",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/RaceGridManager.cs": {
+      "bytes": 13806,
+      "mtime_ns": 1798613417883495200,
+      "sha256": "3fa124c53289adda23cf86f65d96f15ca4eb9a3bc311ffdf90c8c355dfb79779",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs": {
+      "bytes": 10082,
+      "mtime_ns": 1798613418079545700,
+      "sha256": "474f3675a8150739db63fcd6cfcda5c8107972142295c24e6bc64a78b98bcc82",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/TrackSpline.cs": {
+      "bytes": 10986,
+      "mtime_ns": 1798613300442067900,
+      "sha256": "01ce3b9916137d5a27363eeb6e6ae8a0bd8f37115cc62bce3592777b9324fce1",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/UrpQualityAndAblationController.cs": {
+      "bytes": 19654,
+      "mtime_ns": 1798613500055293400,
+      "sha256": "ce869cbb16d2c7af077f34af5a06f715ae07178f3078bb1b6c62af927c3f18de",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaAsphaltURP.shader": {
+      "bytes": 25653,
+      "mtime_ns": 1798613665389650200,
+      "sha256": "b2a07ef5cb1e160d0d6de6936ece855326179fca090c293ed316e1f33c86512f",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaCarPaintURP.shader": {
+      "bytes": 23462,
+      "mtime_ns": 1798613665484923800,
+      "sha256": "dd00e7bb6d7a8345c2696887312b91a6a8677ceb5c96e5d32e7425721dae61e3",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaCarbonURP.shader": {
+      "bytes": 22251,
+      "mtime_ns": 1798613665577990600,
+      "sha256": "8167d008c6a63851e8ed7c988a98277b6688cc05e9281ccc1e4d1167899b730c",
+      "archived": true
+    },
+    "Unity-URP/Packages/manifest.json": {
+      "bytes": 1042,
+      "mtime_ns": 1798613050100583500,
+      "sha256": "57df2ab2d904717e0c325bd1d61796c3b0561b1b19e3f56ecc260e259d5e772b",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/EditorSettings.asset": {
+      "bytes": 1499,
+      "mtime_ns": 1798613050277941100,
+      "sha256": "a2f449d19b511e166b7ebb63dedfdc16baa9cb2b16f207314d39bd8a4e0cf458",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/GraphicsSettings.asset": {
+      "bytes": 1109,
+      "mtime_ns": 1798613050680232500,
+      "sha256": "905abdc0ccab6f6d2625a1bbb941b766146b9ee96146e06bcb347c9815502921",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/ProjectSettings.asset": {
+      "bytes": 877,
+      "mtime_ns": 1798613050781555400,
+      "sha256": "71e2a82d7461eab61bdca20f2c44cee513b9018ba07119ed8c2c964ba4df7608",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/ProjectVersion.txt": {
+      "bytes": 85,
+      "mtime_ns": 1798613050194102100,
+      "sha256": "8defed13d43a536935fdea7fb08bbc00fcd39899667f3b897e73d779ffa08b98",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/QualitySettings.asset": {
+      "bytes": 5899,
+      "mtime_ns": 1798613050582970400,
+      "sha256": "8c0112f234cdaf91c4b7ed658882f1ead106ed37f367c746a36ec4d93383b24d",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/TagManager.asset": {
+      "bytes": 584,
+      "mtime_ns": 1798613050381167600,
+      "sha256": "6e9cd82e6925a516d00787157ab6e762e954b0eb116c62703c241abec5b88070",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/TimeManager.asset": {
+      "bytes": 195,
+      "mtime_ns": 1798613050475764700,
+      "sha256": "64446c122c1254d8b1c7ec8a01d78ddb9c20a9714f4377d508b7fddfecac7008",
+      "archived": true
+    },
+    "Unreal-Engine/FormulaBenchmark.uproject": {
+      "bytes": 571,
+      "mtime_ns": 1798613125011459800,
+      "sha256": "773846cfc3941f7ec33aebac85adb6483e1aba8cfadefa6912855fdf78f95ef4",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultEngine.ini": {
+      "bytes": 2731,
+      "mtime_ns": 1798613125053275500,
+      "sha256": "774d6250951199fe2fb467b452437aebc6b1115138c935eeab01bb97f3b0dc8c",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultGame.ini": {
+      "bytes": 797,
+      "mtime_ns": 1798613125081975900,
+      "sha256": "66879ae5110b686bfcba64c79d59d3302ea4e1c94989183defbd987b1bb28973",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultInput.ini": {
+      "bytes": 932,
+      "mtime_ns": 1798613125115555000,
+      "sha256": "4bbf439fa6317325207c595594c8de1cbcfd583a121571998eaddcda1338092f",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultScalability.ini": {
+      "bytes": 3835,
+      "mtime_ns": 1798613125145007200,
+      "sha256": "baeb12929007043e463a156f72ecadbef667c944893917c7b1053c8f3086b1c5",
+      "archived": true
+    },
+    "Unreal-Engine/Content/Python/setup_ue5_project.py": {
+      "bytes": 71090,
+      "mtime_ns": 1798613746457675200,
+      "sha256": "d1a2dd8a0eaed2a877f33a91ebf6181ab42fe44e604244f5c632c3f40faf399d",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark.Target.cs": {
+      "bytes": 444,
+      "mtime_ns": 1798613125177881000,
+      "sha256": "8c44b168d1037c39c0d7c085290e0b99e22eb1767d67dc8918e2cf9661a97b1e",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmarkEditor.Target.cs": {
+      "bytes": 458,
+      "mtime_ns": 1798613125218691200,
+      "sha256": "f165540c77971e07d2466ab553c35957535c80c73729b427770efa5ad2cee63a",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/FormulaBenchmark.Build.cs": {
+      "bytes": 549,
+      "mtime_ns": 1798613125256636800,
+      "sha256": "029b4df3d5538657c4a87bf6cc01aee0d7db44a1d2f59840859e18d31bcc6260",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkGameMode.cpp": {
+      "bytes": 696,
+      "mtime_ns": 1798613416583097700,
+      "sha256": "43fc3e680705217d97c5649dfc2c247665ebca5bbfa932de2752771dbe1268fe",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkModule.cpp": {
+      "bytes": 518,
+      "mtime_ns": 1798613182934312000,
+      "sha256": "299e990056f4e5487a83bac38be3e9177ed60912c030229f10647d47f89272d9",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp": {
+      "bytes": 43249,
+      "mtime_ns": 1798613865932176600,
+      "sha256": "1e3f4280c4aee3a599fc38b82b6d10b804ffc66f7eebd8ca3a81b4c2e92de519",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCameraRig.cpp": {
+      "bytes": 13300,
+      "mtime_ns": 1798613416178220200,
+      "sha256": "3524c5e9cc4384b41b68d31717972aa2648044cbf1c653175b77a9d2371f3014",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCarActor.cpp": {
+      "bytes": 12674,
+      "mtime_ns": 1798613301421060100,
+      "sha256": "8ff141a5541f484a7e9d5b4293360336f0c025e856b1a099b546c467731b607d",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaEnvironmentManager.cpp": {
+      "bytes": 19725,
+      "mtime_ns": 1798613456914848000,
+      "sha256": "17e37c3358d14cb56af8351b3f5088e29bae8ad4a75e264e4063fb3367fa6b40",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaInstancedPropActor.cpp": {
+      "bytes": 572,
+      "mtime_ns": 1798613725934590000,
+      "sha256": "225de4099d72002df962735f64536a93ee0085d6a57215b2b8ce5637737cb29e",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaMirrorCapture.cpp": {
+      "bytes": 3934,
+      "mtime_ns": 1798613190878076300,
+      "sha256": "102b6af9a56cfe6782d113a4273fce5fd20ce7dfd05c4324d05c6aac5419b424",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp": {
+      "bytes": 15130,
+      "mtime_ns": 1798613866027960000,
+      "sha256": "a633cf9aeb235a6189f74c266435b3dcf2289282eb59993ae755eb4b26755dd7",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaTrackManager.cpp": {
+      "bytes": 18849,
+      "mtime_ns": 1798613301362690200,
+      "sha256": "765a000963f0c286f0f652151fce21cf383eea98e04c23d8c2ce8c2778323a7c",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkGameMode.h": {
+      "bytes": 581,
+      "mtime_ns": 1798613416473466300,
+      "sha256": "7d44ebb56d6171a1c0b37a582ca80ff496cfe9abdae84fe26c8f872e82d701e1",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkModule.h": {
+      "bytes": 347,
+      "mtime_ns": 1798613182838902600,
+      "sha256": "67d551ad314ad0428f1a3f9361efe34d6689f0b814e7efa3192a55bf378fe940",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h": {
+      "bytes": 4067,
+      "mtime_ns": 1798613548647405500,
+      "sha256": "3a571adacd624af4735507ea0dda3339fec859ef1e72a7bc117431c231cba4c9",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkTypes.h": {
+      "bytes": 18993,
+      "mtime_ns": 1798613183034805800,
+      "sha256": "092bce0e51b187e0fc01355a61ff283d64604a10f17ee8640c93e94390a3c72e",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCameraRig.h": {
+      "bytes": 3439,
+      "mtime_ns": 1798613416082362500,
+      "sha256": "c4ea8084688fdb5d19403fff5010d1e642cc9d920d65093eaf7450dd87c1d731",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCarActor.h": {
+      "bytes": 5133,
+      "mtime_ns": 1798613301392246600,
+      "sha256": "9aa2fc624e73dc8b611823b83d6283ea4ad0f2ed4566af0616add47bacae7017",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCoordUtils.h": {
+      "bytes": 6485,
+      "mtime_ns": 1798613183130785000,
+      "sha256": "ad901c395a8e06277cfb73505ba9c8613c921c67759eef6c24ecb6d0782990be",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaEnvironmentManager.h": {
+      "bytes": 3811,
+      "mtime_ns": 1798613416274419300,
+      "sha256": "986e96370a7882ed8398ce3e8b2724a95aa910320ca0410bed23c8275f0c0a50",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaInstancedPropActor.h": {
+      "bytes": 846,
+      "mtime_ns": 1798613725849205000,
+      "sha256": "619254a6f79c3f305f9c0b1a6cc21091dc87327798e6ed7cecb5303fdc84a11c",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaMirrorCapture.h": {
+      "bytes": 2413,
+      "mtime_ns": 1798613183225979600,
+      "sha256": "9a60c2142fe630b757f86720e9dd5d4a491f6c96d7e6621d3e8204f62fbf10b5",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h": {
+      "bytes": 3287,
+      "mtime_ns": 1798613301451871500,
+      "sha256": "e2b46c9269bfbff2a0b23f5d44dae03930315bf89b1f79b95d0f5c23bca6e538",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaTrackManager.h": {
+      "bytes": 4215,
+      "mtime_ns": 1798613301331957300,
+      "sha256": "b653136ca634285ab0ae6ba10e1aa1f3b4175987a4b6b2f3b352546785f47a21",
+      "archived": true
+    }
+  },
+  "delta": {
+    "base": "review",
+    "added": [
+      "Results/Logs/environment_snapshot.json",
+      "SharedAssets/Materials/material_catalog.json",
+      "SharedAssets/Previews/car_multiview_preview.png",
+      "SharedAssets/Previews/circuit_layout_and_telemetry_preview.png",
+      "SharedAssets/Previews/textures_and_skies_contact_sheet.png",
+      "SharedAssets/Textures/asphalt_albedo.png",
+      "SharedAssets/Textures/asphalt_ao.png",
+      "SharedAssets/Textures/asphalt_normal.png",
+      "SharedAssets/Textures/asphalt_puddle_mask.png",
+      "SharedAssets/Textures/asphalt_roughness.png",
+      "SharedAssets/Textures/asphalt_rubber_mask.png",
+      "SharedAssets/Textures/asphalt_ue_orm.png",
+      "SharedAssets/Textures/asphalt_unity_maskmap.png",
+      "SharedAssets/Textures/brake_board_100.png",
+      "SharedAssets/Textures/brake_board_150.png",
+      "SharedAssets/Textures/brake_board_50.png",
+      "SharedAssets/Textures/carbon_albedo.png",
+      "SharedAssets/Textures/carbon_ao.png",
+      "SharedAssets/Textures/carbon_normal.png",
+      "SharedAssets/Textures/carbon_roughness.png",
+      "SharedAssets/Textures/carbon_ue_orm.png",
+      "SharedAssets/Textures/carbon_unity_maskmap.png",
+      "SharedAssets/Textures/catchfence_albedo.png",
+      "SharedAssets/Textures/catchfence_alpha.png",
+      "SharedAssets/Textures/concrete_wall_albedo.png",
+      "SharedAssets/Textures/concrete_wall_normal.png",
+      "SharedAssets/Textures/concrete_wall_roughness.png",
+      "SharedAssets/Textures/foliage_albedo.png",
+      "SharedAssets/Textures/foliage_alpha.png",
+      "SharedAssets/Textures/grass_albedo.png",
+      "SharedAssets/Textures/grass_normal.png",
+      "SharedAssets/Textures/grass_roughness.png",
+      "SharedAssets/Textures/gravel_albedo.png",
+      "SharedAssets/Textures/gravel_normal.png",
+      "SharedAssets/Textures/gravel_roughness.png",
+      "SharedAssets/Textures/guardrail_albedo.png",
+      "SharedAssets/Textures/guardrail_metallic.png",
+      "SharedAssets/Textures/guardrail_normal.png",
+      "SharedAssets/Textures/guardrail_roughness.png",
+      "SharedAssets/Textures/kerb_albedo.png",
+      "SharedAssets/Textures/kerb_normal.png",
+      "SharedAssets/Textures/kerb_roughness.png",
+      "SharedAssets/Textures/pit_building_albedo.png",
+      "SharedAssets/Textures/pit_building_emissive.png",
+      "SharedAssets/Textures/pit_building_normal.png",
+      "SharedAssets/Textures/pit_building_roughness.png",
+      "SharedAssets/Textures/sky_night_race.hdr",
+      "SharedAssets/Textures/sky_night_race.png",
+      "SharedAssets/Textures/sky_overcast_wet.hdr",
+      "SharedAssets/Textures/sky_overcast_wet.png",
+      "SharedAssets/Textures/sky_sunny_noon.hdr",
+      "SharedAssets/Textures/sky_sunny_noon.png",
+      "SharedAssets/Textures/sky_sunset_dusk.hdr",
+      "SharedAssets/Textures/sky_sunset_dusk.png",
+      "SharedAssets/Textures/sponsor_atlas.png",
+      "SharedAssets/Textures/tire_albedo.png",
+      "SharedAssets/Textures/tire_normal.png",
+      "SharedAssets/Textures/tire_roughness.png",
+      "SharedAssets/Textures/tire_ue_orm.png",
+      "SharedAssets/Textures/tire_unity_maskmap.png",
+      "SharedAssets/asset_manifest.json",
+      "Tools/AssetGenerator/__pycache__/generate_circuit.cpython-310.pyc",
+      "Tools/AssetGenerator/__pycache__/generate_formula_car.cpython-310.pyc",
+      "Tools/AssetGenerator/__pycache__/generate_previews.cpython-310.pyc",
+      "Tools/AssetGenerator/__pycache__/generate_textures.cpython-310.pyc",
+      "Tools/AssetGenerator/blender_convert_fbx.py",
+      "Tools/AssetGenerator/generate_all.py",
+      "Tools/AssetGenerator/generate_previews.py",
+      "Unity-HDRP/Assets/Scripts/Editor/HdrpAssetPostprocessor.cs",
+      "Unity-HDRP/Assets/Scripts/Editor/ProjectBootstrap.cs"
+    ],
+    "removed": [],
+    "changed": [
+      "SharedAssets/Cars/formula_car_body_lod0.glb",
+      "SharedAssets/Cars/formula_car_body_lod0.obj",
+      "SharedAssets/Cars/formula_car_body_lod1.glb",
+      "SharedAssets/Cars/formula_car_body_lod1.obj",
+      "SharedAssets/Cars/formula_car_body_lod2.glb",
+      "SharedAssets/Cars/formula_car_body_lod2.obj",
+      "Tools/AssetGenerator/generate_textures.py",
+      "Tools/Build/Find-Toolchains.ps1",
+      "Unity-HDRP/Assets/Scripts/Runtime/BenchmarkRunner.cs",
+      "Unity-HDRP/Assets/Scripts/Runtime/CameraRigController.cs",
+      "Unity-URP/Assets/Scripts/Editor/ProjectBootstrap.cs",
+      "Unity-URP/Assets/Scripts/Runtime/FormulaCarController.cs",
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp",
+      "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp"
+    ],
+    "unresolved": []
+  }
+}

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Slipstream · 性能与技术支持分析报告</title>
+<style>
+:root{
+  --bg:#0a0e14; --panel:#111722; --panel2:#0f141d; --line:#1e293b; --line2:#27364a;
+  --text:#e6edf7; --muted:#8b98a9; --dim:#64748b; --red:#e10600; --teal:#00d2be;
+  --amber:#ffb300; --blue:#4c8dff; --green:#2ecc71; --purple:#a855f7;
+  --mono:"Consolas","SFMono-Regular","Menlo",monospace;
+  --sans:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1200px 500px at 85% -10%, rgba(225,6,0,.16), transparent 60%),
+  radial-gradient(900px 400px at 0% 0%, rgba(0,210,190,.08), transparent 60%),
+  var(--bg);
+  color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.65}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px 70px}
+header.hero{padding:34px 0 20px;border-bottom:1px solid var(--line);position:relative}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--red);font-weight:700;letter-spacing:.22em;font-size:11px;text-transform:uppercase}
+.kicker:before{content:"";display:inline-block;width:34px;height:4px;background:var(--red);transform:skewX(-20deg)}
+h1{font-size:34px;line-height:1.15;margin:12px 0 8px;letter-spacing:-.01em}
+h1 span{color:var(--muted);font-weight:400}
+.sub{color:var(--muted);max-width:980px;font-size:13.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+.pill.red{border-color:rgba(225,6,0,.5);color:#ffb4b0;background:rgba(225,6,0,.08)}
+.pill.teal{border-color:rgba(0,210,190,.4);color:#9ff3ea;background:rgba(0,210,190,.07)}
+.pill.amber{border-color:rgba(255,179,0,.4);color:#ffd98a;background:rgba(255,179,0,.07)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 4px;margin:18px 0 0}
+nav.toc a{color:var(--muted);font-size:12.5px;padding:4px 10px;border:1px solid transparent;border-radius:4px}
+nav.toc a:hover{color:var(--text);border-color:var(--line2);background:var(--panel);text-decoration:none}
+section{margin-top:34px}
+h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:10px;letter-spacing:.01em}
+h2 .num{font-family:var(--mono);color:var(--red);font-size:13px;border:1px solid rgba(225,6,0,.5);padding:1px 7px;border-radius:3px;background:rgba(225,6,0,.08)}
+h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+h3{font-size:15px;margin:19px 0 8px;color:#d7e0ee}
+p.lede{color:var(--muted);margin:6px 0 14px;font-size:13.5px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.g4,.g3,.g2{grid-template-columns:1fr}h1{font-size:26px}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .label{font-size:11.5px;color:var(--muted);letter-spacing:.05em}
+.kpi .val{font-family:var(--mono);font-size:25px;font-weight:700;line-height:1.25;margin-top:3px}
+.kpi .unit{font-size:12px;color:var(--dim);font-family:var(--mono);margin-left:3px;font-weight:400}
+.kpi .note{font-size:11.5px;color:var(--dim);margin-top:3px}
+.kpi.red .val{color:#ff6b63}.kpi.teal .val{color:var(--teal)}.kpi.amber .val{color:var(--amber)}.kpi.blue .val{color:#7fb0ff}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:3px;border:1px solid var(--line2);color:var(--muted);background:var(--panel2);vertical-align:middle}
+.badge.meas{color:#9ff3ea;border-color:rgba(0,210,190,.45);background:rgba(0,210,190,.08)}
+.badge.infer{color:#ffd98a;border-color:rgba(255,179,0,.45);background:rgba(255,179,0,.08)}
+.badge.unk{color:#b6c2d3;border-color:var(--line2)}
+.badge.A{color:#7ef0b2;border-color:rgba(46,204,113,.5);background:rgba(46,204,113,.1)}
+.badge.B{color:#7fb0ff;border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.1)}
+.badge.C{color:#ffd98a;border-color:rgba(255,179,0,.5);background:rgba(255,179,0,.1)}
+.badge.D{color:#ff9a94;border-color:rgba(225,6,0,.55);background:rgba(225,6,0,.1)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tr:hover td{background:rgba(255,255,255,.018)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.tablewrap table th{background:var(--panel2);position:sticky;top:0}
+.note{font-size:12px;color:var(--dim)}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;border:1px solid var(--line2);border-radius:3px;padding:1px 7px;color:var(--muted);background:var(--panel2)}
+.answer{border-left:3px solid var(--red);background:var(--panel);padding:12px 15px;border-radius:0 8px 8px 0;margin:10px 0}
+.answer b{color:#ffd0cd}
+.answer.teal{border-left-color:var(--teal)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0 16px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);letter-spacing:.04em}
+select{background:#0c121b;color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:6px 26px 6px 9px;font-size:12.5px;font-family:var(--sans);min-width:140px;outline:none}
+select:focus{border-color:var(--teal)}
+.filters .btn{margin-left:auto;background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer}
+.filters .btn:hover{color:var(--text);border-color:var(--muted)}
+.chart-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:1050px){.chart-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px 8px;min-height:220px}
+.chart-card h4{margin:0 0 2px;font-size:13px;color:#d7e0ee;display:flex;justify-content:space-between;gap:8px}
+.chart-card h4 small{color:var(--dim);font-weight:400;font-family:var(--mono);font-size:10.5px}
+.chart-card .src{font-size:10.5px;color:var(--dim);margin-bottom:4px}
+.chart-card svg{display:block;width:100%;height:auto}
+.empty{border:1px dashed var(--line2);border-radius:8px;padding:18px 14px;color:var(--dim);font-size:12.5px;text-align:center;background:rgba(255,255,255,.012)}
+.empty b{color:var(--muted);font-weight:600}
+.chart-card img{width:100%;height:auto;display:block;border-radius:6px}
+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0}
+details[open] summary{color:var(--text)}
+.anomaly{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:var(--panel);padding:9px 12px;margin:7px 0;font-size:12px}
+.anomaly.error{border-left-color:var(--red)}
+.anomaly.info{border-left-color:var(--blue)}
+.anomaly .atype{font-family:var(--mono);color:#ffd98a;font-size:11.5px}
+.anomaly .apath{font-family:var(--mono);color:var(--dim);font-size:10.5px;word-break:break-all;margin-top:3px}
+.res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){.res-grid{grid-template-columns:1fr}}
+.res{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px}
+.res h4{margin:0;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.res .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.res p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.res .url{font-family:var(--mono);font-size:10.5px;color:var(--dim);word-break:break-all}
+.cost-cell{display:flex;flex-direction:column;gap:5px}
+.cost-cell .line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cost-cell .eff{font-size:11px;color:var(--muted)}
+.cost-cell p{margin:0;font-size:11.5px;color:#b6c2d3;line-height:1.55}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.shots{grid-template-columns:repeat(2,1fr)}}
+.shot{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.shot img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
+.shot .cap{font-size:11px;color:var(--muted);padding:6px 8px;background:var(--panel)}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.banner{border:1px solid var(--line2);border-radius:10px;padding:11px 14px;font-size:12.5px;margin-top:14px;background:rgba(255,255,255,.02);color:var(--muted)}
+.banner.warn{border-color:rgba(255,179,0,.4);background:rgba(255,179,0,.06);color:#ffe0a3}
+.banner.ok{border-color:rgba(0,210,190,.4);background:rgba(0,210,190,.05);color:#c9f7f2}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:11px;color:var(--muted);margin:6px 0 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:12.5px}
+.kv div:nth-child(odd){color:var(--muted)}
+::-webkit-scrollbar{height:9px;width:9px}::-webkit-scrollbar-thumb{background:#26344a;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">Project Slipstream · DSF Analytical Support</div>
+  <h1>性能分析与技术支持报告 <span>UE5 · Unity URP · 磁盘 · 数据质量 · 开源调研 · 开发成本</span></h1>
+  <p class="sub">本报告由 <code>Analysis/DSF/Scripts/report.py</code> 生成为单文件离线 HTML（无外部 CDN/字体/请求）。所有性能与磁盘数字均来自本机实测或明确标注为 <span class="badge infer">研究判断</span>；缺失数据一律显示 N/A，未用理论值填充。Neon 负责构建/跑测，Codex 负责最终技术审查。</p>
+  <div class="meta">
+    <span class="pill red">报告生成 <b id="gen-time">—</b></span>
+    <span class="pill teal">完整测试轮次 <b id="meta-runs">—</b></span>
+    <span class="pill amber">开发占用 <b id="meta-disk">—</b></span>
+    <span class="pill">硬件 <b id="meta-hw">—</b></span>
+    <span class="pill">离线自包含 · 无外部依赖</span>
+  </div>
+  <nav class="toc">
+    <a href="#s1">01 执行摘要</a><a href="#s2">02 实测环境</a><a href="#s3">03 磁盘空间</a><a href="#s4">04 性能对比</a>
+    <a href="#s5">05 数据完整性</a><a href="#s6">06 开源资源</a><a href="#s7">07 开发成本</a><a href="#s8">08 来源与方法</a>
+    <a href="#s9">09 实机画面</a><a href="#s10">10 局限与未验证</a>
+  </nav>
+</header>
+
+<section id="s1">
+  <h2><span class="num">01</span>执行摘要</h2>
+  <div id="banner"></div>
+  <div class="grid g4" style="margin-top:14px" id="kpis"></div>
+  <div id="summary-list" style="margin-top:14px"></div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">02</span>实测环境 <span class="badge meas">实测</span></h2>
+  <p class="lede">来源：<code>Results/Hardware.json</code>（<code>hardware_scan.ps1</code>，只读查询，未修改系统）。目标设备与实际检测结果分列，未能检测的字段标记 UNKNOWN。</p>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin-top:0">目标规格 vs 实测</h3><div id="hw-compare"></div></div>
+    <div class="card"><h3 style="margin-top:0">实测平台明细</h3><div id="hw-actual"></div></div>
+  </div>
+  <div id="hw-notes" class="note" style="margin-top:8px"></div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">03</span>磁盘空间专项分析 <span class="badge meas">实测</span></h2>
+  <p class="lede">来源：<code>Results/Disk_Usage.csv</code> / <code>Disk_Scan_Raw.json</code>（107 个扫描项；逻辑大小与簇对齐实际占用分列；全局硬链接去重；符号链接/目录联接跳过并计数；未删除或修改任何文件）。完整分析见 <code>Results/Disk_Analysis.md</code>。</p>
+  <div class="grid g4" id="disk-kpis" style="margin-bottom:14px"></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">开发相关磁盘占用（逻辑 GiB）</h3>
+      <img src="Charts/13_disk_usage.svg" alt="磁盘占用图" onerror="this.parentNode.innerHTML='<div class=&quot;empty&quot;>Charts/13_disk_usage.svg 未找到，请先运行 report.py</div>'">
+      <div class="note" style="margin-top:6px">不含 <code>D:\pagefile.sys</code>（28.59 GiB，系统保留）、个人软件与 <code>Analysis/DSF</code> 自身；下表含全部计入合计的行。</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">四个明确回答</h3>
+      <div id="disk-answers"></div>
+    </div>
+  </div>
+  <h3>明细（计入合计，按体积降序；前 24 项）</h3>
+  <div class="tablewrap"><table id="disk-table"></table></div>
+  <details>
+    <summary>展开全部 107 个扫描项（含只读参考行、Plugin/Unity 子组件拆分、错误与备注）</summary>
+    <div class="tablewrap" style="margin-top:8px"><table id="disk-table-all"></table></div>
+  </details>
+  <div id="disk-optional" class="note" style="margin-top:10px"></div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">04</span>性能实测对比 <span class="badge meas">Neon 实测</span></h2>
+  <p class="lede">数据来源：<code>BenchmarkResults/</code> 中同时具备 <code>Manifest.json</code> 依据与 <code>COMPLETE</code> 标记的目录；每轮独立统计后再计算组内均值/样本标准差/CV。缺少原始帧数据的指标标记 N/A，不做经验补全。指标定义见 <a href="#s8">08 来源与方法</a>。</p>
+  <div class="filters">
+    <label>引擎<select id="f-engine"></select></label>
+    <label>分辨率<select id="f-res"></select></label>
+    <label>车辆数<select id="f-cars"></select></label>
+    <label>阶段<select id="f-phase"></select></label>
+    <button class="btn" id="f-reset" type="button">重置筛选</button>
+  </div>
+  <div class="grid g4" id="perf-kpis" style="margin-bottom:14px"></div>
+  <div class="chart-grid" id="perf-charts"></div>
+
+  <h3 style="margin-top:22px">分组统计（每组重复轮次独立统计后聚合）</h3>
+  <div class="tablewrap"><table id="perf-table"></table></div>
+
+  <h3 style="margin-top:22px">逐轮明细</h3>
+  <div class="tablewrap"><table id="runs-table"></table></div>
+
+  <h3 style="margin-top:22px">帧时间波动曲线（按筛选条件）</h3>
+  <div class="chart-card" id="frame-chart"></div>
+  <div class="note" style="margin-top:6px">曲线为真实 <code>engine_frames.csv</code> 的等距降采样（≤160 点/轮），仅用于观察波动形态；正式箱线/分位指标见上表。每轮只展示首个匹配运行以控制页面体积。</div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">05</span>数据完整性与异常记录 <span class="badge meas">自动检查</span></h2>
+  <p class="lede">来源：<code>Results/Data_Quality.json</code>（<code>validate.py</code>）。只记录可验证的异常并附文件路径/记录位置；不作数据造假推断。</p>
+  <div id="dq-summary"></div>
+  <h3>检查项矩阵</h3>
+  <div class="tablewrap"><table id="dq-checks"></table></div>
+  <h3 style="margin-top:18px">异常与观察记录</h3>
+  <div id="dq-anomalies"></div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">06</span>开放资源专项调研 <span class="badge infer">调研判断</span></h2>
+  <p class="lede">截至 2026-12-31 的 GitHub 元数据、README、许可证与文件树；详细版本/源码位置/兼容性见 <code>Research/UE5.md</code>、<code>Research/Unity_URP.md</code>、<code>Research/Shared_Resources.md</code>。未向现有工程接入任何插件。点击卡片标题打开官方地址。</p>
+  <div class="legend">
+    <span><i style="background:#2ecc71"></i>低难度</span><span><i style="background:#4c8dff"></i>中</span>
+    <span><i style="background:#ffb300"></i>中高/视情况</span><span><i style="background:#e10600"></i>高/许可风险</span>
+  </div>
+  <div class="res-grid" id="research-list" style="margin-top:12px"></div>
+  <div class="answer" style="margin-top:14px"><b>许可红线：</b>TUMFTM 三个仓库为 <b>LGPL-3.0</b>，而 Epic Content License 第 5(b) 条限制 Epic 内容与 GPL/LGPL（动态链接共享库除外）/CC BY-SA 组合。上海赛道与赛车线数据应先离线参考、再以自有几何/数据重建后进入发行包；不要把 LGPL CSV/代码直接放进 UE 或随游戏分发。</div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">07</span>开发成本评估（定性） <span class="badge infer">判断 · 非实测</span></h2>
+  <p class="lede">假设从当前样本继续开发（当前两端均为<strong>运动学样条回放 + 程序化视觉</strong>，不是完整驾驶游戏）。A = 官方模板直接复用，B = 开源插件复用，C = 少量适配，D = 需要自主开发。工作量仅用低/中/高定性表示，<strong>不编造天数或额度</strong>。</p>
+  <div class="tablewrap"><table id="cost-table"></table></div>
+  <p class="note" style="margin-top:8px">A/B/C/D 是“主要实现路径”的分类；例如 “A/C” 表示官方能力可作起点但需要适配到本项目规格。判断依据来自当前源码结构、官方文档与本报告第 06 节调研，不构成 Codex 的最终技术选型结论。</p>
+</section>
+
+<section id="s8">
+  <h2><span class="num">08</span>数据来源、指标定义与复算方法</h2>
+  <h3>指标定义</h3>
+  <div class="grid g2">
+    <div class="card"><div class="kv" id="metric-defs"></div></div>
+    <div class="card"><div class="kv">
+      <div>有效帧</div><div>帧时间有限且 &gt; 0 的记录；非数值、NaN、0、负数剔除并计数</div>
+      <div>平均 FPS</div><div><code>1000 × N / Σ frame_time_ms</code>（有效帧数 ÷ 有效采集时间，非瞬时 FPS 算术平均）</div>
+      <div>1% Low</div><div>取最慢 <code>k = max(1, floor(0.01×N))</code> 帧，<code>1000 × k / Σ 最慢k帧时间</code>（最慢 1% 帧的平均 FPS）</div>
+      <div>0.1% Low</div><div>同上，<code>k = max(1, floor(0.001×N))</code>；N&lt;1000 时退化为单帧最慢值</div>
+      <div>P95 / P99</div><div>帧时间升序线性插值分位数（position=(N-1)p）</div>
+      <div>标准差</div><div>样本标准差（N-1）；N&lt;2 为 N/A</div>
+      <div>CPU/GPU 帧时间</div><div>优先取帧文件内 cpu_time_ms / gpu_time_ms；否则取窗口遥测列；均为窗口内均值</div>
+      <div>GPU 使用率/温度/功耗</div><div>窗口遥测 <code>system_telemetry_window.csv</code> 均值；温度峰值另列</div>
+      <div>RAM / VRAM</div><div>RAM = 游戏进程 RSS（窗口均值/峰值）；VRAM = nvidia-smi 设备已用显存（窗口均值/峰值）；进程专用显存单列</div>
+      <div>重复测试</div><div>先逐轮计算，再对同条件各组求均值、样本标准差与 CV%；单轮不报告标准差</div>
+    </div></div>
+  </div>
+  <div class="note" style="margin-top:8px">注：Neon 自身 <code>run_summary.json</code> 中 <code>p1_low_fps</code> 采用 <code>1000/p99_frame_time</code> 口径；本工具统一使用“最慢 1% 帧的平均 FPS”。两者在短测试（如 100 帧）下差异明显，报告统一采用本工具口径并在需要时对照原始 run_summary。</div>
+
+  <h3 style="margin-top:18px">原始证据与文件位置</h3>
+  <div class="tablewrap"><table id="sources-table"></table></div>
+  <details style="margin-top:10px">
+    <summary>展开全部磁盘扫描项与技术说明</summary>
+    <div class="note" style="margin-top:6px">硬链接按 (卷序列号, 文件索引) 全局去重，本次重复 0 字节；符号链接/联接不遍历。实际占用对普通文件按 4 KiB 簇对齐估算，压缩/稀疏文件用 <code>GetCompressedFileSizeW</code>。扫描仅访问 <code>Disk_Analysis.md</code> 所列范围；用户 Temp 内 152 个受保护目录、NVIDIA NvTelemetry 2 个目录被拒绝访问（不影响引擎/工程统计）。</div>
+  </details>
+</section>
+
+<section id="s9">
+  <h2><span class="num">09</span>实机画面（Neon 真实截图）</h2>
+  <p class="lede">以下仅为 Neon 生成的真实 PNG 引用（相对路径，离线打开需保持目录结构），本报告未生成或修改任何游戏截图。截图仅用于画面核验，不作为性能证据。当前引用 <span id="shot-count">0</span> 张，来源 <code>BenchmarkResults/Screenshots/</code>。</p>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>局限、未验证内容与后续动作</h2>
+  <div id="limitations"></div>
+</section>
+
+<footer>
+  <span>Project Slipstream · DSF Analysis · 生成于 <span id="foot-time">—</span></span>
+  <span>只读分析 · 所有实测结论可追溯至 Analysis/DSF/Results 与 BenchmarkResults 原始文件</span>
+</footer>
+</div>
+
+<script>
+const D = /*__DSF_DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d=2) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "N/A" : Number(v).toFixed(d);
+const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const PALETTE = ["#e10600","#00d2be","#ffb300","#4c8dff","#a855f7","#2ecc71","#f97316","#94a3b8"];
+
+function pill(text, cls){ return `<span class="pill ${cls||""}">${text}</span>`; }
+function badgeMeas(){ return '<span class="badge meas">实测</span>'; }
+function badgeInfer(){ return '<span class="badge infer">判断</span>'; }
+
+/* ---------------- bootstrap static sections ---------------- */
+$("gen-time").textContent = D.generated_at;
+$("foot-time").textContent = D.generated_at;
+const hw = D.hardware || {};
+$("meta-hw").textContent = ((hw.actual && hw.actual.cpu && hw.actual.cpu.model) || "UNKNOWN").replace("Intel(R) Core(TM) ","").replace("Intel Core ","");
+$("meta-disk").textContent = fmt(D.disk.total_gib,2) + " GiB";
+$("meta-runs").textContent = (D.perf.runs.length || 0) + " 轮";
+
+const completeRuns = D.perf.runs.length;
+const summary = (D.dq && D.dq.summary) || {};
+const anomalies = (D.dq && D.dq.anomalies) || [];
+const banner = $("banner");
+if (completeRuns > 0) {
+  banner.className = "banner ok";
+  banner.innerHTML = `本报告已纳入 <b>${completeRuns}</b> 轮带 COMPLETE 标记的正式测试（${D.perf.groups.length} 个条件组）；数据快照生成于 ${esc(D.generated_at)}。Neon 若仍在跑测，后续轮次需重新运行 analyze.py / validate.py / report.py 刷新。`;
+} else {
+  banner.className = "banner warn";
+  banner.innerHTML = `当前 <code>BenchmarkResults/</code> 中尚无同时满足正式条件的已完成测试目录（COMPLETE 标记 + Manifest 依据）。性能与数据质量章节显示为空状态；磁盘、硬件、开源调研与成本评估已基于本机实测/调研完成。Neon 数据就绪后重新运行 <code>analyze.py → validate.py → report.py</code> 即可刷新本报告。`;
+}
+
+/* KPIs */
+const ue = D.disk.ue, un = D.disk.unity;
+$("kpis").innerHTML = `
+  <div class="card kpi red"><div class="label">UE5 全栈磁盘（实测）</div><div class="val">${fmt(ue.total,2)}<span class="unit">GiB</span></div><div class="note">引擎 ${fmt(ue.engine,2)} + 工程/缓存 ${fmt(ue.project,2)} + Launcher ${fmt(ue.launcher,2)} + 打包 ${fmt(ue.build,2)}</div></div>
+  <div class="card kpi teal"><div class="label">Unity URP 全栈（实测）</div><div class="val">${fmt(un.urp_stack,2)}<span class="unit">GiB</span></div><div class="note">较 UE5 节省 ${fmt(un.saving_vs_ue,2)} GiB（${fmt(un.saving_pct,1)}%）</div></div>
+  <div class="card kpi amber"><div class="label">开发相关总占用（实测）</div><div class="val">${fmt(D.disk.total_gib,2)}<span class="unit">GiB</span></div><div class="note">不含 pagefile 28.59 GiB；C 盘/D 盘剩余见环境表</div></div>
+  <div class="card kpi blue"><div class="label">已完成正式测试轮次</div><div class="val">${completeRuns}<span class="unit">runs</span></div><div class="note">${completeRuns ? (D.perf.groups.length + " 个条件组；异常 " + anomalies.length + " 条") : "等待 Neon 输出 COMPLETE 数据"}</div></div>`;
+
+const extra = D.disk.unity;
+$("summary-list").innerHTML = `
+  <div class="answer teal"><b>硬件：</b>本机实测与目标一致（${esc(hw.actual && hw.actual.cpu ? hw.actual.cpu.model : "UNKNOWN")} / ${esc(hw.actual && hw.actual.gpus && hw.actual.gpus[0] ? hw.actual.gpus[0].name : "UNKNOWN")} ${hw.actual && hw.actual.gpus && hw.actual.gpus[0] ? hw.actual.gpus[0].vram_mb + " MB" : ""} / 15.78 GiB 可用 RAM（单条 16GB DDR5-5600）/ 953.87 GiB NVMe）。</div>
+  <div class="answer"><b>电源计划风险：</b>硬件扫描时 Windows 电源计划为“${esc(hw.actual && hw.actual.power ? hw.actual.power.active_scheme_name : "UNKNOWN")}”，不是高性能方案；Neon 的 run_meta 记录其跑测时使用“卓越性能”。若后续轮次未统一电源计划，性能对比会混入电源策略变量。</div>
+  <div class="answer"><b>磁盘：</b>开发相关占用 ${fmt(D.disk.total_gib,2)} GiB（逻辑）；UE5 全栈 ${fmt(ue.total,2)} GiB，远低于 100 GB；Unity URP 全栈 ${fmt(un.urp_stack,2)} GiB。最大冗余是未使用的第二个 Unity 编辑器 <b>${fmt(extra.second_editor,2)} GiB</b>（两个工程的 ProjectVersion 均为 6000.0.85f2）。</div>
+  <div class="answer"><b>性能：</b>${completeRuns ? ("已解析 " + completeRuns + " 轮正式测试，详见第 04 节。") : "尚无正式完成数据，所有性能指标保持 N/A；未用理论数值填充。"}</div>`;
+
+/* environment */
+function renderHardware(){
+  const comp = (hw.comparison || []);
+  $("hw-compare").innerHTML = `<div class="tablewrap" style="border:0"><table><thead><tr><th>项目</th><th>目标</th><th>实测</th><th>状态</th></tr></thead><tbody>` +
+    comp.map(c => `<tr><td>${esc(c.item)}</td><td>${esc(c.target)}</td><td class="mono">${esc(c.actual)}</td><td>${c.status === "MATCH" ? '<span class="badge A">MATCH</span>' : '<span class="badge C">DIFF</span>'}</td></tr>`).join("") + `</tbody></table></div>` +
+    `<p class="note" style="margin-top:8px">目标设备：${esc(hw.target ? hw.target.device : "")}；${esc(hw.target ? hw.target.cpu : "")}；${esc(hw.target ? hw.target.gpu : "")}；${esc(hw.target ? hw.target.ram_gb : "")}GB ${esc(hw.target ? hw.target.ram_type : "")}；${esc(hw.target ? hw.target.storage : "")}。判定 is_target_device = ${hw.is_target_device ? "true" : "false"}。</p>`;
+  const a = hw.actual || {}; const os = a.os || {}; const mem = a.memory || {}; const vol = (a.storage && a.storage.volumes) || []; const pd = (a.storage && a.storage.physical_disks) || [];
+  const disp = (a.display && a.display.primary) || {};
+  const pwr = a.power || {}; const smi = a.nvidia_smi_snapshot || {};
+  $("hw-actual").innerHTML = `<div class="kv">
+    <div>操作系统</div><div>${esc(os.caption)}（Build ${esc(os.build)}，${esc(os.architecture)}）</div>
+    <div>主机/型号</div><div>${esc(os.hostname)} · ${esc(os.manufacturer)} ${esc(os.model)} · BIOS ${esc(os.bios_version)}</div>
+    <div>CPU</div><div>${esc(a.cpu ? a.cpu.model : "UNKNOWN")} · ${a.cpu ? a.cpu.cores : "?"} 核 / ${a.cpu ? a.cpu.threads : "?"} 线程 · L3 ${a.cpu && a.cpu.l3_cache_kb ? (a.cpu.l3_cache_kb/1024) : "?"} MB</div>
+    <div>GPU</div><div>${esc((a.gpus||[]).filter(g=>g.vendor==="NVIDIA").map(g=>g.name + " · 驱动 " + g.driver_version + " · " + g.vram_mb + " MB VRAM").join(" / ") || "UNKNOWN")}</div>
+    <div>GPU 快照</div><div class="mono">${esc(smi.vram_used_mib || "?")} / ${esc(smi.vram_total_mib || "?")} MiB 已用 · ${esc(smi.gpu_util_pct || "?")}% · ${esc(smi.temp_c || "?")}°C · ${esc(smi.power_w || "?")} W（${esc(smi.note || "单次快照")}）</div>
+    <div>内存</div><div>${esc(mem.total_gb_reported)} GiB 可用 · ${esc(mem.module_count)} 条 ${esc((mem.modules||[]).map(m=>m.capacity_gb+"GB "+m.type+"-"+m.configured_speed_mt+" "+m.manufacturer+" "+m.part_number).join("; "))}</div>
+    <div>显示</div><div>${esc(disp.width)}×${esc(disp.height)} @ ${esc(disp.refresh_hz)} Hz · ${esc(disp.bits_per_pixel)} bpp</div>
+    <div>存储</div><div>${pd.map(d=>`${esc(d.friendly_name)} · ${esc(d.media_type)} · ${esc(d.bus_type)} · ${fmt(d.size_gb,2)} GB · ${esc(d.health)}`).join("<br>")}<br>${vol.map(v=>`${esc(v.drive_letter)} ${fmt(v.total_gb,2)} GB / 剩余 ${fmt(v.free_gb,2)} GB（已用 ${fmt(v.used_percent,1)}%）`).join(" · ")}</div>
+    <div>电源计划</div><div>${esc(pwr.active_scheme_name)}（${esc(pwr.active_scheme_guid)}）· 电池状态 ${pwr.battery ? esc(pwr.battery.status) + " / " + esc(pwr.battery.estimated_charge_pct) + "%" : "UNKNOWN"}</div>
+    <div>页面文件</div><div>${(mem.pagefile||[]).map(p=>esc(p.name)+" 已分配 "+esc(p.allocated_mb)+" MB").join("; ") || "UNKNOWN"}</div>
+  </div>`;
+  $("hw-notes").innerHTML = "限制说明：" + esc((hw.limitations||[]).join("；") || "无") + "。WMI AdapterRAM 对 8GB 显卡存在 32 位截断，VRAM 以 nvidia-smi 8188 MiB 为准；内存报告 15.78 GiB 为系统可见量（物理条 16 GiB）。";
+}
+
+/* disk */
+function renderDisk(){
+  const d = D.disk, u = d.ue, un = d.unity;
+  $("disk-kpis").innerHTML = `
+    <div class="card kpi red"><div class="label">UE5 引擎安装（D:\DevTools\Epic Games\UE_5.6）</div><div class="val">${fmt(u.engine,2)}<span class="unit">GiB</span></div><div class="note">Plugins ${fmt((d.rows.find(r=>r.label==="UE5_Engine_Plugins")||{}).logical_gib||0,2)} · Binaries ${fmt((d.rows.find(r=>r.label==="UE5_Engine_Binaries")||{}).logical_gib||0,2)} · Source ${fmt((d.rows.find(r=>r.label==="UE5_Engine_Source")||{}).logical_gib||0,2)}</div></div>
+    <div class="card kpi teal"><div class="label">Unity 活动编辑器 6000.0.85f2</div><div class="val">${fmt(un.active_editor,2)}<span class="unit">GiB</span></div><div class="note">第二个编辑器 6000.7.1f1 另占 ${fmt(un.second_editor,2)} GiB（未使用）</div></div>
+    <div class="card kpi amber"><div class="label">可重建缓存（纯可再生 + Library）</div><div class="val">${fmt(d.rebuildable_total,2)}<span class="unit">GiB</span></div><div class="note">纯可重建 ${fmt(d.regenerable,2)} · Library ${fmt(d.cache_needed,2)}（删除会拉长下次导入/编译）</div></div>
+    <div class="card kpi blue"><div class="label">仅保留一个引擎时</div><div class="val">${fmt(d.only_urp,2)}<span class="unit">GiB</span></div><div class="note">仅 URP（含共享工具链/缓存）；仅 UE5 ${fmt(d.only_ue,2)} GiB</div></div>`;
+  $("disk-answers").innerHTML = `
+    <div class="answer teal"><b>UE5 能否稳定控制在 100GB 以内？</b><br><b>能。</b>当前 UE5 全栈实测 ${fmt(u.total,2)} GiB（引擎 ${fmt(u.engine,2)} + Launcher/用户数据 ${fmt(u.launcher,2)} + 工程 ${fmt(u.project,2)} + 打包 ${fmt(u.build,2)}），距 100 GiB 余约 ${fmt(100-u.total,1)} GiB。即使加上全部共享工具链与缓存（仅保留 UE5）也仅 ${fmt(d.only_ue,2)} GiB。若额外安装多版本引擎、移动平台/调试符号或改为源码编译，体积会显著增加（未实测）。</div>
+    <div class="answer"><b>Unity URP 能节省多少磁盘空间？</b><br>URP 全栈（活动编辑器 ${fmt(un.active_editor,2)} + Hub/用户数据 ${fmt(un.hub_user,2)} + URP 工程/打包 ${fmt(un.urp,2)}）= <b>${fmt(un.urp_stack,2)} GiB</b>，比 UE5 少 <b>${fmt(un.saving_vs_ue,2)} GiB（${fmt(un.saving_pct,1)}%）</b>。若从当前三端并行（${fmt(d.total_gib,2)} GiB）收敛到仅 URP，可释放 <b>${fmt(d.total_gib - d.only_urp,2)} GiB</b>；单是删掉未使用的 6000.7.1f1 编辑器就占 ${fmt(un.second_editor,2)} GiB。</div>
+    <div class="answer"><b>哪些资源可选择安装？</b><br>UE：Samples ${fmt((d.rows.find(r=>r.label==="UE5_Samples")||{}).logical_gib||0,2)}、Templates ${fmt((d.rows.find(r=>r.label==="UE5_Templates")||{}).logical_gib||0,2)}、Engine Source ${fmt((d.rows.find(r=>r.label==="UE5_Engine_Source")||{}).logical_gib||0,2)}，以及 MetaHuman 1.60 / VirtualProduction 1.00 / Experimental 2.78 / FX 0.77 等插件（细项见明细）；Unity：第二个编辑器 15.71、未用 PlaybackEngines、Documentation 1.27、DotNetSdk 0.74；共享：安装器缓存 4.11、MinGW 0.72。</div>
+    <div class="answer"><b>哪些缓存删除后会重新生成？</b><br>UE Engine DDC 1.32 / Engine Intermediate 2.12 / 工程 Intermediate 3.95 / 工程 Saved 1.49 / 工程 DDC≈0；Unity URP+HDRP Library ${fmt(d.cache_needed,2)}（重建=全量重导入）、Logs/Temp/obj、AppData\Local\Unity 0.12；系统 D3DSCache 2.20、NVIDIA 用户缓存 1.91、用户 Temp 0.91（含受保护目录限制）。<b>本报告未执行任何删除。</b></div>`;
+  const inc = d.rows.filter(r => r.include).sort((a,b) => b.logical_gib - a.logical_gib);
+  const head = `<thead><tr><th>类别</th><th>项目</th><th>角色</th><th>生命周期</th><th class="num">逻辑 GiB</th><th class="num">占用 GiB</th><th class="num">文件数</th></tr></thead>`;
+  $("disk-table").innerHTML = head + "<tbody>" + inc.slice(0,24).map(r => `<tr><td>${esc(r.group)}</td><td><b>${esc(r.label)}</b><div class="note mono">${esc(r.path)}</div></td><td>${esc(r.role)}</td><td><span class="tag">${esc(r.lifecycle)}</span></td><td class="num">${fmt(r.logical_gib,2)}</td><td class="num">${fmt(r.allocated_gib,2)}</td><td class="num">${r.files.toLocaleString()}</td></tr>`).join("") + "</tbody>";
+  $("disk-table-all").innerHTML = head + "<tbody>" + d.rows.slice().sort((a,b)=>b.logical_gib-a.logical_gib).map(r => `<tr><td>${esc(r.group)}</td><td><b>${esc(r.label)}</b>${r.include?'':' <span class="tag">参考/不计入</span>'}<div class="note mono">${esc(r.path)}</div>${r.note?'<div class="note">'+esc(r.note)+'</div>':''}</td><td>${esc(r.role)}</td><td><span class="tag">${esc(r.lifecycle)}</span></td><td class="num">${fmt(r.logical_gib,2)}</td><td class="num">${fmt(r.allocated_gib,2)}</td><td class="num">${r.files.toLocaleString()}</td></tr>`).join("") + "</tbody>";
+  $("disk-optional").innerHTML = `注：可裁剪的直观项合计约 ${fmt(d.optional_sum,2)} GiB（第二 Unity 编辑器 + 安装器缓存 + MinGW + UE Samples/Templates/Source），不含可裁剪插件细项；项目工程实际体积（不含缓存）约 0.66 GiB；独立游戏安装包 UE 0.50 / URP 0.17 / HDRP 0.20 GiB；构建峰值占用未测量（UNKNOWN），不能用静态占用代替。`;
+}
+
+/* performance */
+const P = D.perf;
+let FILTERS = {engine:"__all", res:"__all", cars:"__all", phase:"__all"};
+function uniq(arr){ return Array.from(new Set(arr.filter(x=>x!==null && x!==undefined && x!==""))).sort(); }
+function fillSelect(id, values, labelAll){
+  const el = $(id); el.innerHTML = `<option value="__all">${labelAll}</option>` + values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+}
+function initFilters(){
+  fillSelect("f-engine", uniq(P.groups.map(g=>g.engine)), "全部引擎");
+  fillSelect("f-res", uniq(P.groups.map(g=>g.resolution)), "全部分辨率");
+  fillSelect("f-cars", uniq(P.groups.map(g=>String(g.cars))), "全部车辆数");
+  fillSelect("f-phase", uniq(P.groups.map(g=>g.phase)), "全部阶段");
+  ["f-engine","f-res","f-cars","f-phase"].forEach(id=>$(id).addEventListener("change", ()=>{ readFilters(); renderPerformance(); }));
+  $("f-reset").addEventListener("click", ()=>{ ["f-engine","f-res","f-cars","f-phase"].forEach(id=>$(id).value="__all"); readFilters(); renderPerformance(); });
+}
+function readFilters(){
+  FILTERS.engine = $("f-engine").value; FILTERS.res = $("f-res").value; FILTERS.cars = $("f-cars").value; FILTERS.phase = $("f-phase").value;
+}
+function pass(g){
+  if (FILTERS.engine !== "__all" && g.engine !== FILTERS.engine) return false;
+  if (FILTERS.res !== "__all" && g.resolution !== FILTERS.res) return false;
+  if (FILTERS.cars !== "__all" && String(g.cars) !== FILTERS.cars) return false;
+  if (FILTERS.phase !== "__all" && g.phase !== FILTERS.phase) return false;
+  return true;
+}
+function gm(g, m){ return g[m] && typeof g[m] === "object" ? g[m].mean : null; }
+function gs(g, m){ return g[m] && typeof g[m] === "object" ? g[m].std : null; }
+function glabel(g, short){
+  const w = g.weather && g.weather !== "UNKNOWN" ? " " + g.weather : "";
+  if (short) return `${g.engine} ${g.phase} ${g.resolution} ${g.cars}车${w}`;
+  return `${g.engine} · ${g.phase} · ${g.resolution} · ${g.cars}车${w}`;
+}
+function barSvg(items, unit, opts){
+  opts = opts || {};
+  const W = 720, H = 290, L = 56, R = 14, T = 26, Bm = 58;
+  const pw = W - L - R, ph = H - T - Bm;
+  if (!items.length) return "";
+  const maxV = Math.max(...items.map(i=>i.value), 1e-9);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i=0;i<5;i++){ const y = T + ph*i/4; s += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1e293b"/>`; s += `<text x="${L-6}" y="${y+3.5}" fill="#64748b" font-size="9.5" font-family="Consolas,monospace" text-anchor="end">${(maxV*(1-i/4)).toFixed(maxV<10?2:1)}</text>`; }
+  const step = pw / items.length; const bw = Math.max(10, Math.min(64, step*0.6));
+  items.forEach((it,i)=>{
+    const x = L + step*i + (step-bw)/2; const h = ph * it.value / maxV; const y = T + ph - h;
+    const col = it.color || PALETTE[i % PALETTE.length];
+    s += `<g><title>${esc(it.label)}: ${it.value.toFixed(3)} ${esc(unit)}</title>`;
+    s += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,1)}" rx="2.5" fill="${col}" fill-opacity="0.88"/>`;
+    s += `<text x="${x+bw/2}" y="${y-4}" fill="#e2e8f0" font-size="9.5" font-family="Consolas,monospace" text-anchor="middle">${it.value.toFixed(opts.dec !== undefined ? opts.dec : 2)}</text>`;
+    const parts = it.label.split("|");
+    const lx = x + bw/2;
+    parts.slice(0,3).forEach((p,li)=>{ s += `<text x="${lx}" y="${T+ph+13+li*10.5}" fill="#94a3b8" font-size="9" text-anchor="middle">${esc(p.length>20?p.slice(0,19)+"…":p)}</text>`; });
+    s += `</g>`;
+  });
+  s += `<text x="${L}" y="${H-6}" fill="#64748b" font-size="9.5">单位：${esc(unit)}${opts.note ? " · " + esc(opts.note) : ""}</text></svg>`;
+  return s;
+}
+function chartCard(title, sub, body, id){
+  return `<div class="chart-card" id="${id||""}"><h4>${title}<small>${sub||""}</small></h4>${body}</div>`;
+}
+function emptyBox(msg){ return `<div class="empty"><b>无数据</b><br>${esc(msg)}</div>`; }
+
+const PERF_CHART_SPECS = [
+  {key:"avg_fps", title:"01 · 不同引擎平均 FPS 对比", unit:"FPS", dec:1},
+  {key:"low_1pct_fps", title:"02 · 1% Low 对比", unit:"FPS", dec:1},
+  {key:"p99_frame_time_ms", title:"03 · P99 帧时间对比", unit:"ms", dec:1},
+  {key:"gpu_frame_time_ms", title:"04 · GPU 帧时间", unit:"ms", dec:2},
+  {key:"cpu_frame_time_ms", title:"05 · CPU 帧时间", unit:"ms", dec:2},
+  {key:"vram_usage_mb", title:"06 · 显存占用（设备）", unit:"MB", dec:0},
+  {key:"ram_usage_mb", title:"07 · 游戏内存占用（进程 RSS）", unit:"MB", dec:0},
+  {key:"gpu_usage_pct", title:"08 · GPU 使用率", unit:"%", dec:1},
+];
+
+function renderPerfKpis(){
+  const gs_ = P.groups.filter(pass);
+  const runs = P.runs.filter(r => (FILTERS.engine==="__all"||r.engine===FILTERS.engine) && (FILTERS.res==="__all"||r.resolution===FILTERS.res) && (FILTERS.cars==="__all"||String(r.cars)===FILTERS.cars) && (FILTERS.phase==="__all"||r.phase===FILTERS.phase));
+  const withFps = gs_.filter(g=>gm(g,"avg_fps")!==null);
+  const best = withFps.slice().sort((a,b)=>gm(b,"avg_fps")-gm(a,"avg_fps"))[0];
+  const worstLow = gs_.filter(g=>gm(g,"low_1pct_fps")!==null).sort((a,b)=>gm(a,"low_1pct_fps")-gm(b,"low_1pct_fps"))[0];
+  const bestLow = gs_.filter(g=>gm(g,"low_1pct_fps")!==null).sort((a,b)=>gm(b,"low_1pct_fps")-gm(a,"low_1pct_fps"))[0];
+  $("perf-kpis").innerHTML = `
+    <div class="card kpi"><div class="label">当前筛选分组数 / 轮次</div><div class="val">${gs_.length}<span class="unit">组</span> / ${runs.length}<span class="unit">轮</span></div><div class="note">组内重复先独立统计再聚合</div></div>
+    <div class="card kpi teal"><div class="label">最高平均 FPS</div><div class="val">${best ? fmt(gm(best,"avg_fps"),1) : "N/A"}<span class="unit">FPS</span></div><div class="note">${best ? esc(glabel(best)) : "暂无匹配数据"}</div></div>
+    <div class="card kpi amber"><div class="label">1% Low（最优 / 最差组）</div><div class="val">${bestLow ? fmt(gm(bestLow,"low_1pct_fps"),1) : "N/A"}<span class="unit">FPS</span></div><div class="note">${bestLow && worstLow ? "最差：" + fmt(gm(worstLow,"low_1pct_fps"),1) + " FPS（" + esc(glabel(worstLow)) + "）" : "暂无匹配数据"}</div></div>
+    <div class="card kpi blue"><div class="label">P99 帧时间（最优组）</div><div class="val">${(()=>{const a=gs_.filter(g=>gm(g,"p99_frame_time_ms")!==null).sort((x,y)=>gm(x,"p99_frame_time_ms")-gm(y,"p99_frame_time_ms"))[0];return a?fmt(gm(a,"p99_frame_time_ms"),1):"N/A";})()}<span class="unit">ms</span></div><div class="note">越低越好；完整分布见逐轮明细</div></div>`;
+}
+function reliability(g){
+  const n = g.repeats || 0;
+  if (n >= 3) return "3+ 轮";
+  if (n === 2) return "2 轮";
+  return "单轮";
+}
+function renderPerfCharts(){
+  const groups = P.groups.filter(pass);
+  const html = [];
+  PERF_CHART_SPECS.forEach((sp, idx) => {
+    let items = groups.filter(g=>gm(g,sp.key)!==null && !(sp.key==="avg_fps" && gm(g,"avg_fps")<=0)).map(g=>({label:glabel(g), value:gm(g,sp.key), color:PALETTE[idx%PALETTE.length]}));
+    if (sp.key === "avg_fps" || sp.key === "low_1pct_fps") items = items.filter(i=>i.value > 0);
+    const body = items.length
+      ? barSvg(items, sp.unit, {dec:sp.dec, note:"组均值 · 每组 n=" + groups.filter(g=>gm(g,sp.key)!==null).map(reliability).join("/")})
+      : emptyBox(`所选筛选下缺少 ${sp.key} 指标（可能为 N/A 或尚未测试）`);
+    html.push(chartCard(sp.title, `来源：Performance.csv · Neon 实测`, body));
+  });
+  // 09 resolution diff
+  {
+    const base = groups.filter(g=>gm(g,"avg_fps")!==null);
+    const keys = uniq(base.map(g=>g.engine+"|"+g.phase+"|"+g.cars+"|"+g.scenario+"|"+g.weather));
+    const ok = keys.some(k=>{ const kk=k.split("|"); return uniq(base.filter(g=>g.engine===kk[0]&&g.phase===kk[1]&&String(g.cars)===kk[2]&&g.scenario===kk[3]&&g.weather===kk[4]).map(g=>g.resolution)).length>1; });
+    const items = base.map(g=>({label:glabel(g), value:gm(g,"avg_fps"), color:PALETTE[uniq(base.map(x=>x.resolution)).indexOf(g.resolution)%PALETTE.length]}));
+    html.push(chartCard("09 · 不同分辨率性能差异", "同引擎/阶段/车辆数/场景下比较平均 FPS", ok ? barSvg(items,"FPS",{dec:1,note:"颜色按分辨率区分"}) : emptyBox("所选筛选下没有同一条件的两档分辨率数据，暂不绘制")));
+  }
+  // 10 car count diff
+  {
+    const base = groups.filter(g=>gm(g,"avg_fps")!==null);
+    const keys = uniq(base.map(g=>g.engine+"|"+g.phase+"|"+g.resolution+"|"+g.weather));
+    const ok = keys.some(k=>{ const kk=k.split("|"); return uniq(base.filter(g=>g.engine===kk[0]&&g.phase===kk[1]&&g.resolution===kk[2]&&g.weather===kk[3]).map(g=>String(g.cars))).length>1; });
+    const items = base.map(g=>({label:glabel(g), value:gm(g,"avg_fps"), color:PALETTE[uniq(base.map(x=>String(x.cars))).indexOf(String(g.cars))%PALETTE.length]}));
+    html.push(chartCard("10 · 1 车与 22 车性能差异", "同引擎/阶段/分辨率/场景下比较平均 FPS", ok ? barSvg(items,"FPS",{dec:1,note:"颜色按车辆数区分"}) : emptyBox("所选筛选下没有同一条件的 1 车/22 车两组数据，暂不绘制")));
+  }
+  // 11 UE5 optimized, 12 URP optimized
+  [["11 · UE5 优化前后性能对比（平均 FPS）", "UE5", "Baseline vs Optimized"], ["12 · Unity URP 优化前后性能对比（平均 FPS）", "Unity URP", "Baseline vs Optimized"]].forEach(([title, eng, sub])=>{
+    const base = groups.filter(g=>g.engine===eng && gm(g,"avg_fps")!==null);
+    const phases = uniq(base.map(g=>g.phase));
+    const ok = phases.includes("Baseline") && phases.includes("Optimized");
+    const items = base.sort((a,b)=>(a.phase>b.phase?1:-1) || (a.resolution>b.resolution?1:-1) || (a.cars-b.cars)).map(g=>({label:glabel(g), value:gm(g,"avg_fps"), color:g.phase==="Optimized"?"#00d2be":"#e10600"}));
+    html.push(chartCard(title, sub, ok ? barSvg(items,"FPS",{dec:1,note:"红=Baseline，青=Optimized"}) : emptyBox(`所选筛选下缺少 ${eng} 的 Baseline 或 Optimized 数据，暂不绘制`)));
+  });
+  $("perf-charts").innerHTML = html.join("");
+
+  // frame curve
+  const fc = $("frame-chart");
+  const frames = (D.frames || []).filter(s => (FILTERS.engine==="__all"||s.engine===FILTERS.engine) && (FILTERS.res==="__all"||s.resolution===FILTERS.res) && (FILTERS.cars==="__all"||String(s.cars)===FILTERS.cars) && (FILTERS.phase==="__all"||s.phase===FILTERS.phase));
+  if (!frames.length) {
+    fc.innerHTML = `<h4>14 · 帧时间波动曲线<small>来源：engine_frames.csv</small></h4>` + emptyBox("尚无已完成的帧时间原始序列，或所选筛选没有匹配曲线");
+  } else {
+    fc.innerHTML = `<h4>14 · 帧时间波动曲线<small>Neon 实测 · 等距降采样</small></h4>` + lineSvg(frames);
+  }
+}
+function lineSvg(series){
+  const W=720,H=300,L=56,R=16,T=18,Bm=42; const pw=W-L-R, ph=H-T-Bm;
+  const all = series.flatMap(s=>s.points).filter(v=>v!==null);
+  let vmin=Math.min(...all), vmax=Math.max(...all); if (vmax<=vmin) vmax=vmin+1;
+  const maxlen = Math.max(...series.map(s=>s.points.length));
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let i=0;i<5;i++){ const y=T+ph*i/4; const v=vmax-(vmax-vmin)*i/4; s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1e293b"/><text x="${L-6}" y="${y+3.5}" fill="#64748b" font-size="9.5" font-family="Consolas,monospace" text-anchor="end">${v.toFixed(1)}</text>`; }
+  series.forEach((sr,si)=>{
+    const col = PALETTE[si%PALETTE.length];
+    const pts = sr.points.map((v,i)=>`${(L+pw*i/Math.max(1,maxlen-1)).toFixed(1)},${(T+ph*(1-(v-vmin)/(vmax-vmin))).toFixed(1)}`).join(" ");
+    s += `<polyline fill="none" stroke="${col}" stroke-width="1.5" stroke-opacity="0.9" points="${pts}"><title>${esc(sr.engine+" "+sr.phase+" "+sr.resolution+" "+sr.cars+"车 · 共"+sr.total_frames+"帧")}</title></polyline>`;
+  });
+  series.forEach((sr,si)=>{ s += `<rect x="${L+si*150}" y="${H-24}" width="9" height="9" fill="${PALETTE[si%PALETTE.length]}"/><text x="${L+si*150+13}" y="${H-16}" fill="#94a3b8" font-size="9.5">${esc((sr.engine+" "+sr.phase+" "+sr.resolution+" "+sr.cars+"车").slice(0,22))}</text>`; });
+  s += `<text x="${L}" y="${H-4}" fill="#64748b" font-size="9.5">横轴：帧序号（降采样至 ≤160 点） · 纵轴：帧时间 ms</text></svg>`;
+  return s;
+}
+function renderPerfTables(){
+  const gs_ = P.groups.filter(pass);
+  const metrics = [["avg_fps","Avg FPS"],["low_1pct_fps","1% Low"],["low_0_1pct_fps","0.1% Low"],["p99_frame_time_ms","P99 ms"],["avg_frame_time_ms","Avg FT ms"],["gpu_frame_time_ms","GPU ms"],["cpu_frame_time_ms","CPU ms"],["vram_usage_mb","VRAM MB"],["ram_usage_mb","RAM MB"],["gpu_usage_pct","GPU %"]];
+  $("perf-table").innerHTML = `<thead><tr><th>引擎</th><th>阶段</th><th>分辨率</th><th class="num">车辆</th><th>场景/天气</th><th class="num">n</th>` + metrics.map(m=>`<th class="num">${m[1]}</th>`).join("") + `</tr></thead><tbody>` +
+    (gs_.length ? gs_.map(g=>`<tr><td>${esc(g.engine)}</td><td>${esc(g.phase)}</td><td class="mono">${esc(g.resolution)}</td><td class="num">${esc(g.cars)}</td><td>${esc(g.scenario)} / ${esc(g.weather)}</td><td class="num">${g.repeats}</td>` + metrics.map(m=>{const v=gm(g,m[0]), sd=gs(g,m[0]); return `<td class="num">${v===null?"N/A":fmt(v, m[0].includes("frame_time")?2:1) + (sd!==null?`<div class="note">±${fmt(sd,2)}</div>`:"")}</td>`;}).join("") + `</tr>`).join("") : `<tr><td colspan="${7+metrics.length}"><div class="empty">无匹配分组数据</div></td></tr>`) + `</tbody>`;
+  const runs = P.runs.filter(r => (FILTERS.engine==="__all"||r.engine===FILTERS.engine) && (FILTERS.res==="__all"||r.resolution===FILTERS.res) && (FILTERS.cars==="__all"||(r.cars!==null&&String(r.cars)===FILTERS.cars)) && (FILTERS.phase==="__all"||r.phase===FILTERS.phase));
+  $("runs-table").innerHTML = `<thead><tr><th>run_id</th><th>引擎</th><th>阶段</th><th>分辨率</th><th class="num">车</th><th>场景/天气</th><th class="num">repeat</th><th class="num">帧数</th><th class="num">Avg FPS</th><th class="num">1% Low</th><th class="num">P99 ms</th><th class="num">GPU ms</th><th class="num">CPU ms</th><th class="num">VRAM MB</th><th class="num">RAM MB</th><th>源文件</th></tr></thead><tbody>` +
+    (runs.length ? runs.map(r=>{const m=r.metrics; return `<tr><td class="mono">${esc((r.run_id||"").slice(0,16))}</td><td>${esc(r.engine)}</td><td>${esc(r.phase)}</td><td class="mono">${esc(r.resolution)}</td><td class="num">${esc(r.cars===null?"N/A":r.cars)}</td><td>${esc(r.scenario)} / ${esc(r.weather)}</td><td class="num">${esc(r.repeat===null?"N/A":r.repeat)}</td><td class="num">${fmt(m.frame_count,0)}</td><td class="num">${fmt(m.avg_fps,2)}</td><td class="num">${fmt(m.low_1pct_fps,2)}</td><td class="num">${fmt(m.p99_frame_time_ms,1)}</td><td class="num">${fmt(m.gpu_frame_time_ms,2)}</td><td class="num">${fmt(m.cpu_frame_time_ms,2)}</td><td class="num">${fmt(m.vram_usage_mb,0)}</td><td class="num">${fmt(m.ram_usage_mb,0)}</td><td class="note mono">${esc((r.frame_file||"").split("\\").slice(-1)[0])}</td></tr>`;}).join("") : `<tr><td colspan="16"><div class="empty">尚无已完成轮次（或筛选无匹配）</div></td></tr>`) + `</tbody>`;
+}
+function renderPerformance(){
+  renderPerfKpis(); renderPerfCharts(); renderPerfTables();
+}
+
+/* quality */
+function renderDQ(){
+  const s = summary || {};
+  $("dq-summary").innerHTML = `<div class="grid g4">
+    <div class="card kpi"><div class="label">已完成/可解析轮次</div><div class="val">${s.complete_runs_discovered||0}<span class="unit">/ ${s.analyzable_runs||0}</span></div></div>
+    <div class="card kpi amber"><div class="label">异常总数（error/warning/info）</div><div class="val">${s.anomaly_count||0}<span class="unit">${s.by_severity?s.by_severity.error+"/"+s.by_severity.warning+"/"+s.by_severity.info:"0/0/0"}</span></div></div>
+    <div class="card kpi blue"><div class="label">排除的未完成目录</div><div class="val">${s.incomplete_dirs_excluded||0}</div><div class="note">缺 COMPLETE 标记，不进入正式统计</div></div>
+    <div class="card kpi"><div class="label">缺 Manifest 的标记目录</div><div class="val">${s.missing_manifest_dirs||0}</div></div></div>`;
+  const checks = (D.dq && D.dq.checks) || [];
+  $("dq-checks").innerHTML = `<thead><tr><th>检查项</th><th>状态</th><th>说明</th></tr></thead><tbody>` + (checks.length ? checks.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="note mono">${esc(c.id)}</div></td><td><span class="badge ${c.status==="PASS"?"A":(c.status==="WARN"?"C":(c.status==="FAIL"?"D":"unk"))}">${esc(c.status)}</span></td><td>${esc(c.findings)}<div class="note">${esc(c.note||"")}</div></td></tr>`).join("") : `<tr><td colspan="3"><div class="empty">尚无检查结果，请先运行 validate.py</div></td></tr>`) + `</tbody>`;
+  if (!anomalies.length) {
+    $("dq-anomalies").innerHTML = `<div class="empty">${completeRuns ? "未发现可验证异常。" : "尚无已完成正式数据（NO_DATA），未记录异常。"}</div>`;
+  } else {
+    $("dq-anomalies").innerHTML = anomalies.map(a=>`<div class="anomaly ${esc(a.severity)}"><span class="atype">[${esc(a.severity)}] ${esc(a.type)}</span> · ${esc(a.message)}<div class="apath">${esc(a.run_dir||"")}${a.path && a.path!==a.run_dir ? "<br>"+esc(a.path) : ""}${a.location && Object.keys(a.location).length ? "<br>location: "+esc(JSON.stringify(a.location)).slice(0,400) : ""}</div></div>`).join("");
+  }
+}
+
+/* research + cost + sources */
+function renderResearch(){
+  $("research-list").innerHTML = D.research.map(r=>{
+    const lic = r.license.includes("LGPL") ? "C" : (r.license.includes("CC0")||r.license.includes("MIT") ? "A" : "unk");
+    return `<div class="res"><h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a><span class="tag">${esc(r.group)}</span><span class="badge ${lic}">${esc(r.license)}</span></h4>
+      <div class="row"><span class="tag">版本/支持：${esc(r.version)}</span><span class="tag">维护：${esc(r.maint)}</span><span class="tag">集成：${esc(r.diff)}</span><span class="tag">价值：${esc(r.value)}</span></div>
+      <p><b>可复用：</b>${esc(r.use)}</p><p><b>风险/限制：</b>${esc(r.risk)}</p>
+      <p class="url">${esc(r.url)}</p></div>`;
+  }).join("");
+}
+function renderCost(){
+  const A = {A:"官方模板直接复用", B:"开源插件复用", C:"少量适配", D:"自主开发"};
+  $("cost-table").innerHTML = `<thead><tr><th style="width:17%">功能</th><th style="width:41.5%">UE5</th><th style="width:41.5%">Unity URP</th></tr></thead><tbody>` +
+    D.cost.features.map(f=>{
+      const cell = c => `<div class="cost-cell"><div class="line"><span class="badge ${c[0].includes("D")?"D":(c[0].includes("A")?"A":(c[0].includes("B")?"B":"C"))}">${esc(c[0])}</span><span class="eff">${esc(A[c[0].replace("/","")]||c[0])} · 工作量 ${esc(c[1])}</span></div><p>${esc(c[2])}</p></div>`;
+      return `<tr><td><b>${esc(f.feature)}</b></td><td>${cell(f.ue)}</td><td>${cell(f.urp)}</td></tr>`;
+    }).join("") + `</tbody>`;
+}
+function renderSources(){
+  $("sources-table").innerHTML = `<thead><tr><th>文件 / 目录</th><th>内容</th><th>路径</th></tr></thead><tbody>` + D.sources.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td class="mono note">${esc(s[2])}</td></tr>`).join("") + `</tbody>`;
+  const defs = [
+    ["frame_time_ms", "帧间隔，单位毫秒（ms）；由 analyze.py 归一化"], ["avg_fps", "1000 × N_valid / Σ frame_time_ms"],
+    ["low_1pct_fps", "最慢 k=max(1,floor(0.01N)) 帧的平均 FPS"], ["low_0_1pct_fps", "最慢 k=max(1,floor(0.001N)) 帧的平均 FPS"],
+    ["p95/p99_frame_time_ms", "线性插值分位数"], ["frame_time_stddev_ms", "样本标准差（N-1）"], ["gpu_frame_time_ms / cpu_frame_time_ms", "帧文件列或窗口遥测均值 (ms)"],
+    ["gpu_usage_pct / gpu_temp_c / gpu_power_w", "窗口遥测均值（nvidia-smi 1 Hz）"], ["ram_usage_mb / ram_peak_mb", "游戏进程 RSS 均值/峰值 (MB)"],
+    ["vram_usage_mb / vram_peak_mb", "设备已用显存均值/峰值 (MB)"], ["proc_vram_mb", "游戏进程专用显存均值 (MB；缺失为 N/A)"],
+  ];
+  $("metric-defs").innerHTML = defs.map(x=>`<div>${esc(x[0])}</div><div>${esc(x[1])}</div>`).join("");
+}
+function renderShots(){
+  const el = $("shots");
+  $("shot-count").textContent = (D.screenshots || []).length;
+  if (!D.screenshots || !D.screenshots.length) { el.innerHTML = `<div class="empty">未发现 Neon 的真实截图文件（BenchmarkResults/Screenshots）。</div>`; return; }
+  el.innerHTML = D.screenshots.map(s=>`<div class="shot"><img loading="lazy" src="${esc(s.src)}" alt="${esc(s.label)}" onerror="this.parentNode.innerHTML='<div class=&quot;empty&quot;>截图文件不在预期相对路径：'+'${esc(s.src)}'"><div class="cap">${esc(s.label)}</div></div>`).join("");
+}
+function renderLimitations(){
+  const items = [];
+  items.push(`<b>性能数据状态：</b>${completeRuns ? `当前快照包含 ${completeRuns} 轮 COMPLETE 测试；Neon 若仍在继续跑测，未完成的条件/消融组不在本报告内，需以最终批次重新生成。` : "当前没有已完成的正式测试，性能章节为空状态。"} `);
+  items.push(`<b>构建峰值磁盘：</b>未在构建期间采样，标记为 UNKNOWN；不能用构建结束后的静态占用估算峰值。`);
+  items.push(`<b>漏洞与公平性：</b>跨引擎公平性（相同场景/车辆数/分辨率/渲染特性）由 Neon 的 Manifest 与 run_meta 声明，本工具只核对字段一致性；不替代 Codex 的最终技术审查。`);
+  items.push(`<b>1% Low 在短测试下的粒度：</b>帧数不足 100 时 1% 仅取 1 帧（最慢帧），对单次卡顿极其敏感；0.1% Low 在 N<1000 时同样是单帧。组内重复与更多测试时长是降低噪声的唯一手段，本报告未做平滑或补全。`);
+  items.push(`<b>GPU 显存/内存口径：</b>VRAM 使用 nvidia-smi 设备级已用显存（包含桌面与其他进程）；进程专用显存（PerfCounter）在部分轮次为空（N/A）。RAM 取进程 RSS（不含共享内存的完整归属），与引擎内部 <code>ram_mb</code>（解释器/引擎估算）不同，已在逐轮数据中分别保留来源。`);
+  items.push(`<b>硬件扫描时的电源计划：</b>硬件探测时为“平衡”，与目标基准要求的“高性能”不同；Neon 的 run_meta 自述跑测使用“卓越性能”，但本报告不验证每一轮跑测瞬间的电源状态。`);
+  items.push(`<b>LGPL 合规：</b>本报告仅做技术/许可风险提示，不构成法律意见；TUMFTM 数据/代码的最终使用方式应由项目负责人/法务确认。`);
+  items.push(`<b>开源调研深度：</b>基于 GitHub API 元数据、README、许可证与文件树，未完整下载/编译第三方仓库；集成难度与工作量是定性判断（<span class="badge infer">判断</span>），非实测工期。`);
+  $("limitations").innerHTML = items.map(t=>`<div class="answer">${t}</div>`).join("");
+}
+
+/* init */
+renderHardware();
+renderDisk();
+if (P.groups.length) { initFilters(); readFilters(); } else { ["f-engine","f-res","f-cars","f-phase"].forEach(id=>{$(id).innerHTML='<option value="__all">无数据</option>';}); }
+renderPerformance();
+renderDQ();
+renderResearch();
+renderCost();
+renderSources();
+renderShots();
+renderLimitations();
+</script>
+</body>
+</html>

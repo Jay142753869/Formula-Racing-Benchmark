@@ -1,0 +1,891 @@
+{
+  "start_utc": "2026-12-30T06:53:32.582499+00:00",
+  "root": "D:\\f1\\Formula-Racing-Benchmark",
+  "head": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b\n",
+    "stderr": ""
+  },
+  "history": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b 2026-12-30T14:37:54+08:00 feat(phase0-2): establish environment audit, technical research, and unified cross-engine contracts\n",
+    "stderr": ""
+  },
+  "status": {
+    "exit": 0,
+    "stdout": "# branch.oid 23f71ad4b186bf68c358a476e5165d045cfcf43b\n# branch.head main\n? Build-All.ps1\n? Check-Environment.ps1\n? Generate-Assets.ps1\n? Generate-Report.ps1\n? Run-Benchmarks.ps1\n? Setup-Project.ps1\n? SharedAssets/Cars/formula_car_body_lod0.glb\n? SharedAssets/Cars/formula_car_body_lod0.mtl\n? SharedAssets/Cars/formula_car_body_lod0.obj\n? SharedAssets/Cars/formula_car_body_lod1.glb\n? SharedAssets/Cars/formula_car_body_lod1.mtl\n? SharedAssets/Cars/formula_car_body_lod1.obj\n? SharedAssets/Cars/formula_car_body_lod2.glb\n? SharedAssets/Cars/formula_car_body_lod2.mtl\n? SharedAssets/Cars/formula_car_body_lod2.obj\n? SharedAssets/Cars/formula_steering_wheel.glb\n? SharedAssets/Cars/formula_steering_wheel.mtl\n? SharedAssets/Cars/formula_steering_wheel.obj\n? SharedAssets/Cars/formula_wheel_front_lod0.glb\n? SharedAssets/Cars/formula_wheel_front_lod0.mtl\n? SharedAssets/Cars/formula_wheel_front_lod0.obj\n? SharedAssets/Cars/formula_wheel_front_lod1.glb\n? SharedAssets/Cars/formula_wheel_front_lod1.mtl\n? SharedAssets/Cars/formula_wheel_front_lod1.obj\n? SharedAssets/Cars/formula_wheel_front_lod2.glb\n? SharedAssets/Cars/formula_wheel_front_lod2.mtl\n? SharedAssets/Cars/formula_wheel_front_lod2.obj\n? SharedAssets/Cars/formula_wheel_rear_lod0.glb\n? SharedAssets/Cars/formula_wheel_rear_lod0.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod0.obj\n? SharedAssets/Cars/formula_wheel_rear_lod1.glb\n? SharedAssets/Cars/formula_wheel_rear_lod1.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod1.obj\n? SharedAssets/Cars/formula_wheel_rear_lod2.glb\n? SharedAssets/Cars/formula_wheel_rear_lod2.mtl\n? SharedAssets/Cars/formula_wheel_rear_lod2.obj\n? Tools/Analysis/analyze_benchmarks.py\n? Tools/AssetGenerator/generate_circuit.py\n? Tools/AssetGenerator/generate_formula_car.py\n? Tools/AssetGenerator/generate_textures.py\n? Tools/AssetGenerator/mesh_io.py\n? Tools/Benchmark/telemetry_sidecar.py\n? Tools/Build/Find-Toolchains.ps1\n? Tools/Capture/compose_comparisons.py\n? Unity-HDRP/Assets/Scripts/Editor/FormulaBenchmark.HDRP.Editor.asmdef\n? Unity-HDRP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CameraRigController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CircuitDataModels.cs\n? Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs\n? Unity-HDRP/Assets/Scripts/Runtime/FormulaBenchmark.HDRP.Runtime.asmdef\n? Unity-HDRP/Assets/Scripts/Runtime/FormulaCarController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpAsphaltMaterialController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpEnvironmentController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/HdrpQualityAndAblationController.cs\n? Unity-HDRP/Assets/Scripts/Runtime/MiniJson.cs\n? Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs\n? Unity-HDRP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs\n? Unity-HDRP/Assets/Scripts/Runtime/TrackSpline.cs\n? Unity-HDRP/Assets/Shaders/FormulaAsphaltHDRP.shader\n? Unity-HDRP/Packages/manifest.json\n? Unity-HDRP/ProjectSettings/EditorSettings.asset\n? Unity-HDRP/ProjectSettings/GraphicsSettings.asset\n? Unity-HDRP/ProjectSettings/ProjectSettings.asset\n? Unity-HDRP/ProjectSettings/ProjectVersion.txt\n? Unity-HDRP/ProjectSettings/QualitySettings.asset\n? Unity-HDRP/ProjectSettings/TagManager.asset\n? Unity-HDRP/ProjectSettings/TimeManager.asset\n? Unity-HDRP/README.md\n? Unity-URP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs\n? Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs\n? Unity-URP/Assets/Scripts/Runtime/CameraRigController.cs\n? Unity-URP/Assets/Scripts/Runtime/CircuitDataModels.cs\n? Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs\n? Unity-URP/Assets/Scripts/Runtime/EnvironmentController.cs\n? Unity-URP/Assets/Scripts/Runtime/FormulaBenchmark.URP.Runtime.asmdef\n? Unity-URP/Assets/Scripts/Runtime/FormulaCarController.cs\n? Unity-URP/Assets/Scripts/Runtime/MiniJson.cs\n? Unity-URP/Assets/Scripts/Runtime/RaceGridManager.cs\n? Unity-URP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs\n? Unity-URP/Assets/Scripts/Runtime/TrackSpline.cs\n? Unity-URP/Assets/Scripts/Runtime/UrpQualityAndAblationController.cs\n? Unity-URP/Assets/Shaders/FormulaAsphaltURP.shader\n? Unity-URP/Assets/Shaders/FormulaCarPaintURP.shader\n? Unity-URP/Assets/Shaders/FormulaCarbonURP.shader\n? Unity-URP/Packages/manifest.json\n? Unity-URP/ProjectSettings/EditorSettings.asset\n? Unity-URP/ProjectSettings/GraphicsSettings.asset\n? Unity-URP/ProjectSettings/ProjectSettings.asset\n? Unity-URP/ProjectSettings/ProjectVersion.txt\n? Unity-URP/ProjectSettings/QualitySettings.asset\n? Unity-URP/ProjectSettings/TagManager.asset\n? Unity-URP/ProjectSettings/TimeManager.asset\n? Unity-URP/README.md\n? Unreal-Engine/Config/DefaultEngine.ini\n? Unreal-Engine/Config/DefaultGame.ini\n? Unreal-Engine/Config/DefaultInput.ini\n? Unreal-Engine/Config/DefaultScalability.ini\n? Unreal-Engine/FormulaBenchmark.uproject\n? Unreal-Engine/Source/FormulaBenchmark.Target.cs\n? Unreal-Engine/Source/FormulaBenchmark/FormulaBenchmark.Build.cs\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkGameMode.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkModule.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCameraRig.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCarActor.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaEnvironmentManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaMirrorCapture.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Private/FormulaTrackManager.cpp\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkGameMode.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkModule.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkTypes.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCameraRig.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCarActor.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCoordUtils.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaEnvironmentManager.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaMirrorCapture.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h\n? Unreal-Engine/Source/FormulaBenchmark/Public/FormulaTrackManager.h\n? Unreal-Engine/Source/FormulaBenchmarkEditor.Target.cs\n",
+    "stderr": ""
+  },
+  "index": {
+    "exit": 0,
+    "stdout": "100644 7d1dd42671297bf8a2669f3718691a15be2ce7de 0\t.gitignore\n100644 c7c9f871f2c8ea6fc5703fc2615bbfd40859a20f 0\tAGENTS.md\n100644 3e27cc7676e05f41f831f9816386b96b29f4241c 0\tBuilds/.gitkeep\n100644 f0cdb180c43033bc89c657574f49792368dfb9e0 0\tConfigs/ablation_matrix.json\n100644 bed5c4f8c6c31ffcd03ca03b1abde65bb5706a8e 0\tConfigs/benchmark_matrix.json\n100644 0cc048161c82b360cc4682e6811bacff0da235f6 0\tConfigs/cameras.json\n100644 57778b1848a187386114f9d16fa8bcb79ffc95f9 0\tConfigs/circuit_data_schema.json\n100644 b96846663c122c715038d7f49a0056e10b3d2899 0\tConfigs/coordinate_and_asset_spec.json\n100644 4def14251ec386415ef7f90172d830cf087a3bab 0\tConfigs/quality_tiers.json\n100644 db27f091192f1b67c1d9dad81143cfd7b241ce9e 0\tConfigs/scoring_rubric.json\n100644 ca1281a57ace25697e85fe53b8bc0214eebb2284 0\tConfigs/teams_liveries.json\n100644 21edb8fbff48ea4f094f95399496e6a58c86427d 0\tConfigs/weather_presets.json\n100644 431b185a29d588b005a1e27e10b7bdca178fe8d3 0\tDocs/00_Environment.md\n100644 2f90875e2af2f618f801ece026f9561c81adb5b8 0\tDocs/01_Technical_Research.md\n100644 005b072bd9bb7d04fa03fedc187a8d37b5ffa54b 0\tDocs/02_Benchmark_Protocol.md\n100644 b29c8df8fd0d3802840368ec3524d52c8291a7fa 0\tDocs/03_Asset_Design.md\n100644 da4aa492f8935c550166cd4177be5a5be97d8470 0\tREADME.md\n100644 883d29c2c801a2ebeba8b9e82ce0a69e7a70ff8e 0\tSharedAssets/Licenses/THIRD_PARTY_AND_ORIGINAL_LICENSES.md\n",
+    "stderr": ""
+  },
+  "end_head": {
+    "exit": 0,
+    "stdout": "23f71ad4b186bf68c358a476e5165d045cfcf43b\n",
+    "stderr": ""
+  },
+  "end_utc": "2026-12-30T06:53:33.169618+00:00",
+  "errors": [],
+  "directories": [
+    ".",
+    "Builds",
+    "Configs",
+    "Docs",
+    "Results",
+    "Results/CSV",
+    "Results/Charts",
+    "Results/Logs",
+    "Results/RawData",
+    "Results/Screenshots",
+    "Results/Videos",
+    "SharedAssets",
+    "SharedAssets/Cars",
+    "SharedAssets/Environment",
+    "SharedAssets/Licenses",
+    "SharedAssets/Materials",
+    "SharedAssets/Previews",
+    "SharedAssets/Textures",
+    "SharedAssets/Tracks",
+    "Tools",
+    "Tools/Analysis",
+    "Tools/Analysis/tests",
+    "Tools/AssetGenerator",
+    "Tools/AssetGenerator/__pycache__",
+    "Tools/Benchmark",
+    "Tools/Build",
+    "Tools/Capture",
+    "Unity-HDRP",
+    "Unity-HDRP/Assets",
+    "Unity-HDRP/Assets/Scripts",
+    "Unity-HDRP/Assets/Scripts/Editor",
+    "Unity-HDRP/Assets/Scripts/Runtime",
+    "Unity-HDRP/Assets/Shaders",
+    "Unity-HDRP/Packages",
+    "Unity-HDRP/ProjectSettings",
+    "Unity-URP",
+    "Unity-URP/Assets",
+    "Unity-URP/Assets/Scripts",
+    "Unity-URP/Assets/Scripts/Runtime",
+    "Unity-URP/Assets/Shaders",
+    "Unity-URP/Packages",
+    "Unity-URP/ProjectSettings",
+    "Unreal-Engine",
+    "Unreal-Engine/Config",
+    "Unreal-Engine/Source",
+    "Unreal-Engine/Source/FormulaBenchmark",
+    "Unreal-Engine/Source/FormulaBenchmark/Private",
+    "Unreal-Engine/Source/FormulaBenchmark/Public"
+  ],
+  "files": {
+    ".gitignore": {
+      "bytes": 1249,
+      "mtime_ns": 1798612542072248000,
+      "sha256": "e4b269014277a61526863129bd811d0b2229d7355c6d887d8ab59c765e66af88",
+      "archived": true
+    },
+    "AGENTS.md": {
+      "bytes": 3904,
+      "mtime_ns": 1798612542164218900,
+      "sha256": "ad0bd4625a2e564eb04d7c2b99363a67cb45e856deeb11f48704f1dbf54882a7",
+      "archived": true
+    },
+    "Build-All.ps1": {
+      "bytes": 12377,
+      "mtime_ns": 1798613144604104900,
+      "sha256": "b12e123ec32b27e1401ec68b4da49091ad2138541cca955115773e24d8239b3c",
+      "archived": true
+    },
+    "Check-Environment.ps1": {
+      "bytes": 7382,
+      "mtime_ns": 1798613095679023500,
+      "sha256": "13f7d68cdaa62d0bbef0be9a569e6ffd46ba26eacab3b775fd88bee7cc715178",
+      "archived": true
+    },
+    "Generate-Assets.ps1": {
+      "bytes": 4752,
+      "mtime_ns": 1798613104774228000,
+      "sha256": "45cb6b34aff9a186286e9b7ff2ff369d11295ea31036a6d720fd8457bd9294d6",
+      "archived": true
+    },
+    "Generate-Report.ps1": {
+      "bytes": 2650,
+      "mtime_ns": 1798613227379794800,
+      "sha256": "d9615b2f41f780c259d9ef5fde944eca4fd1731cd6f5d8cbc3ed792aa424c867",
+      "archived": true
+    },
+    "README.md": {
+      "bytes": 5573,
+      "mtime_ns": 1798612623231493400,
+      "sha256": "251ae8da6cec91c8c22085a3a297d742a7e7b029b60adde47c6adccc0ff3c723",
+      "archived": true
+    },
+    "Run-Benchmarks.ps1": {
+      "bytes": 26908,
+      "mtime_ns": 1798613227284217200,
+      "sha256": "a3d8849739644d26a1cd95f2bee034770b207d074922c3f7bc61b39938dcc74d",
+      "archived": true
+    },
+    "Setup-Project.ps1": {
+      "bytes": 10923,
+      "mtime_ns": 1798613144515918200,
+      "sha256": "bc5a197ef5f6bc19a3c9e7c9e003044e4b23db7923ca2f6698d2dc4b6d157812",
+      "archived": true
+    },
+    "Builds/.gitkeep": {
+      "bytes": 80,
+      "mtime_ns": 1798612623760502500,
+      "sha256": "162e60c426c6b4d1c7703f5ed06495738e940392141097f928772d57b0bcb877"
+    },
+    "Configs/ablation_matrix.json": {
+      "bytes": 4179,
+      "mtime_ns": 1798612542680597800,
+      "sha256": "dd406a1ac30d072893dd12b1d1009532242179673bd1a501efbef7fd7f37c192",
+      "archived": true
+    },
+    "Configs/benchmark_matrix.json": {
+      "bytes": 5350,
+      "mtime_ns": 1798612542598192300,
+      "sha256": "0667331585689dd1e2e47648a75ea4ef3d243a3ec04b6038ed7842973362c4d3",
+      "archived": true
+    },
+    "Configs/cameras.json": {
+      "bytes": 2877,
+      "mtime_ns": 1798612542333390900,
+      "sha256": "126571e6c251b67dc0d4b4d591ec90f3130f27c8042e5abfbc34084075dc4282",
+      "archived": true
+    },
+    "Configs/circuit_data_schema.json": {
+      "bytes": 2696,
+      "mtime_ns": 1798612659133700800,
+      "sha256": "31f5b350fcdc1f1f0f0d27f40833d175b79cc87817d8290917cbfdf31333813d",
+      "archived": true
+    },
+    "Configs/coordinate_and_asset_spec.json": {
+      "bytes": 5731,
+      "mtime_ns": 1798612542249946100,
+      "sha256": "db7e733edb974a5e3f645439027dd9912b81e6b1aa1e3f9d4e5cd94e71e7e4df",
+      "archived": true
+    },
+    "Configs/quality_tiers.json": {
+      "bytes": 6651,
+      "mtime_ns": 1798612542509636900,
+      "sha256": "95bdfc8be48c8631bf71aab7e34154e932c31d119e9208776584d0e7b69dda24",
+      "archived": true
+    },
+    "Configs/scoring_rubric.json": {
+      "bytes": 2739,
+      "mtime_ns": 1798612542856235300,
+      "sha256": "8b9639f7b934cdf7403ed6d1c44402d61aea7f863f5f4df2d3b817731941b7ec",
+      "archived": true
+    },
+    "Configs/teams_liveries.json": {
+      "bytes": 2274,
+      "mtime_ns": 1798612542769514500,
+      "sha256": "4e8cb5fe29b379f89795c94468d42616e4899b50c7923c848ed888e3f949d705",
+      "archived": true
+    },
+    "Configs/weather_presets.json": {
+      "bytes": 3383,
+      "mtime_ns": 1798612542418404200,
+      "sha256": "e0bb8b682c945b9abc6b0a79b0e2bca4b112ad9710f08d63c38780939f19e316",
+      "archived": true
+    },
+    "Docs/00_Environment.md": {
+      "bytes": 6212,
+      "mtime_ns": 1798612623319106900,
+      "sha256": "c0889d5560ca5b4a8f93f014cf92f9a9f3cd65874cea41d5fdc2e9eca49c7819",
+      "archived": true
+    },
+    "Docs/01_Technical_Research.md": {
+      "bytes": 9626,
+      "mtime_ns": 1798612623407477000,
+      "sha256": "2546fc53cc666655279d5534c7920c1d1a93adea180f7e1c0ca1bdd03c0bf967",
+      "archived": true
+    },
+    "Docs/02_Benchmark_Protocol.md": {
+      "bytes": 6625,
+      "mtime_ns": 1798612623496942200,
+      "sha256": "ac680468b64289cffc0904621d9a3f6c2afbcc9f51461e001ebc24116e68d3eb",
+      "archived": true
+    },
+    "Docs/03_Asset_Design.md": {
+      "bytes": 4867,
+      "mtime_ns": 1798612623579685500,
+      "sha256": "79ec24fa56018aee203c3798e2629dc9940a05956276742dbebf9cb63fd07893",
+      "archived": true
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.glb": {
+      "bytes": 912756,
+      "mtime_ns": 1798613399206536400,
+      "sha256": "e401f59500b22523e4215d0dd7b97b209e004d3f37655ea06c220eab04153e86"
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613398954677100,
+      "sha256": "b06152c07a1d77287244a5129f7cd2064b75ad707435f4ebb2c7b8d253f32afd"
+    },
+    "SharedAssets/Cars/formula_car_body_lod0.obj": {
+      "bytes": 3053133,
+      "mtime_ns": 1798613399148592700,
+      "sha256": "b3e6e87a6adb74431d3e7510d37f9552eac6b627f9f0038ef240d6422c03eeb6"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.glb": {
+      "bytes": 424448,
+      "mtime_ns": 1798613399727014500,
+      "sha256": "8ed9ec2fc388837ceaebe4eeb3622aafd807fd911487e293e9060c9d2bc7d2a4"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613399594775700,
+      "sha256": "b06152c07a1d77287244a5129f7cd2064b75ad707435f4ebb2c7b8d253f32afd"
+    },
+    "SharedAssets/Cars/formula_car_body_lod1.obj": {
+      "bytes": 1277008,
+      "mtime_ns": 1798613399686747300,
+      "sha256": "90628e58f7c61ddf39f61ac72d3633dab69dba68cdd49f51cfa4b8fb86359d65"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.glb": {
+      "bytes": 224204,
+      "mtime_ns": 1798613400089674100,
+      "sha256": "8cc655cbf23d433f4db8c6c30cb298e4bd0d4bf8b53203f1ae70a1e45bd318f5"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.mtl": {
+      "bytes": 1191,
+      "mtime_ns": 1798613400013762600,
+      "sha256": "5ce4da92b22bd066e93571a7a6f4b98d08a98dd90e6b7814dc6ebc24410a2154"
+    },
+    "SharedAssets/Cars/formula_car_body_lod2.obj": {
+      "bytes": 628648,
+      "mtime_ns": 1798613400059315500,
+      "sha256": "360e683a4d22766bf08be82689fdf65ef215a5775c26bb36e326b0f553b8af44"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.glb": {
+      "bytes": 53688,
+      "mtime_ns": 1798613400593291600,
+      "sha256": "8c868e73f4b9b8dd85c413160673186b872a97b599ecbb7cba67f13d47d187eb"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.mtl": {
+      "bytes": 1260,
+      "mtime_ns": 1798613400568989900,
+      "sha256": "391cf07152858264a30a7ba1a22a1250cb16229e52352ae0c48b2aeb1b93d26e"
+    },
+    "SharedAssets/Cars/formula_steering_wheel.obj": {
+      "bytes": 128852,
+      "mtime_ns": 1798613400580931200,
+      "sha256": "57fa830dfee3d7146a288b5e02acb99d4a73ac6a3e91310b87c321721d8f7455"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.glb": {
+      "bytes": 137244,
+      "mtime_ns": 1798613400222918500,
+      "sha256": "e88561591dc5397dc595e87bedd0004edea440fdcd10e3932c05fc2bc5fd8470"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613400183696100,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod0.obj": {
+      "bytes": 404393,
+      "mtime_ns": 1798613400212683300,
+      "sha256": "498b3faa4305ebd20da371ee23d019f158b4ef7dfb11e42c7fce32e1a17550bc"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.glb": {
+      "bytes": 59824,
+      "mtime_ns": 1798613400289029300,
+      "sha256": "7dcbf8bf224499f7bd58a9d1f4744968407dde5715cef81091c1c5d397e6d389"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613400267353000,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod1.obj": {
+      "bytes": 161626,
+      "mtime_ns": 1798613400280550500,
+      "sha256": "8a92cd865035baa5a13385c328cd9407f4cc1773cc8c2aa6686d0ff40202671c"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.glb": {
+      "bytes": 19472,
+      "mtime_ns": 1798613400310853300,
+      "sha256": "0be8c5a4875a4915a1d4449bfd88d74d670f31229188b6984b6c41fedfaab6bf"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.mtl": {
+      "bytes": 675,
+      "mtime_ns": 1798613400299787400,
+      "sha256": "d5dc27b26ed521f47d0826c309060b52de780efa2932ec974f0ab0ff3d2f5f49"
+    },
+    "SharedAssets/Cars/formula_wheel_front_lod2.obj": {
+      "bytes": 48852,
+      "mtime_ns": 1798613400304914800,
+      "sha256": "d25a9c19b20dc774e4ae73146dad97c0d9ac5a6044931d60e2c7c2600e36fbcf"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.glb": {
+      "bytes": 137220,
+      "mtime_ns": 1798613400433443600,
+      "sha256": "22d4dc702fa2b8570a475a1b4c50b69f6c5d8de538eac939840e4185d5eea83d"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613400393649700,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod0.obj": {
+      "bytes": 404338,
+      "mtime_ns": 1798613400421917800,
+      "sha256": "99c8c05dcec01d3a54eb8f0977e6aabc6dbfec563bcf0465a89b810e0f96743e"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.glb": {
+      "bytes": 59800,
+      "mtime_ns": 1798613400491117500,
+      "sha256": "3cf287c8d2c1b93f66ffe0268b1faef033dbdee14f7fcebc5987c2cc418ff6a0"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.mtl": {
+      "bytes": 841,
+      "mtime_ns": 1798613400472082900,
+      "sha256": "bca27345855d6cde275c5877d8fae012bbc56e1f934e469b087600b41cf3ba13"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod1.obj": {
+      "bytes": 161643,
+      "mtime_ns": 1798613400483590500,
+      "sha256": "f0aa3c7827b0dd5fd62a5c3f9b1aa072289a14cb49bac96b490a411b7a1c9296"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.glb": {
+      "bytes": 19448,
+      "mtime_ns": 1798613400512961200,
+      "sha256": "21ca6dfea6fa32fa2aeab20ec2559497ccad25f644acab555197eaee614ac443"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.mtl": {
+      "bytes": 675,
+      "mtime_ns": 1798613400502640600,
+      "sha256": "d5dc27b26ed521f47d0826c309060b52de780efa2932ec974f0ab0ff3d2f5f49"
+    },
+    "SharedAssets/Cars/formula_wheel_rear_lod2.obj": {
+      "bytes": 48846,
+      "mtime_ns": 1798613400507143300,
+      "sha256": "ff8c3ea98164fb6c04704b479e365c54c16d06d4f44606e0d561f380eb1beccc"
+    },
+    "SharedAssets/Licenses/THIRD_PARTY_AND_ORIGINAL_LICENSES.md": {
+      "bytes": 900,
+      "mtime_ns": 1798612623672874800,
+      "sha256": "251a4dd12e3a7d782f7497b76d09ee0a458d6214381877b2f59781ab2bb86b22",
+      "archived": true
+    },
+    "Tools/Analysis/analyze_benchmarks.py": {
+      "bytes": 49260,
+      "mtime_ns": 1798613589136311600,
+      "sha256": "873f2e16b10d4e969e019fe156c865fe3aa551c464ff254be35bb19ea6871943",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_circuit.py": {
+      "bytes": 63206,
+      "mtime_ns": 1798613610475707700,
+      "sha256": "8996e96c152801b3ee0c32d09c8bb80ba0b923f731a1b8ac68636579d75c06fd",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_formula_car.py": {
+      "bytes": 51718,
+      "mtime_ns": 1798613410722841600,
+      "sha256": "c0d042a2599808eb01bec7ae98cdde8f817338c3569b2d539209e8b382867244",
+      "archived": true
+    },
+    "Tools/AssetGenerator/generate_textures.py": {
+      "bytes": 48869,
+      "mtime_ns": 1798613193688495600,
+      "sha256": "61f95b7fa7776e1bbf6ac689888b42cdb64a380ffd77aeba154c459abb80472b",
+      "archived": true
+    },
+    "Tools/AssetGenerator/mesh_io.py": {
+      "bytes": 54169,
+      "mtime_ns": 1798613067553131400,
+      "sha256": "1942226bd9064c90494e53093a56c7122ca918c593d40f18872e78c95db65617",
+      "archived": true
+    },
+    "Tools/AssetGenerator/__pycache__/mesh_io.cpython-310.pyc": {
+      "bytes": 41953,
+      "mtime_ns": 1798613343015931200,
+      "sha256": "04df31ab8dc77a04549307bffb5700ba81d0d4ab4f8d57b6235fae7429336144"
+    },
+    "Tools/Benchmark/telemetry_sidecar.py": {
+      "bytes": 15413,
+      "mtime_ns": 1798613174096170800,
+      "sha256": "0fc0c609611b75890538e862864f4fa6ceac1ee45b1b5c91f6f9bf8f1b59d151",
+      "archived": true
+    },
+    "Tools/Build/Find-Toolchains.ps1": {
+      "bytes": 41366,
+      "mtime_ns": 1798613071196203600,
+      "sha256": "0a0e9ef490d89ed18abbb07a6b460070421327600dbbabcc00a2cc3f5cc909bd",
+      "archived": true
+    },
+    "Tools/Capture/compose_comparisons.py": {
+      "bytes": 15762,
+      "mtime_ns": 1798613260949521400,
+      "sha256": "76641bd90c1001f615eedce5ad0ae74fade562ad1d85a363a18ebfce35bdaed9",
+      "archived": true
+    },
+    "Unity-HDRP/README.md": {
+      "bytes": 3511,
+      "mtime_ns": 1798613235061502300,
+      "sha256": "3e15db4ae9526600705b31e59eb4ba9169123d7eb0d71a25e4e82db4ca5743a8",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Editor/FormulaBenchmark.HDRP.Editor.asmdef": {
+      "bytes": 607,
+      "mtime_ns": 1798613291781268200,
+      "sha256": "e540fb65bccccf3baed261b46929a60af2dbdf13dac20edb055ed470b8b9eeee",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs": {
+      "bytes": 9125,
+      "mtime_ns": 1798613573656443100,
+      "sha256": "0acc040eee92665512445380c3a2a469dfbfa7d62628e3ff93e96703476e3f78",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CameraRigController.cs": {
+      "bytes": 9770,
+      "mtime_ns": 1798613573528416300,
+      "sha256": "23e32584cc5a4469e3d80bde5f17fef84379fe6b0889a8701c07d2a85203eef3",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CircuitDataModels.cs": {
+      "bytes": 61642,
+      "mtime_ns": 1798613444318080900,
+      "sha256": "592de490e1fa6920cca80e30fc85ba854b00f5a5c3fdd17361153d32d14220a8",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": {
+      "bytes": 5487,
+      "mtime_ns": 1798613573687489600,
+      "sha256": "06d33dd93db307d4e4c6528167a6ba14990d1a142d3802694cc3dad20a1533e0",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/FormulaBenchmark.HDRP.Runtime.asmdef": {
+      "bytes": 484,
+      "mtime_ns": 1798613291693984000,
+      "sha256": "5e89cee10fdcdd05578a3fc76c7f561b3979df3ddde1efd1efe1492cbb7b3456",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/FormulaCarController.cs": {
+      "bytes": 12442,
+      "mtime_ns": 1798613444467949300,
+      "sha256": "60a60cb512f3586168ff3fa68b9fc772b9bc4b3b6ce291c0306c2c56c03ff6f4",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpAsphaltMaterialController.cs": {
+      "bytes": 9362,
+      "mtime_ns": 1798613573559889900,
+      "sha256": "773f6dcae0299a737145f32b2ce03a0b676ff1381b5916523d851eab91ac0001",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpEnvironmentController.cs": {
+      "bytes": 19559,
+      "mtime_ns": 1798613573594820800,
+      "sha256": "caef2b943aafd93ac42579e2236bfa9b551c9c632e179e602b17779895e4e28e",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/HdrpQualityAndAblationController.cs": {
+      "bytes": 13612,
+      "mtime_ns": 1798613573718499900,
+      "sha256": "9e897ccb6eb81452442759f1f2c970d5ab2e00b6104d41caea18a2e30df05915",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/MiniJson.cs": {
+      "bytes": 17712,
+      "mtime_ns": 1798613444238725500,
+      "sha256": "8f85ebf39fe30a151ad353f6b50bc654ca351d914a87adbf21d7fb335a5ce5eb",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/RaceGridManager.cs": {
+      "bytes": 12027,
+      "mtime_ns": 1798613444543878400,
+      "sha256": "5526be80fdb5a52b76ec376e5961ad89b25a5023e3473ead60a0fc04a6cea874",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs": {
+      "bytes": 8166,
+      "mtime_ns": 1798613573626496000,
+      "sha256": "e6bcb8098de1fffcf120bf6d4ed35adc50a49d7fcc193beffa6fbe72937b1a76",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Scripts/Runtime/TrackSpline.cs": {
+      "bytes": 5123,
+      "mtime_ns": 1798613444392467600,
+      "sha256": "eae9c925ae3890d8076f36cbfadabb3b48da0c751789253cd3413280f98f5926",
+      "archived": true
+    },
+    "Unity-HDRP/Assets/Shaders/FormulaAsphaltHDRP.shader": {
+      "bytes": 17261,
+      "mtime_ns": 1798613309367008200,
+      "sha256": "4e4a30ce42a77cda989044aa1c4810fa568a7c48096f2fa338055ac5cdb721c9",
+      "archived": true
+    },
+    "Unity-HDRP/Packages/manifest.json": {
+      "bytes": 1048,
+      "mtime_ns": 1798613235174683900,
+      "sha256": "aa0d763a5aa2d56b4fb8f25d0a9079ad38a0a15d7f4032665121b98fbbc91370",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/EditorSettings.asset": {
+      "bytes": 1500,
+      "mtime_ns": 1798613235379169300,
+      "sha256": "96ad1a8d65824108df7da0cdda88cea7df7e9157d5d86292c1161e2095b35737",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/GraphicsSettings.asset": {
+      "bytes": 1109,
+      "mtime_ns": 1798613235827282400,
+      "sha256": "402655544c6202f6ee55313bef74ee1c2f172594c98c5300fe9f1ce29c52a688",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/ProjectSettings.asset": {
+      "bytes": 878,
+      "mtime_ns": 1798613235926374700,
+      "sha256": "4fd1847837b9d71670d56561f6469378b356991d7f6358939bf8f3c1b4c4628b",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/ProjectVersion.txt": {
+      "bytes": 85,
+      "mtime_ns": 1798613235277705500,
+      "sha256": "8defed13d43a536935fdea7fb08bbc00fcd39899667f3b897e73d779ffa08b98",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/QualitySettings.asset": {
+      "bytes": 5899,
+      "mtime_ns": 1798613235713215500,
+      "sha256": "8c0112f234cdaf91c4b7ed658882f1ead106ed37f367c746a36ec4d93383b24d",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/TagManager.asset": {
+      "bytes": 584,
+      "mtime_ns": 1798613235482059800,
+      "sha256": "6e9cd82e6925a516d00787157ab6e762e954b0eb116c62703c241abec5b88070",
+      "archived": true
+    },
+    "Unity-HDRP/ProjectSettings/TimeManager.asset": {
+      "bytes": 195,
+      "mtime_ns": 1798613235582365800,
+      "sha256": "64446c122c1254d8b1c7ec8a01d78ddb9c20a9714f4377d508b7fddfecac7008",
+      "archived": true
+    },
+    "Unity-URP/README.md": {
+      "bytes": 6090,
+      "mtime_ns": 1798613050875444400,
+      "sha256": "f5d465206dca55cc8567e4f82a4223e98e80626f3c748dd10170f04c51381110",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/AdaptiveMirrorController.cs": {
+      "bytes": 5738,
+      "mtime_ns": 1798613418147578900,
+      "sha256": "61c149881bcbc96156f58d1a026b93b3ad0c6d10b94edf4d79de1ddbed0399d8",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/BenchmarkRunner.cs": {
+      "bytes": 41099,
+      "mtime_ns": 1798613500157401300,
+      "sha256": "59893b227f7cae8bdda3d2c9cebef05d7e0badf06ee0b718e91ca0b3e00372e1",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CameraRigController.cs": {
+      "bytes": 7460,
+      "mtime_ns": 1798613417953562400,
+      "sha256": "2ebec390f5052e5bde38d72863ecee98fba5cf33961226fea556889e30b13074",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CircuitDataModels.cs": {
+      "bytes": 55750,
+      "mtime_ns": 1798613300408122900,
+      "sha256": "dc4ad5a6617f384cc06262dd2badc1099434d28c4f9ed6689a25f99dd416019e",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/CpuSimulationLoad.cs": {
+      "bytes": 9948,
+      "mtime_ns": 1798613418216276500,
+      "sha256": "a283009b86d90b617cbd872f50468af2fc09fe3d9cc625b958181155818ff515",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/EnvironmentController.cs": {
+      "bytes": 11936,
+      "mtime_ns": 1798613418016037700,
+      "sha256": "34229ed6df6d9561c2d6f27347fa18282100f8a7404c7d534fc8a328e84ec61d",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/FormulaBenchmark.URP.Runtime.asmdef": {
+      "bytes": 449,
+      "mtime_ns": 1798613300336913200,
+      "sha256": "44820589d8a9f7c3bca6acbe32889583a7ccc92e3c2a54ac1bc585fce57a4234",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/FormulaCarController.cs": {
+      "bytes": 16745,
+      "mtime_ns": 1798613323835073900,
+      "sha256": "3f582c01731c02280024276f902d585fc3af3bdd75f84f6ae59a8f6966855814",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/MiniJson.cs": {
+      "bytes": 17763,
+      "mtime_ns": 1798613300366554600,
+      "sha256": "0d391b2e07dae5b8ef97dcdbe41fa27cd41901197a657b5a1eb573e6b96371b3",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/RaceGridManager.cs": {
+      "bytes": 13806,
+      "mtime_ns": 1798613417883495200,
+      "sha256": "3fa124c53289adda23cf86f65d96f15ca4eb9a3bc311ffdf90c8c355dfb79779",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/TrackSectorOptimizer.cs": {
+      "bytes": 10082,
+      "mtime_ns": 1798613418079545700,
+      "sha256": "474f3675a8150739db63fcd6cfcda5c8107972142295c24e6bc64a78b98bcc82",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/TrackSpline.cs": {
+      "bytes": 10986,
+      "mtime_ns": 1798613300442067900,
+      "sha256": "01ce3b9916137d5a27363eeb6e6ae8a0bd8f37115cc62bce3592777b9324fce1",
+      "archived": true
+    },
+    "Unity-URP/Assets/Scripts/Runtime/UrpQualityAndAblationController.cs": {
+      "bytes": 19654,
+      "mtime_ns": 1798613500055293400,
+      "sha256": "ce869cbb16d2c7af077f34af5a06f715ae07178f3078bb1b6c62af927c3f18de",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaAsphaltURP.shader": {
+      "bytes": 25561,
+      "mtime_ns": 1798613177685839600,
+      "sha256": "6dbebbe56e6b0984181045e2f7c7b55b65c633f79005698e0f0d68bf9ca7c460",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaCarPaintURP.shader": {
+      "bytes": 23370,
+      "mtime_ns": 1798613177784949400,
+      "sha256": "3fb54d3b4b3af5114451c34b2613805a454c0204b95455651550bf89998d5fa0",
+      "archived": true
+    },
+    "Unity-URP/Assets/Shaders/FormulaCarbonURP.shader": {
+      "bytes": 22159,
+      "mtime_ns": 1798613177894706300,
+      "sha256": "8ebc73069a314fe3c694cc5f3c40bee8a325dfd82b2cb85b71addc6cf96fa0e1",
+      "archived": true
+    },
+    "Unity-URP/Packages/manifest.json": {
+      "bytes": 1042,
+      "mtime_ns": 1798613050100583500,
+      "sha256": "57df2ab2d904717e0c325bd1d61796c3b0561b1b19e3f56ecc260e259d5e772b",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/EditorSettings.asset": {
+      "bytes": 1499,
+      "mtime_ns": 1798613050277941100,
+      "sha256": "a2f449d19b511e166b7ebb63dedfdc16baa9cb2b16f207314d39bd8a4e0cf458",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/GraphicsSettings.asset": {
+      "bytes": 1109,
+      "mtime_ns": 1798613050680232500,
+      "sha256": "905abdc0ccab6f6d2625a1bbb941b766146b9ee96146e06bcb347c9815502921",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/ProjectSettings.asset": {
+      "bytes": 877,
+      "mtime_ns": 1798613050781555400,
+      "sha256": "71e2a82d7461eab61bdca20f2c44cee513b9018ba07119ed8c2c964ba4df7608",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/ProjectVersion.txt": {
+      "bytes": 85,
+      "mtime_ns": 1798613050194102100,
+      "sha256": "8defed13d43a536935fdea7fb08bbc00fcd39899667f3b897e73d779ffa08b98",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/QualitySettings.asset": {
+      "bytes": 5899,
+      "mtime_ns": 1798613050582970400,
+      "sha256": "8c0112f234cdaf91c4b7ed658882f1ead106ed37f367c746a36ec4d93383b24d",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/TagManager.asset": {
+      "bytes": 584,
+      "mtime_ns": 1798613050381167600,
+      "sha256": "6e9cd82e6925a516d00787157ab6e762e954b0eb116c62703c241abec5b88070",
+      "archived": true
+    },
+    "Unity-URP/ProjectSettings/TimeManager.asset": {
+      "bytes": 195,
+      "mtime_ns": 1798613050475764700,
+      "sha256": "64446c122c1254d8b1c7ec8a01d78ddb9c20a9714f4377d508b7fddfecac7008",
+      "archived": true
+    },
+    "Unreal-Engine/FormulaBenchmark.uproject": {
+      "bytes": 571,
+      "mtime_ns": 1798613125011459800,
+      "sha256": "773846cfc3941f7ec33aebac85adb6483e1aba8cfadefa6912855fdf78f95ef4",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultEngine.ini": {
+      "bytes": 2731,
+      "mtime_ns": 1798613125053275500,
+      "sha256": "774d6250951199fe2fb467b452437aebc6b1115138c935eeab01bb97f3b0dc8c",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultGame.ini": {
+      "bytes": 797,
+      "mtime_ns": 1798613125081975900,
+      "sha256": "66879ae5110b686bfcba64c79d59d3302ea4e1c94989183defbd987b1bb28973",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultInput.ini": {
+      "bytes": 932,
+      "mtime_ns": 1798613125115555000,
+      "sha256": "4bbf439fa6317325207c595594c8de1cbcfd583a121571998eaddcda1338092f",
+      "archived": true
+    },
+    "Unreal-Engine/Config/DefaultScalability.ini": {
+      "bytes": 3835,
+      "mtime_ns": 1798613125145007200,
+      "sha256": "baeb12929007043e463a156f72ecadbef667c944893917c7b1053c8f3086b1c5",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark.Target.cs": {
+      "bytes": 444,
+      "mtime_ns": 1798613125177881000,
+      "sha256": "8c44b168d1037c39c0d7c085290e0b99e22eb1767d67dc8918e2cf9661a97b1e",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmarkEditor.Target.cs": {
+      "bytes": 458,
+      "mtime_ns": 1798613125218691200,
+      "sha256": "f165540c77971e07d2466ab553c35957535c80c73729b427770efa5ad2cee63a",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/FormulaBenchmark.Build.cs": {
+      "bytes": 549,
+      "mtime_ns": 1798613125256636800,
+      "sha256": "029b4df3d5538657c4a87bf6cc01aee0d7db44a1d2f59840859e18d31bcc6260",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkGameMode.cpp": {
+      "bytes": 696,
+      "mtime_ns": 1798613416583097700,
+      "sha256": "43fc3e680705217d97c5649dfc2c247665ebca5bbfa932de2752771dbe1268fe",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkModule.cpp": {
+      "bytes": 518,
+      "mtime_ns": 1798613182934312000,
+      "sha256": "299e990056f4e5487a83bac38be3e9177ed60912c030229f10647d47f89272d9",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaBenchmarkSubsystem.cpp": {
+      "bytes": 43280,
+      "mtime_ns": 1798613548737723500,
+      "sha256": "8ed617cbd9dd7921096a78dabf0c3ef82be2cb2d356c8a618746e074abef124c",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCameraRig.cpp": {
+      "bytes": 13300,
+      "mtime_ns": 1798613416178220200,
+      "sha256": "3524c5e9cc4384b41b68d31717972aa2648044cbf1c653175b77a9d2371f3014",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaCarActor.cpp": {
+      "bytes": 12674,
+      "mtime_ns": 1798613301421060100,
+      "sha256": "8ff141a5541f484a7e9d5b4293360336f0c025e856b1a099b546c467731b607d",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaEnvironmentManager.cpp": {
+      "bytes": 19725,
+      "mtime_ns": 1798613456914848000,
+      "sha256": "17e37c3358d14cb56af8351b3f5088e29bae8ad4a75e264e4063fb3367fa6b40",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaMirrorCapture.cpp": {
+      "bytes": 3934,
+      "mtime_ns": 1798613190878076300,
+      "sha256": "102b6af9a56cfe6782d113a4273fce5fd20ce7dfd05c4324d05c6aac5419b424",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaRaceManager.cpp": {
+      "bytes": 15028,
+      "mtime_ns": 1798613301486134400,
+      "sha256": "90927a7e25d05e760647caa3e3f6c876e870b102330504a0555bb8b3fbea7bb2",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Private/FormulaTrackManager.cpp": {
+      "bytes": 18849,
+      "mtime_ns": 1798613301362690200,
+      "sha256": "765a000963f0c286f0f652151fce21cf383eea98e04c23d8c2ce8c2778323a7c",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkGameMode.h": {
+      "bytes": 581,
+      "mtime_ns": 1798613416473466300,
+      "sha256": "7d44ebb56d6171a1c0b37a582ca80ff496cfe9abdae84fe26c8f872e82d701e1",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkModule.h": {
+      "bytes": 347,
+      "mtime_ns": 1798613182838902600,
+      "sha256": "67d551ad314ad0428f1a3f9361efe34d6689f0b814e7efa3192a55bf378fe940",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkSubsystem.h": {
+      "bytes": 4067,
+      "mtime_ns": 1798613548647405500,
+      "sha256": "3a571adacd624af4735507ea0dda3339fec859ef1e72a7bc117431c231cba4c9",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaBenchmarkTypes.h": {
+      "bytes": 18993,
+      "mtime_ns": 1798613183034805800,
+      "sha256": "092bce0e51b187e0fc01355a61ff283d64604a10f17ee8640c93e94390a3c72e",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCameraRig.h": {
+      "bytes": 3439,
+      "mtime_ns": 1798613416082362500,
+      "sha256": "c4ea8084688fdb5d19403fff5010d1e642cc9d920d65093eaf7450dd87c1d731",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCarActor.h": {
+      "bytes": 5133,
+      "mtime_ns": 1798613301392246600,
+      "sha256": "9aa2fc624e73dc8b611823b83d6283ea4ad0f2ed4566af0616add47bacae7017",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaCoordUtils.h": {
+      "bytes": 6485,
+      "mtime_ns": 1798613183130785000,
+      "sha256": "ad901c395a8e06277cfb73505ba9c8613c921c67759eef6c24ecb6d0782990be",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaEnvironmentManager.h": {
+      "bytes": 3811,
+      "mtime_ns": 1798613416274419300,
+      "sha256": "986e96370a7882ed8398ce3e8b2724a95aa910320ca0410bed23c8275f0c0a50",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaMirrorCapture.h": {
+      "bytes": 2413,
+      "mtime_ns": 1798613183225979600,
+      "sha256": "9a60c2142fe630b757f86720e9dd5d4a491f6c96d7e6621d3e8204f62fbf10b5",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaRaceManager.h": {
+      "bytes": 3287,
+      "mtime_ns": 1798613301451871500,
+      "sha256": "e2b46c9269bfbff2a0b23f5d44dae03930315bf89b1f79b95d0f5c23bca6e538",
+      "archived": true
+    },
+    "Unreal-Engine/Source/FormulaBenchmark/Public/FormulaTrackManager.h": {
+      "bytes": 4215,
+      "mtime_ns": 1798613301331957300,
+      "sha256": "b653136ca634285ab0ae6ba10e1aa1f3b4175987a4b6b2f3b352546785f47a21",
+      "archived": true
+    }
+  }
+}

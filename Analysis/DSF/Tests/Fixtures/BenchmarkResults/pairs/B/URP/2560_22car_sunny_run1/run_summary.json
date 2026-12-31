@@ -1,0 +1,16 @@
+{
+ "engine": "UnityURP",
+ "config": {
+  "scenario": "grid_22",
+  "weather": "sunny_noon",
+  "cars": 22,
+  "quality": "quality",
+  "actual_width": 2560,
+  "actual_height": 1600,
+  "internal_render_width": 2560,
+  "internal_render_height": 1600,
+  "capture_shots": false
+ },
+ "start_qpc": 1000,
+ "end_qpc": 1000000000
+}

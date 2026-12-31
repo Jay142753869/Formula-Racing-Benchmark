@@ -1,0 +1,29 @@
+{
+ "engine": "UnityURP",
+ "engine_version": "fixture",
+ "timestamp_utc": "2026-01-01T00:00:00Z",
+ "start_qpc": 1000,
+ "end_qpc": 1000000000,
+ "render_pid": 1234,
+ "presentation": "Windowed",
+ "config": {
+  "scenario": "single_tt",
+  "weather": "sunny_noon",
+  "cars": 1,
+  "camera": "tcam",
+  "quality": "quality",
+  "ablation": "none",
+  "actual_width": 1920,
+  "actual_height": 1200,
+  "internal_render_width": 1920,
+  "internal_render_height": 1200,
+  "width": 1920,
+  "height": 1200,
+  "warmup_s": 1,
+  "duration_s": 10,
+  "capture_shots": false
+ },
+ "metrics": {
+  "total_captured_frames": 100
+ }
+}

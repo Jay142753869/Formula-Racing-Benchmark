@@ -1,0 +1,10 @@
+{
+ "schema_version": "1.0.0",
+ "results_root": "fixture",
+ "planned_matrix": [
+  {
+   "case_id": "1920x1200_1car_sunny"
+  }
+ ],
+ "runs": []
+}

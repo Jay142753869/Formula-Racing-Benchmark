@@ -1,0 +1,216 @@
+{
+    "schema":  "dsf.hardware.v1",
+    "scan_time":  "2026-12-31T17:38:54+08:00",
+    "last_boot":  "2026-12-29T19:23:27+08:00",
+    "target":  {
+                   "device":  "Lenovo Legion Y7000P IRX9",
+                   "cpu":  "Intel Core i7-14700HX",
+                   "gpu":  "NVIDIA GeForce RTX 4070 Laptop 8GB",
+                   "ram_gb":  16,
+                   "ram_type":  "DDR5",
+                   "storage":  "1TB NVMe SSD"
+               },
+    "actual":  {
+                   "os":  {
+                              "caption":  "Microsoft Windows 11 家庭版 中文版",
+                              "version":  "10.0.26300",
+                              "build":  "26300",
+                              "architecture":  "64 位",
+                              "locale":  "0804",
+                              "install_date":  "2024-12-18",
+                              "hostname":  "JAY142753869",
+                              "manufacturer":  "LENOVO",
+                              "model":  "83DG",
+                              "bios_version":  "NMCN31WW"
+                          },
+                   "cpu":  {
+                               "model":  "Intel(R) Core(TM) i7-14700HX",
+                               "manufacturer":  "GenuineIntel",
+                               "cores":  20,
+                               "threads":  28,
+                               "max_clock_mhz":  2100,
+                               "base_clock_mhz":  2100,
+                               "l3_cache_kb":  33792,
+                               "socket":  "U3E1"
+                           },
+                   "gpus":  [
+                                {
+                                    "name":  "NVIDIA GeForce RTX 4070 Laptop GPU",
+                                    "vendor":  "NVIDIA",
+                                    "vram_mb":  8188,
+                                    "driver_version":  "32.0.16.2114",
+                                    "driver_date":  "2026-10-27",
+                                    "pnp_device_id":  "PCI\\VEN_10DE\u0026DEV_2860\u0026SUBSYS_3E4517AA\u0026REV_A1\\4\u00261ECA561B\u00260\u00260008",
+                                    "is_primary":  true
+                                },
+                                {
+                                    "name":  "GameViewer Virtual Display Adapter",
+                                    "vendor":  "UNKNOWN",
+                                    "vram_mb":  null,
+                                    "driver_version":  "15.6.5.199",
+                                    "driver_date":  "2026-02-28",
+                                    "pnp_device_id":  "ROOT\\DISPLAY\\0000",
+                                    "is_primary":  false
+                                }
+                            ],
+                   "nvidia_smi_snapshot":  {
+                                               "source":  "nvidia-smi",
+                                               "vram_total_mib":  "8188",
+                                               "vram_used_mib":  "6258",
+                                               "driver_version":  "621.14",
+                                               "gpu_util_pct":  "24",
+                                               "temp_c":  "50.63",
+                                               "power_w":  "15.08",
+                                               "power_limit_w":  "[N/A]",
+                                               "note":  "Single instantaneous snapshot, idle state; not a benchmark result."
+                                           },
+                   "memory":  {
+                                  "total_gb_reported":  15.78,
+                                  "total_gb_modules":  16,
+                                  "module_count":  1,
+                                  "channels_populated":  1,
+                                  "modules":  [
+                                                  {
+                                                      "bank_label":  "Controller0-ChannelA-DIMM0",
+                                                      "manufacturer":  "Samsung",
+                                                      "part_number":  "M425R2GA3PB0-CWMOD",
+                                                      "capacity_gb":  16,
+                                                      "type":  "DDR5",
+                                                      "configured_speed_mt":  5600,
+                                                      "rated_speed_mt":  5600,
+                                                      "configured_voltage_mv":  1100,
+                                                      "form_factor":  "SODIMM"
+                                                  }
+                                              ],
+                                  "pagefile":  [
+                                                   {
+                                                       "name":  "D:\\pagefile.sys",
+                                                       "allocated_mb":  31031,
+                                                       "current_usage_mb":  3468
+                                                   }
+                                               ]
+                              },
+                   "storage":  {
+                                   "volumes":  [
+                                                   {
+                                                       "drive_letter":  "C:",
+                                                       "volume_label":  "Windows-SSD",
+                                                       "filesystem":  "NTFS",
+                                                       "total_gb":  300,
+                                                       "free_gb":  24.77,
+                                                       "used_gb":  275.23,
+                                                       "used_percent":  91.74
+                                                   },
+                                                   {
+                                                       "drive_letter":  "D:",
+                                                       "volume_label":  "Data",
+                                                       "filesystem":  "NTFS",
+                                                       "total_gb":  651.64,
+                                                       "free_gb":  205.93,
+                                                       "used_gb":  445.71,
+                                                       "used_percent":  68.4
+                                                   }
+                                               ],
+                                   "physical_disks":  [
+                                                          {
+                                                              "friendly_name":  "YMTC YMSS2ED08D25MC",
+                                                              "media_type":  "SSD",
+                                                              "bus_type":  "NVMe",
+                                                              "size_gb":  953.87,
+                                                              "health":  "Healthy"
+                                                          }
+                                                      ]
+                               },
+                   "display":  {
+                                   "active_modes":  [
+                                                        {
+                                                            "adapter":  "NVIDIA GeForce RTX 4070 Laptop GPU",
+                                                            "width":  2560,
+                                                            "height":  1600,
+                                                            "refresh_hz":  165,
+                                                            "bits_per_pixel":  32
+                                                        }
+                                                    ],
+                                   "panel_physical":  {
+                                                          "width_cm":  34,
+                                                          "height_cm":  22
+                                                      },
+                                   "primary":  {
+                                                   "adapter":  "NVIDIA GeForce RTX 4070 Laptop GPU",
+                                                   "width":  2560,
+                                                   "height":  1600,
+                                                   "refresh_hz":  165,
+                                                   "bits_per_pixel":  32
+                                               }
+                               },
+                   "power":  {
+                                 "active_scheme_name":  "平衡",
+                                 "active_scheme_guid":  "381b4222-f694-41f0-9685-ff5bb260df2e",
+                                 "battery":  {
+                                                 "status":  2,
+                                                 "estimated_charge_pct":  97,
+                                                 "plug_status":  0
+                                             }
+                             }
+               },
+    "comparison":  [
+                       {
+                           "item":  "CPU model",
+                           "target":  "Intel Core i7-14700HX",
+                           "actual":  "Intel(R) Core(TM) i7-14700HX",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "GPU model",
+                           "target":  "NVIDIA GeForce RTX 4070 Laptop 8GB",
+                           "actual":  "NVIDIA GeForce RTX 4070 Laptop GPU",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "GPU VRAM",
+                           "target":  "8192 MiB (8 GB)",
+                           "actual":  "8188 MiB",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "RAM capacity",
+                           "target":  "16 GB",
+                           "actual":  "15.78 GB",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "RAM type",
+                           "target":  "DDR5",
+                           "actual":  "DDR5",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "Storage capacity",
+                           "target":  "1 TB (953.9 GiB class)",
+                           "actual":  "953.87 GB",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "Storage bus",
+                           "target":  "NVMe",
+                           "actual":  "NVMe",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "System model",
+                           "target":  "Lenovo Legion Y7000P IRX9",
+                           "actual":  "83DG",
+                           "status":  "MATCH"
+                       },
+                       {
+                           "item":  "Power plan (for benchmarking)",
+                           "target":  "High performance (expected for consistent runs)",
+                           "actual":  "平衡",
+                           "status":  "DIFF"
+                       }
+                   ],
+    "is_target_device":  true,
+    "limitations":  [
+                        "Only 1 physical memory module(s) detected; single-channel memory layout limits bandwidth."
+                    ]
+}

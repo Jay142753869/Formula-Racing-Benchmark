@@ -1,0 +1,10 @@
+{
+ "engine": "Unity URP",
+ "resolution": "1920x1200",
+ "cars": 1,
+ "scenario": "single_tt",
+ "weather": "sunny_noon",
+ "quality": "quality",
+ "repeat": 1,
+ "run_id": "sc_URP"
+}

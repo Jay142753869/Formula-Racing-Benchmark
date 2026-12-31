@@ -1,0 +1,9 @@
+{
+ "run_id": "pair_b_urp_2560",
+ "engine": "UnityURP",
+ "profile": "Baseline",
+ "repeat": 2,
+ "actual_resolution": "2560x1600",
+ "internal_render_resolution": "2560x1600",
+ "frame_generation_enabled": false
+}

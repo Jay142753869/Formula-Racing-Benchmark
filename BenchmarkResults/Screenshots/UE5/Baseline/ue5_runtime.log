@@ -1,0 +1,13 @@
+[FormulaBenchmark UE5 Shipping Runtime Log]
+TimestampUTC: 2026-12-31T09:43:49.606Z
+EngineVersion: 5.6.1-44394996+++UE5+Release-5.6
+RHI: D3D12 | GPU: NVIDIA GeForce RTX 4070 Laptop GPU | PID: 29580
+CommandLine:  -EnableHighDPIAwareness -Windowed -ResX=1920 -ResY=1200 -nosound -dpcvars=r.Lumen.HardwareRayTracing=0 --scenario showcase --weather sunny_noon --cars 1 --camera tcam --quality quality --ablation none --width 1920 --height 1200 --capture-shots 1 --output-dir D:\f1\BenchmarkResults\Screenshots\UE5\Baseline
+Scenario=showcase Weather=sunny_noon Cars=1 Camera=tcam Quality=quality Ablation=none
+RequestedRes=1920x1200 ActualViewport=1920x1200 Presentation=Windowed ScreenPercentage=100
+VSync=0 MaxFPS=0 DynRes=0 AA=4 TSR_R11G11B10=0
+Nanite=1 VSM=1 LumenGI=1 ReflMethod=1 SSR_Q=2 HWRT=0
+CSM_Res=4096 CSM_Cascades=4 ShadowDistM=240.0 VolCloud=1 VolCloudSamples=768 VolFog=1 VolFogGrid=8x128
+TexPoolMB=2400 MaxAniso=8 LODScale=1 AO=3 Bloom=5 MotionBlur=0
+SceneLoadS=0.1294 WarmupElapsedS=0.0000 CaptureElapsedS=0.0000 CapturedFrames=0
+QPC: Ready=1667417382951 Start=0 End=0

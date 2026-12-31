@@ -1,0 +1,9 @@
+{
+ "run_id": "pair_ue5_sun",
+ "engine": "UnrealEngine5",
+ "profile": "Baseline",
+ "repeat": 1,
+ "actual_resolution": "1920x1200",
+ "internal_render_resolution": "1920x1200",
+ "frame_generation_enabled": false
+}
