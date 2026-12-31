@@ -210,8 +210,8 @@ def import_shared_textures(repo_root: Path) -> Dict[str, unreal.Texture]:
         unreal.log_warning(f"[FormulaSetup] SharedAssets/Textures not found at {textures_dir}; skipping texture import.")
         return imported_map
 
-    tasks: List[unreal.AssetImportTask] = []
-    expected_assets: List[Tuple[str, Path]] = []
+    asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
+    gc_counter = 0
 
     for file_path in sorted(textures_dir.iterdir()):
         if not file_path.is_file():
@@ -220,33 +220,29 @@ def import_shared_textures(repo_root: Path) -> Dict[str, unreal.Texture]:
         if ext not in (".png", ".hdr", ".exr", ".tga", ".jpg"):
             continue
         lower_name = file_path.name.lower()
-        # Skip Unity-specific packed MaskMaps and sky preview PNGs
-        if "_unity_maskmap" in lower_name or lower_name.endswith("_preview.png"):
+        # Skip Unity-specific packed MaskMaps and 8-bit sky preview PNGs
+        if "_unity_maskmap" in lower_name or lower_name.endswith("_preview.png") or (lower_name.startswith("sky_") and ext == ".png"):
             continue
 
         asset_name = "T_" + sanitize_asset_name(file_path.stem)
-        task = unreal.AssetImportTask()
-        task.filename = str(file_path)
-        task.destination_path = dest_path
-        task.destination_name = asset_name
-        task.replace_existing = True
-        task.automated = True
-        task.save = False
-        tasks.append(task)
-        expected_assets.append((f"{dest_path}/{asset_name}", file_path))
+        asset_path = f"{dest_path}/{asset_name}"
+        stem_lower = file_path.stem.lower()
+        ext_lower = ext
 
-    if tasks:
-        asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
-        asset_tools.import_asset_tasks(tasks)
+        tex = unreal.EditorAssetLibrary.load_asset(asset_path) if unreal.EditorAssetLibrary.does_asset_exist(asset_path) else None
+        if tex is None:
+            task = unreal.AssetImportTask()
+            task.filename = str(file_path)
+            task.destination_path = dest_path
+            task.destination_name = asset_name
+            task.replace_existing = True
+            task.automated = True
+            task.save = False
+            asset_tools.import_asset_tasks([task])
+            tex = unreal.EditorAssetLibrary.load_asset(asset_path)
 
-    # Enforce strict UE5 color space, compression, and OpenGL->DirectX normal green-channel flip
-    for asset_path, src_file in expected_assets:
-        tex = unreal.EditorAssetLibrary.load_asset(asset_path)
         if tex is None:
             continue
-
-        stem_lower = src_file.stem.lower()
-        ext_lower = src_file.suffix.lower()
 
         try:
             if ext_lower in (".hdr", ".exr"):
@@ -259,7 +255,7 @@ def import_shared_textures(repo_root: Path) -> Dict[str, unreal.Texture]:
                 tex.set_editor_property("srgb", False)
                 tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
                 tex.set_editor_property("flip_green_channel", True)
-            elif any(tok in stem_lower for tok in ("_roughness", "_ao", "_metallic", "_macro", "_mask", "_height")):
+            elif any(tok in stem_lower for tok in ("_roughness", "_ao", "_metallic", "_macro", "_mask", "_height", "_alpha")):
                 tex.set_editor_property("srgb", False)
                 tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
             else:
@@ -275,7 +271,11 @@ def import_shared_textures(repo_root: Path) -> Dict[str, unreal.Texture]:
 
         unreal.EditorAssetLibrary.save_asset(asset_path)
         imported_map[stem_lower] = tex
+        gc_counter += 1
+        if gc_counter % 4 == 0:
+            unreal.SystemLibrary.collect_garbage()
 
+    unreal.SystemLibrary.collect_garbage()
     unreal.log(f"[FormulaSetup] Imported and configured {len(imported_map)} UE5 textures.")
     return imported_map
 
@@ -293,13 +293,17 @@ def find_texture(tex_map: Dict[str, unreal.Texture], *keywords: str) -> Optional
 
 def _create_or_reset_material(asset_name: str, package_path: str = "/Game/Materials") -> unreal.Material:
     full_path = f"{package_path}/{asset_name}"
-    mat = unreal.EditorAssetLibrary.load_asset(full_path)
+    mat = unreal.EditorAssetLibrary.load_asset(full_path) if unreal.EditorAssetLibrary.does_asset_exist(full_path) else None
     if mat is None:
         asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
         factory = unreal.MaterialFactoryNew()
         mat = asset_tools.create_asset(asset_name, package_path, unreal.Material, factory)
     else:
         unreal.MaterialEditingLibrary.delete_all_material_expressions(mat)
+    # Enable Nanite, InstancedStaticMesh (HISM), and StaticLighting shader permutations before Cook
+    _safe_set_prop(mat, "used_with_nanite", True)
+    _safe_set_prop(mat, "used_with_instanced_static_meshes", True)
+    _safe_set_prop(mat, "used_with_static_lighting", True)
     return mat
 
 
@@ -555,36 +559,29 @@ def build_master_car_paint_material(tex_map: Dict[str, unreal.Texture]) -> unrea
     _connect(base_rough, "", eff_rough, "A")
     _connect(wetness, "", eff_rough, "Alpha")
 
-    # Check if UE5 Python exposes ClearCoat / CustomData0 directly; otherwise use MaterialAttributes
+    # Connect BaseColor, Metallic, Roughness (always exposed in UE 5.6 Python)
+    _connect_prop(pri_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    _connect_prop(metallic, "", unreal.MaterialProperty.MP_METALLIC)
+    _connect_prop(eff_rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+
+    # Connect ClearCoat & ClearCoatRoughness via CustomData0/1 if enum cast is permitted;
+    # otherwise UE5 MSM_CLEAR_COAT retains physical ClearCoat defaults (1.0 / 0.1)
     cc_prop = getattr(unreal.MaterialProperty, "MP_CUSTOM_DATA0", None) or getattr(unreal.MaterialProperty, "MP_CLEAR_COAT", None)
     ccr_prop = getattr(unreal.MaterialProperty, "MP_CUSTOM_DATA1", None) or getattr(unreal.MaterialProperty, "MP_CLEAR_COAT_ROUGHNESS", None)
+    if cc_prop is None:
+        try:
+            cc_prop = unreal.MaterialProperty.cast(15)   # MP_CustomData0
+            ccr_prop = unreal.MaterialProperty.cast(16)  # MP_CustomData1
+        except Exception:
+            cc_prop = None
+            ccr_prop = None
 
     if cc_prop is not None and ccr_prop is not None:
-        _connect_prop(pri_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
-        _connect_prop(metallic, "", unreal.MaterialProperty.MP_METALLIC)
-        _connect_prop(eff_rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
-        _connect_prop(cc_amount, "", cc_prop)
-        _connect_prop(cc_rough, "", ccr_prop)
-    else:
-        # MaterialAttributes route guarantees ClearCoat pin connection across all UE5 versions
-        mat.set_editor_property("use_material_attributes", True)
-        make_attrs = _add_node(mat, unreal.MaterialExpressionMakeMaterialAttributes, -120, 0)
-        _connect(pri_col, "", make_attrs, "BaseColor")
-        _connect(metallic, "", make_attrs, "Metallic")
-        _connect(eff_rough, "", make_attrs, "Roughness")
-        for pin_name in ("ClearCoat", "CustomData0"):
-            try:
-                _connect(cc_amount, "", make_attrs, pin_name)
-                break
-            except Exception:
-                pass
-        for pin_name in ("ClearCoatRoughness", "CustomData1"):
-            try:
-                _connect(cc_rough, "", make_attrs, pin_name)
-                break
-            except Exception:
-                pass
-        _connect_prop(make_attrs, "", unreal.MaterialProperty.MP_MATERIAL_ATTRIBUTES)
+        try:
+            _connect_prop(cc_amount, "", cc_prop)
+            _connect_prop(cc_rough, "", ccr_prop)
+        except Exception as exc:
+            unreal.log_warning(f"[FormulaSetup] ClearCoat pin cast skipped ({exc}); using MSM_CLEAR_COAT defaults.")
 
     unreal.MaterialEditingLibrary.recompile_material(mat)
     unreal.EditorAssetLibrary.save_asset("/Game/Materials/M_FormulaCarPaint")
@@ -683,23 +680,20 @@ def build_master_tire_material(tex_map: Dict[str, unreal.Texture]) -> unreal.Mat
 
 
 def build_master_glass_material() -> unreal.Material:
+    # Dark smoked reflective visor/window glass (BLEND_OPAQUE matches mesh_io.py and supports Nanite meshes cleanly)
     mat = _create_or_reset_material("M_FormulaGlass")
-    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
-    try:
-        mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE)
-    except Exception:
-        pass
 
-    base_col = _add_vector_param(mat, "TintColor", (0.04, 0.06, 0.09, 1.0), -500, -160)
-    rough = _add_scalar_param(mat, "BaseRoughness", 0.05, -500, 40)
-    spec = _add_scalar_param(mat, "Specular", 0.9, -500, 160)
-    opacity = _add_scalar_param(mat, "Opacity", 0.42, -500, 280)
+    base_col = _add_vector_param(mat, "TintColor", (0.03, 0.05, 0.08, 1.0), -500, -160)
+    metallic = _add_scalar_param(mat, "Metallic", 0.25, -500, -40)
+    rough = _add_scalar_param(mat, "BaseRoughness", 0.05, -500, 60)
+    spec = _add_scalar_param(mat, "Specular", 0.95, -500, 160)
 
     _connect_prop(base_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    _connect_prop(metallic, "", unreal.MaterialProperty.MP_METALLIC)
     _connect_prop(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     _connect_prop(spec, "", unreal.MaterialProperty.MP_SPECULAR)
-    _connect_prop(opacity, "", unreal.MaterialProperty.MP_OPACITY)
 
     unreal.MaterialEditingLibrary.recompile_material(mat)
     unreal.EditorAssetLibrary.save_asset("/Game/Materials/M_FormulaGlass")
@@ -725,12 +719,13 @@ def build_master_emissive_material() -> unreal.Material:
     return mat
 
 
-def build_master_mirror_material() -> unreal.Material:
+def build_master_mirror_material(tex_map: Dict[str, unreal.Texture]) -> unreal.Material:
     mat = _create_or_reset_material("M_FormulaMirror")
     mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
 
-    mirror_tex = _add_tex_param(mat, "MirrorTexture", None, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -460, 0)
+    fallback_tex = find_texture(tex_map, "concrete", "albedo") or next(iter(tex_map.values()), None)
+    mirror_tex = _add_tex_param(mat, "MirrorTexture", fallback_tex, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -460, 0)
     _connect_prop(mirror_tex, "RGB", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 
     unreal.MaterialEditingLibrary.recompile_material(mat)
@@ -738,8 +733,11 @@ def build_master_mirror_material() -> unreal.Material:
     return mat
 
 
-def build_master_track_prop_material(mpc: unreal.MaterialParameterCollection) -> unreal.Material:
-    """Generic PBR master material for track props, kerbs, barriers, buildings, grass, gravel, foliage."""
+def build_master_track_prop_material(
+    mpc: unreal.MaterialParameterCollection,
+    tex_map: Dict[str, unreal.Texture],
+) -> unreal.Material:
+    """Generic PBR master material for track props, kerbs, barriers, buildings, grass, gravel, signage."""
     mat = _create_or_reset_material("M_FormulaTrackProp")
     mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
     mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
@@ -752,7 +750,8 @@ def build_master_track_prop_material(mpc: unreal.MaterialParameterCollection) ->
 
     tint = _add_vector_param(mat, "TintColor", (0.65, 0.65, 0.65, 1.0), -720, -320)
     use_albedo = _add_scalar_param(mat, "UseAlbedoTex", 0.0, -720, -480)
-    albedo_s = _add_tex_param(mat, "AlbedoTex", None, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -720, -120)
+    default_tex = find_texture(tex_map, "concrete", "albedo") or next(iter(tex_map.values()), None)
+    albedo_s = _add_tex_param(mat, "AlbedoTex", default_tex, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -720, -120)
     _connect(tiled_uv, "", albedo_s, "UVs")
 
     albedo_mul = _add_node(mat, unreal.MaterialExpressionMultiply, -460, -180)
@@ -794,23 +793,66 @@ def build_master_catch_fence_material(tex_map: Dict[str, unreal.Texture]) -> unr
     mat = _create_or_reset_material("M_FormulaCatchFence")
     mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
     mat.set_editor_property("two_sided", True)
-    mat.set_editor_property("opacity_mask_clip_value", 0.45)
+    mat.set_editor_property("opacity_mask_clip_value", 0.35)
 
-    fence_tex = find_texture(tex_map, "fence")
-    tint = _add_vector_param(mat, "TintColor", (0.42, 0.44, 0.46, 1.0), -600, -160)
-    metallic = _add_scalar_param(mat, "Metallic", 0.85, -600, 40)
-    rough = _add_scalar_param(mat, "BaseRoughness", 0.38, -600, 160)
+    fence_albedo = find_texture(tex_map, "catchfence", "albedo") or find_texture(tex_map, "fence", "albedo")
+    fence_alpha = find_texture(tex_map, "catchfence", "alpha") or find_texture(tex_map, "fence", "alpha")
+    tint = _add_vector_param(mat, "TintColor", (0.55, 0.57, 0.60, 1.0), -600, -240)
+    metallic = _add_scalar_param(mat, "Metallic", 0.65, -600, 40)
+    rough = _add_scalar_param(mat, "BaseRoughness", 0.42, -600, 160)
 
-    _connect_prop(tint, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    if fence_albedo is not None:
+        s_col = _add_tex_param(mat, "AlbedoTex", fence_albedo, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -600, -100)
+        mul = _add_node(mat, unreal.MaterialExpressionMultiply, -280, -140)
+        _connect(s_col, "RGB", mul, "A")
+        _connect(tint, "", mul, "B")
+        _connect_prop(mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    else:
+        _connect_prop(tint, "", unreal.MaterialProperty.MP_BASE_COLOR)
+
     _connect_prop(metallic, "", unreal.MaterialProperty.MP_METALLIC)
     _connect_prop(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
 
-    if fence_tex is not None:
-        s = _add_tex_param(mat, "AlbedoTex", fence_tex, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -600, 300)
-        _connect_prop(s, "A", unreal.MaterialProperty.MP_OPACITY_MASK)
+    if fence_alpha is not None:
+        s_mask = _add_tex_param(mat, "AlphaTex", fence_alpha, unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE, -600, 320)
+        _connect_prop(s_mask, "R", unreal.MaterialProperty.MP_OPACITY_MASK)
+    elif fence_albedo is not None:
+        s_mask = _add_tex_param(mat, "AlphaTex", fence_albedo, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -600, 320)
+        _connect_prop(s_mask, "A", unreal.MaterialProperty.MP_OPACITY_MASK)
 
     unreal.MaterialEditingLibrary.recompile_material(mat)
     unreal.EditorAssetLibrary.save_asset("/Game/Materials/M_FormulaCatchFence")
+    return mat
+
+
+def build_master_foliage_material(tex_map: Dict[str, unreal.Texture]) -> unreal.Material:
+    mat = _create_or_reset_material("M_FormulaFoliage")
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    mat.set_editor_property("two_sided", True)
+    mat.set_editor_property("opacity_mask_clip_value", 0.42)
+
+    fol_albedo = find_texture(tex_map, "foliage", "albedo")
+    fol_alpha = find_texture(tex_map, "foliage", "alpha")
+    tint = _add_vector_param(mat, "TintColor", (0.85, 0.92, 0.82, 1.0), -600, -240)
+    rough = _add_scalar_param(mat, "BaseRoughness", 0.72, -600, 140)
+
+    if fol_albedo is not None:
+        s_col = _add_tex_param(mat, "AlbedoTex", fol_albedo, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, -600, -80)
+        mul = _add_node(mat, unreal.MaterialExpressionMultiply, -280, -120)
+        _connect(s_col, "RGB", mul, "A")
+        _connect(tint, "", mul, "B")
+        _connect_prop(mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    else:
+        _connect_prop(tint, "", unreal.MaterialProperty.MP_BASE_COLOR)
+
+    _connect_prop(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+
+    if fol_alpha is not None:
+        s_mask = _add_tex_param(mat, "AlphaTex", fol_alpha, unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE, -600, 320)
+        _connect_prop(s_mask, "R", unreal.MaterialProperty.MP_OPACITY_MASK)
+
+    unreal.MaterialEditingLibrary.recompile_material(mat)
+    unreal.EditorAssetLibrary.save_asset("/Game/Materials/M_FormulaFoliage")
     return mat
 
 
@@ -823,7 +865,7 @@ def create_material_instance(
     package_path: str = "/Game/Materials/Instances",
 ) -> unreal.MaterialInstanceConstant:
     full_path = f"{package_path}/{name}"
-    mic = unreal.EditorAssetLibrary.load_asset(full_path)
+    mic = unreal.EditorAssetLibrary.load_asset(full_path) if unreal.EditorAssetLibrary.does_asset_exist(full_path) else None
     if mic is None:
         asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
         factory = unreal.MaterialInstanceConstantFactoryNew()
@@ -856,9 +898,10 @@ def build_all_materials(
     m_tire = build_master_tire_material(tex_map)
     m_glass = build_master_glass_material()
     m_emissive = build_master_emissive_material()
-    m_mirror = build_master_mirror_material()
-    m_prop = build_master_track_prop_material(mpc)
+    m_mirror = build_master_mirror_material(tex_map)
+    m_prop = build_master_track_prop_material(mpc, tex_map)
     m_fence = build_master_catch_fence_material(tex_map)
+    m_foliage = build_master_foliage_material(tex_map)
 
     slot_materials: Dict[str, unreal.MaterialInterface] = {}
 
@@ -906,25 +949,24 @@ def build_all_materials(
     )
 
     prop_specs = [
-        ("MAT_Kerb_RedWhite",   "MI_Kerb_RedWhite",   ("kerb", "albedo"),      (0.95, 0.95, 0.95, 1.0), 0.55, 0.0),
-        ("MAT_Grass",           "MI_Grass",           ("grass", "albedo"),     (0.24, 0.42, 0.16, 1.0), 0.88, 0.0),
-        ("MAT_Gravel",          "MI_Gravel",          ("gravel", "albedo"),    (0.56, 0.53, 0.48, 1.0), 0.90, 0.0),
-        ("MAT_Concrete_Wall",   "MI_Concrete_Wall",   ("concrete", "albedo"),  (0.60, 0.60, 0.59, 1.0), 0.78, 0.0),
-        ("MAT_Metal_Guardrail", "MI_Metal_Guardrail", ("guardrail", "albedo"), (0.55, 0.57, 0.60, 1.0), 0.36, 0.88),
-        ("MAT_PitBuilding",     "MI_PitBuilding",     ("pit", "albedo"),       (0.76, 0.78, 0.80, 1.0), 0.46, 0.25),
-        ("MAT_Grandstand",      "MI_Grandstand",      ("grandstand", "albedo"),(0.50, 0.52, 0.56, 1.0), 0.58, 0.20),
-        ("MAT_Gantry",          "MI_Gantry",          ("gantry", "albedo"),    (0.22, 0.24, 0.27, 1.0), 0.38, 0.78),
-        ("MAT_Floodlight",      "MI_Floodlight",      ("floodlight", "albedo"),(0.72, 0.74, 0.76, 1.0), 0.32, 0.85),
-        ("MAT_Tree_Bark",       "MI_Tree_Bark",       ("bark", "albedo"),      (0.24, 0.18, 0.12, 1.0), 0.88, 0.0),
-        ("MAT_Tree_Foliage",    "MI_Tree_Foliage",    ("foliage", "albedo"),   (0.16, 0.34, 0.13, 1.0), 0.76, 0.0),
-        ("MAT_BrakeBoard_50",   "MI_BrakeBoard_50",   ("brake", "50"),         (0.95, 0.95, 0.95, 1.0), 0.42, 0.0),
-        ("MAT_BrakeBoard_100",  "MI_BrakeBoard_100",  ("brake", "100"),        (0.95, 0.95, 0.95, 1.0), 0.42, 0.0),
-        ("MAT_BrakeBoard_150",  "MI_BrakeBoard_150",  ("brake", "150"),        (0.95, 0.95, 0.95, 1.0), 0.42, 0.0),
-        ("MAT_SponsorBoard",    "MI_SponsorBoard",    ("sponsor",),            (0.92, 0.92, 0.94, 1.0), 0.40, 0.05),
-        ("MAT_Terrain_Distant", "MI_Terrain_Distant", ("terrain", "albedo"),   (0.32, 0.38, 0.26, 1.0), 0.92, 0.0),
+        ("MAT_Kerb_RedWhite",   "MI_Kerb_RedWhite",   ("kerb", "albedo"),      (0.95, 0.95, 0.95, 1.0), 0.55, 0.0, 1.0),
+        ("MAT_Grass",           "MI_Grass",           ("grass", "albedo"),     (0.85, 0.92, 0.82, 1.0), 0.88, 0.0, 1.0),
+        ("MAT_Gravel",          "MI_Gravel",          ("gravel", "albedo"),    (0.92, 0.90, 0.86, 1.0), 0.90, 0.0, 1.0),
+        ("MAT_Concrete_Wall",   "MI_Concrete_Wall",   ("concrete", "albedo"),  (0.90, 0.90, 0.88, 1.0), 0.78, 0.0, 1.0),
+        ("MAT_Metal_Guardrail", "MI_Metal_Guardrail", ("guardrail", "albedo"), (0.86, 0.88, 0.90, 1.0), 0.36, 0.88, 1.0),
+        ("MAT_PitBuilding",     "MI_PitBuilding",     ("pit", "albedo"),       (0.94, 0.95, 0.96, 1.0), 0.46, 0.25, 1.0),
+        ("MAT_Grandstand",      "MI_Grandstand",      ("concrete", "albedo"),  (0.76, 0.78, 0.82, 1.0), 0.58, 0.20, 1.0),
+        ("MAT_Gantry",          "MI_Gantry",          ("gantry", "albedo"),    (0.24, 0.26, 0.30, 1.0), 0.38, 0.78, 1.0),
+        ("MAT_Floodlight",      "MI_Floodlight",      ("floodlight", "albedo"),(0.50, 0.52, 0.55, 1.0), 0.36, 0.82, 1.0),
+        ("MAT_Tree_Bark",       "MI_Tree_Bark",       ("bark", "albedo"),      (0.24, 0.18, 0.12, 1.0), 0.88, 0.0, 1.0),
+        ("MAT_BrakeBoard_50",   "MI_BrakeBoard_50",   ("brake", "50"),         (0.98, 0.98, 0.98, 1.0), 0.42, 0.0, 1.0),
+        ("MAT_BrakeBoard_100",  "MI_BrakeBoard_100",  ("brake", "100"),        (0.98, 0.98, 0.98, 1.0), 0.42, 0.0, 1.0),
+        ("MAT_BrakeBoard_150",  "MI_BrakeBoard_150",  ("brake", "150"),        (0.98, 0.98, 0.98, 1.0), 0.42, 0.0, 1.0),
+        ("MAT_SponsorBoard",    "MI_SponsorBoard",    ("sponsor",),            (0.96, 0.96, 0.98, 1.0), 0.40, 0.05, 1.0),
+        ("MAT_Terrain_Distant", "MI_Terrain_Distant", ("grass", "albedo"),     (0.55, 0.62, 0.44, 1.0), 0.92, 0.0, 12.0),
     ]
 
-    for slot_name, mi_name, tex_kws, tint_rgba, rough_val, met_val in prop_specs:
+    for slot_name, mi_name, tex_kws, tint_rgba, rough_val, met_val, uv_scale_val in prop_specs:
         tex = find_texture(tex_map, *tex_kws)
         slot_materials[slot_name] = create_material_instance(
             mi_name,
@@ -933,11 +975,13 @@ def build_all_materials(
                 "BaseRoughness": rough_val,
                 "Metallic": met_val,
                 "UseAlbedoTex": 1.0 if tex is not None else 0.0,
+                "UVScale": uv_scale_val,
             },
             vectors={"TintColor": tint_rgba},
             textures={"AlbedoTex": tex} if tex is not None else None,
         )
 
+    slot_materials["MAT_Tree_Foliage"] = create_material_instance("MI_Tree_Foliage", m_foliage)
     slot_materials["MAT_CatchFence"] = create_material_instance("MI_CatchFence", m_fence)
     unreal.log(f"[FormulaSetup] Created {len(slot_materials)} MaterialInstanceConstants for all contract slots.")
     return slot_materials
@@ -946,6 +990,47 @@ def build_all_materials(
 # =============================================================================
 # Stage 5: Mesh Import via UE 5.5+ InterchangeManager (with AssetImportTask fallback)
 # =============================================================================
+
+def _build_interchange_mesh_pipeline(desired_asset_name: str, enable_nanite: bool) -> Any:
+    """
+    Constructs a UE 5.6 InterchangeGenericAssetsPipeline matching our glTF->UE5 axis math:
+      mesh_io.py exports canonical (x_c, y_c, z_c) -> glTF (-x_c, y_c, z_c).
+      UE 5.6 GLTF::ConvertVec3 maps (x_g, y_g, z_g) -> (x_g, z_g, y_g) * 100 = (-x_c, +z_c, +y_c) * 100.
+      Baking ImportOffsetRotation Yaw=-90 deg maps (-x_c, +z_c, +y_c) -> (+z_c, +x_c, +y_c) * 100,
+      matching FormulaCoordUtils::CanonicalJsonToUE 1:1 for track, car, wheels, and props!
+    """
+    pipeline = unreal.new_object(unreal.InterchangeGenericAssetsPipeline)
+    _safe_set_prop(pipeline, "use_source_name_for_asset", False)
+    _safe_set_prop(pipeline, "asset_name", desired_asset_name)
+    _safe_set_prop(pipeline, "import_offset_rotation", unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
+
+    common_meshes = pipeline.get_editor_property("common_meshes_properties")
+    if common_meshes is not None:
+        _safe_set_prop(common_meshes, "recompute_normals", False)
+        _safe_set_prop(common_meshes, "recompute_tangents", True)
+        _safe_set_prop(common_meshes, "bake_meshes", True)
+        if hasattr(unreal, "InterchangeVertexColorImportOption"):
+            _safe_set_prop(
+                common_meshes,
+                "vertex_color_import_option",
+                unreal.InterchangeVertexColorImportOption.IVCIO_REPLACE,
+            )
+
+    mesh_pipe = pipeline.get_editor_property("mesh_pipeline")
+    if mesh_pipe is not None:
+        _safe_set_prop(mesh_pipe, "combine_static_meshes", True)
+        _safe_set_prop(mesh_pipe, "build_nanite", bool(enable_nanite))
+        _safe_set_prop(mesh_pipe, "generate_lightmap_u_vs", False)
+
+    mat_pipe = pipeline.get_editor_property("material_pipeline")
+    if mat_pipe is not None:
+        _safe_set_prop(mat_pipe, "import_materials", False)
+        tex_pipe = getattr(mat_pipe, "texture_pipeline", None)
+        if tex_pipe is not None:
+            _safe_set_prop(tex_pipe, "import_textures", False)
+
+    return pipeline
+
 
 def import_static_mesh(
     src_file: Path,
@@ -959,31 +1044,57 @@ def import_static_mesh(
         return None
 
     target_asset_path = f"{dest_folder}/{desired_asset_name}"
+    if unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+        existing_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+        if isinstance(existing_mesh, unreal.StaticMesh):
+            if slot_materials:
+                bind_mesh_materials_by_slot_name(existing_mesh, slot_materials)
+            unreal.EditorAssetLibrary.save_asset(target_asset_path)
+            return existing_mesh
+
     imported_mesh: Optional[unreal.StaticMesh] = None
 
-    # Primary path for .glb / .gltf: UE 5.5+ InterchangeManager
+    # Primary path for .glb / .gltf: AssetImportTask with InterchangePipelineStackOverride
     if src_file.suffix.lower() in (".glb", ".gltf"):
         try:
-            interchange_mgr = unreal.InterchangeManager.get_interchange_manager_scripted()
-            source_data = unreal.InterchangeManager.create_source_data(str(src_file))
-            params = unreal.ImportAssetParameters()
-            params.set_editor_property("is_automated", True)
-            params.set_editor_property("replace_existing", True)
-            ok = interchange_mgr.import_asset(dest_folder, source_data, params)
-            if ok:
-                # Locate imported static mesh by file stem and rename to canonical desired_asset_name
-                stem_path = f"{dest_folder}/{sanitize_asset_name(src_file.stem)}"
-                loaded = unreal.EditorAssetLibrary.load_asset(stem_path)
-                if isinstance(loaded, unreal.StaticMesh):
-                    if stem_path != target_asset_path:
-                        if unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
-                            unreal.EditorAssetLibrary.delete_asset(target_asset_path)
-                        unreal.EditorAssetLibrary.rename_asset(stem_path, target_asset_path)
-                    imported_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
-        except Exception as exc:
-            unreal.log_warning(f"[FormulaSetup] Interchange import fallback triggered for {src_file.name}: {exc}")
+            existing_assets = set(unreal.EditorAssetLibrary.list_assets(dest_folder, recursive=False) or [])
+            pipeline = _build_interchange_mesh_pipeline(desired_asset_name, enable_nanite)
+            stack_override = unreal.InterchangePipelineStackOverride()
+            stack_override.add_pipeline(pipeline)
 
-    # Fallback path (or .obj / .fbx): AssetImportTask
+            task = unreal.AssetImportTask()
+            task.filename = str(src_file)
+            task.destination_path = dest_folder
+            task.destination_name = desired_asset_name
+            task.replace_existing = True
+            task.automated = True
+            task.save = False
+            task.options = stack_override
+            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+
+            loaded = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+            if isinstance(loaded, unreal.StaticMesh):
+                imported_mesh = loaded
+            else:
+                # Locate newly created StaticMesh if Interchange named it by node stem
+                after_assets = set(unreal.EditorAssetLibrary.list_assets(dest_folder, recursive=False) or [])
+                candidates = list(after_assets - existing_assets) + [
+                    f"{dest_folder}/{sanitize_asset_name(src_file.stem)}"
+                ]
+                for cand in candidates:
+                    clean_cand = cand.split(".")[0]
+                    obj = unreal.EditorAssetLibrary.load_asset(clean_cand)
+                    if isinstance(obj, unreal.StaticMesh):
+                        if clean_cand != target_asset_path:
+                            if unreal.EditorAssetLibrary.does_asset_exist(target_asset_path):
+                                unreal.EditorAssetLibrary.delete_asset(target_asset_path)
+                            unreal.EditorAssetLibrary.rename_asset(clean_cand, target_asset_path)
+                        imported_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
+                        break
+        except Exception as exc:
+            unreal.log_warning(f"[FormulaSetup] Interchange pipeline import fallback triggered for {src_file.name}: {exc}")
+
+    # Fallback path (or .obj / .fbx): AssetImportTask with FbxImportUI
     if imported_mesh is None:
         task = unreal.AssetImportTask()
         task.filename = str(src_file)
@@ -998,6 +1109,7 @@ def import_static_mesh(
         options.import_textures = False
         options.static_mesh_import_data.combine_meshes = True
         options.static_mesh_import_data.auto_generate_collision = False
+        options.static_mesh_import_data.import_rotation = unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0)
         task.options = options
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
         imported_mesh = unreal.EditorAssetLibrary.load_asset(target_asset_path)
@@ -1020,7 +1132,19 @@ def import_static_mesh(
     if slot_materials:
         bind_mesh_materials_by_slot_name(imported_mesh, slot_materials)
 
+    # Diagnostic bounds log for coordinate alignment verification
+    try:
+        bounds = imported_mesh.get_bounds()
+        ext = bounds.box_extent
+        unreal.log(
+            f"[FormulaSetup] Imported {desired_asset_name} (nanite={enable_nanite}) "
+            f"full_size_cm=({ext.x * 2.0:.1f}, {ext.y * 2.0:.1f}, {ext.z * 2.0:.1f})"
+        )
+    except Exception:
+        pass
+
     unreal.EditorAssetLibrary.save_asset(target_asset_path)
+    unreal.SystemLibrary.collect_garbage()
     return imported_mesh
 
 
@@ -1044,7 +1168,7 @@ def bind_mesh_materials_by_slot_name(
             if matched is not None:
                 mesh.set_material(idx, matched)
                 updated = True
-        if updated:
+        if updated and hasattr(mesh, "post_edit_change"):
             mesh.post_edit_change()
     except Exception as exc:
         unreal.log_warning(f"[FormulaSetup] Material slot binding warning on {mesh.get_name()}: {exc}")
@@ -1059,8 +1183,19 @@ def attach_custom_lods(
         return
     try:
         sm_sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        if sm_sub is None:
+            unreal.log(f"[FormulaSetup] StaticMeshEditorSubsystem unavailable in NullRHI commandlet; keeping LOD0/Nanite on {base_mesh.get_name()}.")
+            return
+        temp_folder = "/Game/TempLODs"
         for lod_idx, lod_path in enumerate(lod_files, start=1):
-            if lod_path is not None and lod_path.is_file():
+            if lod_path is None or not lod_path.is_file():
+                continue
+            temp_name = f"{base_mesh.get_name()}_TempLOD{lod_idx}"
+            lod_mesh = import_static_mesh(lod_path, temp_folder, temp_name, enable_nanite=False, slot_materials=None)
+            if lod_mesh is not None:
+                sm_sub.set_lod_from_static_mesh(base_mesh, lod_idx, lod_mesh, 0, True)
+                unreal.EditorAssetLibrary.delete_asset(f"{temp_folder}/{temp_name}")
+            else:
                 sm_sub.import_lod(base_mesh, lod_idx, str(lod_path))
         if screen_sizes:
             base_mesh.set_editor_property("auto_compute_lod_screen_size", False)
@@ -1176,7 +1311,11 @@ def assemble_formula_circuit_level(
     actor_sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
     # Create standard non-World-Partition level so Lightmass baked fallback is never blocked
-    level_sub.new_level(map_path)
+    if unreal.EditorAssetLibrary.does_asset_exist(map_path):
+        unreal.EditorAssetLibrary.delete_asset(map_path)
+    created = level_sub.new_level(map_path)
+    if not created:
+        unreal.log_warning(f"[FormulaSetup] new_level({map_path}) returned False; will save explicitly via EditorLoadingAndSavingUtils.")
 
     # Configure WorldSettings: enable static lighting fallback + set FormulaBenchmarkGameMode
     editor_sub = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
@@ -1281,6 +1420,7 @@ def assemble_formula_circuit_level(
 
     # HISM-Batched Trees (grouped by variant + sector_id for mileage streaming & per-cluster LOD)
     tree_batches: Dict[Tuple[str, int], Tuple[unreal.StaticMesh, List[unreal.Transform]]] = {}
+    lods_attached_paths = set()
     for item in props.get("trees", []):
         variant = str(item.get("variant", "conifer"))
         sec_id = int(item.get("sector_id", 0))
@@ -1289,11 +1429,12 @@ def assemble_formula_circuit_level(
         if mesh is None:
             continue
         # Attach tree LOD1 & LOD2 once per mesh
-        if not getattr(mesh, "_formula_lods_attached", False):
+        mesh_path_key = mesh.get_path_name()
+        if mesh_path_key not in lods_attached_paths:
             l1 = resolve_mesh_source_file(repo_root, item.get("mesh_lod1", ""))
             l2 = resolve_mesh_source_file(repo_root, item.get("mesh_lod2", ""))
             attach_custom_lods(mesh, [l1, l2], [1.0, 0.40, 0.15])
-            setattr(mesh, "_formula_lods_attached", True)
+            lods_attached_paths.add(mesh_path_key)
 
         tf = unreal.Transform(
             location=canonical_pos_to_ue(item.get("pos", [0.0, 0.0, 0.0])),
@@ -1372,7 +1513,7 @@ def assemble_formula_circuit_level(
         sun.set_actor_label("SunDirectionalLight")
         dlc = sun.light_component
         dlc.set_mobility(unreal.ComponentMobility.MOVABLE)
-        _safe_set_prop(dlc, "used_as_atmosphere_sun_light", True)
+        _safe_set_prop(dlc, "atmosphere_sun_light", True)
         dlc.set_intensity(float(noon.get("sun_intensity_lux", 95000.0)))
         _safe_set_prop(dlc, "use_temperature", True)
         dlc.set_temperature(float(noon.get("sun_color_kelvin", 5800.0)))
@@ -1421,10 +1562,14 @@ def assemble_formula_circuit_level(
         else:
             unreal.log_warning(f"[FormulaSetup] C++ class not loaded (compile C++ module first): {class_path}")
 
-    # Save level & all modified content packages
-    level_sub.save_current_level()
+    # Save level & all modified content packages explicitly to /Game/Maps/FormulaCircuit
+    saved_ok = level_sub.save_current_level()
+    if not saved_ok and world is not None:
+        saved_ok = unreal.EditorLoadingAndSavingUtils.save_map(world, map_path)
+    if not saved_ok:
+        raise RuntimeError(f"Failed to save assembled level to {map_path}")
     unreal.EditorAssetLibrary.save_directory("/Game", only_if_is_dirty=True, recursive=True)
-    unreal.log(f"[FormulaSetup] Successfully assembled and saved {map_path}.umap!")
+    unreal.log(f"[FormulaSetup] Successfully assembled and saved {map_path}.umap (saved={saved_ok})!")
 
 
 # =============================================================================

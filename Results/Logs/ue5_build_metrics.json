@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "UnrealEngine5",
+  "ue_version": "5.6.1-44394996+++UE5+Release-5.6",
+  "build_configuration": "Shipping",
+  "platform": "Win64",
+  "timestamp_utc": "2026-12-31T02:41:47Z",
+  "build_result": "Succeeded",
+  "launcher_exe_path": "D:\\f1\\Formula-Racing-Benchmark\\Builds\\UE5\\Windows\\FormulaBenchmark.exe",
+  "shipping_exe_path": "D:\\f1\\Formula-Racing-Benchmark\\Builds\\UE5\\Windows\\FormulaBenchmark\\Binaries\\Win64\\FormulaBenchmark-Win64-Shipping.exe",
+  "rhi": "D3D12",
+  "ray_tracing_compiled": false,
+  "stage_durations_seconds": {
+    "ueeditor_final_incremental_s": 34.21,
+    "uegame_final_incremental_s": 56.71,
+    "uepack_buildcookrun_s": 753.06,
+    "uepack_automation_total_s": 759.0
+  },
+  "build_size_bytes": 536614390,
+  "build_size_mb": 511.76,
+  "project_disk_bytes": 6160465281,
+  "project_disk_mb": 5875.08,
+  "verified_shots_balanced_dir": "D:\\f1\\Formula-Racing-Benchmark\\Builds\\_work\\ShotsUE5\\Screenshots",
+  "verified_shots_quality_dir": "D:\\f1\\Formula-Racing-Benchmark\\Builds\\_work\\ShotsUE5_Quality\\Screenshots",
+  "interactive_no_arg_smoke_passed": true
+}

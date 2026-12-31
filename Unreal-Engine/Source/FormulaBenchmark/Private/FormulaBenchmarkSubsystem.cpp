@@ -18,11 +18,13 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameUserSettings.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformFileManager.h"
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
+#include "InputCoreTypes.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
@@ -30,6 +32,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "RHI.h"
+#include "RHIStats.h"
 #include "RenderCore.h"
 #include "RenderingThread.h"
 #include "Serialization/JsonReader.h"
@@ -315,6 +318,7 @@ void UFormulaBenchmarkSubsystem::ParseBenchmarkCommandLine(const FString& CmdLin
 		Config.OutputDir = Value;
 		Config.bHasExplicitBenchmarkArgs = true;
 	}
+	bForceWindowedMode = HasAny(TEXT("windowed")) || Config.bCaptureShots;
 
 	if (Config.OutputDir.IsEmpty())
 	{
@@ -431,7 +435,7 @@ void UFormulaBenchmarkSubsystem::ApplyWindowAndResolutionSettings()
 		Settings->SetVSyncEnabled(false);
 		Settings->SetFrameRateLimit(0.0f);
 		Settings->SetScreenResolution(FIntPoint(Config.Width, Config.Height));
-		Settings->SetFullscreenMode(EWindowMode::WindowedFullscreen);
+		Settings->SetFullscreenMode(bForceWindowedMode ? EWindowMode::Windowed : EWindowMode::WindowedFullscreen);
 		Settings->ApplyResolutionSettings(false);
 		Settings->ApplyNonResolutionSettings();
 	}
@@ -805,6 +809,11 @@ void UFormulaBenchmarkSubsystem::Tick(float DeltaTime)
 	{
 		AdvanceScreenshotPipeline();
 		return;
+	}
+
+	if (Phase == EBenchmarkPhase::InteractiveFreeRun)
+	{
+		PollInteractiveInput();
 	}
 
 	// Advance deterministic race simulation, track sector streaming, and camera rig
@@ -1245,11 +1254,27 @@ void UFormulaBenchmarkSubsystem::CycleCameraInteractive()
 		return;
 	}
 	const uint8 NextIdx = (static_cast<uint8>(CameraRig->GetCameraMode()) + 1) % 5;
-	const EFormulaCameraMode NextMode = static_cast<EFormulaCameraMode>(NextIdx);
-	CameraRig->SetCameraMode(NextMode);
+	SetCameraInteractive(static_cast<EFormulaCameraMode>(NextIdx));
+}
+
+void UFormulaBenchmarkSubsystem::SetCameraInteractive(EFormulaCameraMode NewMode)
+{
+	if (!CameraRig)
+	{
+		return;
+	}
+	Config.Camera = NewMode;
+	CameraRig->SetShowcaseOrbitFrozen(false, 38.0f);
+	CameraRig->SetCameraMode(NewMode);
+	CameraRig->ActivateAsViewTarget();
+	if (TrackManager)
+	{
+		const bool bEnableCulling = (NewMode != EFormulaCameraMode::Showcase && NewMode != EFormulaCameraMode::Trackside);
+		TrackManager->SetMileageCullingEnabled(bEnableCulling);
+	}
 	if (RaceManager)
 	{
-		const bool bMirrorOn = (NextMode == EFormulaCameraMode::Cockpit || NextMode == EFormulaCameraMode::TCam);
+		const bool bMirrorOn = (NewMode == EFormulaCameraMode::Cockpit || NewMode == EFormulaCameraMode::TCam);
 		RaceManager->ApplyQualityToAllCars(Config.Quality, bEffectiveClearCoat, bMirrorOn);
 	}
 }
@@ -1261,11 +1286,139 @@ void UFormulaBenchmarkSubsystem::CycleWeatherInteractive()
 		return;
 	}
 	const uint8 NextIdx = (static_cast<uint8>(EnvironmentManager->GetActiveWeatherPreset()) + 1) % 4;
-	const EFormulaWeatherPreset NextPreset = static_cast<EFormulaWeatherPreset>(NextIdx);
-	EnvironmentManager->ApplyWeatherPreset(NextPreset);
+	SetWeatherInteractive(static_cast<EFormulaWeatherPreset>(NextIdx));
+}
+
+void UFormulaBenchmarkSubsystem::SetWeatherInteractive(EFormulaWeatherPreset NewPreset)
+{
+	if (!EnvironmentManager)
+	{
+		return;
+	}
+	Config.Weather = NewPreset;
+	EnvironmentManager->ApplyWeatherPreset(NewPreset);
 	if (RaceManager)
 	{
-		const bool bRainLights = (NextPreset == EFormulaWeatherPreset::OvercastWet || NextPreset == EFormulaWeatherPreset::NightRace);
+		const bool bRainLights = (NewPreset == EFormulaWeatherPreset::OvercastWet || NewPreset == EFormulaWeatherPreset::NightRace);
 		RaceManager->ApplyEnvironmentToAllCars(EnvironmentManager->GetCurrentWetness(), bRainLights);
 	}
+}
+
+void UFormulaBenchmarkSubsystem::SetQualityInteractive(EFormulaQualityTier NewTier)
+{
+	Config.Quality = NewTier;
+	ApplyQualityTierAndAblationCVars();
+	if (EnvironmentManager)
+	{
+		EnvironmentManager->ApplyShadowAndFogForTier(
+			Config.Quality, bEffectiveVSM, bEffectiveVolFog, bEffectiveVolClouds);
+		EnvironmentManager->ApplyWeatherPreset(Config.Weather);
+	}
+	if (RaceManager)
+	{
+		const bool bMirrorOn = (Config.Camera == EFormulaCameraMode::Cockpit || Config.Camera == EFormulaCameraMode::TCam);
+		RaceManager->ApplyQualityToAllCars(Config.Quality, bEffectiveClearCoat, bMirrorOn);
+	}
+}
+
+void UFormulaBenchmarkSubsystem::CycleCarCountInteractive()
+{
+	if (!RaceManager || !TrackManager)
+	{
+		return;
+	}
+	int32 NextCount = 1;
+	if (Config.CarCount < 5) NextCount = 5;
+	else if (Config.CarCount < 10) NextCount = 10;
+	else if (Config.CarCount < 22) NextCount = 22;
+	else NextCount = 1;
+
+	Config.CarCount = NextCount;
+	const float CurrentDist = RaceManager->GetHeroTrackDistM();
+	RaceManager->TeleportPackToDistance(CurrentDist, NextCount, false);
+	if (EnvironmentManager)
+	{
+		const bool bRainLights = (Config.Weather == EFormulaWeatherPreset::OvercastWet || Config.Weather == EFormulaWeatherPreset::NightRace);
+		RaceManager->ApplyEnvironmentToAllCars(EnvironmentManager->GetCurrentWetness(), bRainLights);
+	}
+	const bool bMirrorOn = (Config.Camera == EFormulaCameraMode::Cockpit || Config.Camera == EFormulaCameraMode::TCam);
+	RaceManager->ApplyQualityToAllCars(Config.Quality, bEffectiveClearCoat, bMirrorOn);
+}
+
+void UFormulaBenchmarkSubsystem::ToggleManualDriveInteractive()
+{
+	bInteractiveManualDrive = !bInteractiveManualDrive;
+	if (RaceManager)
+	{
+		RaceManager->SetManualDriveEnabled(bInteractiveManualDrive);
+		if (!bInteractiveManualDrive)
+		{
+			RaceManager->SetManualInputs(0.0f, 0.0f, 0.0f);
+		}
+	}
+}
+
+void UFormulaBenchmarkSubsystem::PollInteractiveInput()
+{
+	UWorld* World = ActiveWorld.Get();
+	APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+	if (!PC)
+	{
+		return;
+	}
+
+	if (PC->WasInputKeyJustPressed(EKeys::Escape))
+	{
+		FPlatformMisc::RequestExit(false);
+		return;
+	}
+
+	if (PC->WasInputKeyJustPressed(EKeys::One))        SetCameraInteractive(EFormulaCameraMode::TCam);
+	else if (PC->WasInputKeyJustPressed(EKeys::Two))   SetCameraInteractive(EFormulaCameraMode::Cockpit);
+	else if (PC->WasInputKeyJustPressed(EKeys::Three)) SetCameraInteractive(EFormulaCameraMode::Chase);
+	else if (PC->WasInputKeyJustPressed(EKeys::Four))  SetCameraInteractive(EFormulaCameraMode::Trackside);
+	else if (PC->WasInputKeyJustPressed(EKeys::Five))  SetCameraInteractive(EFormulaCameraMode::Showcase);
+	else if (PC->WasInputKeyJustPressed(EKeys::C))     CycleCameraInteractive();
+
+	if (PC->WasInputKeyJustPressed(EKeys::F1))         SetWeatherInteractive(EFormulaWeatherPreset::SunnyNoon);
+	else if (PC->WasInputKeyJustPressed(EKeys::F2))    SetWeatherInteractive(EFormulaWeatherPreset::SunsetDusk);
+	else if (PC->WasInputKeyJustPressed(EKeys::F3))    SetWeatherInteractive(EFormulaWeatherPreset::OvercastWet);
+	else if (PC->WasInputKeyJustPressed(EKeys::F4))    SetWeatherInteractive(EFormulaWeatherPreset::NightRace);
+	else if (PC->WasInputKeyJustPressed(EKeys::V))     CycleWeatherInteractive();
+
+	if (PC->WasInputKeyJustPressed(EKeys::F5))         SetQualityInteractive(EFormulaQualityTier::Performance);
+	else if (PC->WasInputKeyJustPressed(EKeys::F6))    SetQualityInteractive(EFormulaQualityTier::Balanced);
+	else if (PC->WasInputKeyJustPressed(EKeys::F7))    SetQualityInteractive(EFormulaQualityTier::Quality);
+	else if (PC->WasInputKeyJustPressed(EKeys::F8))    SetQualityInteractive(EFormulaQualityTier::Ultra);
+
+	if (PC->WasInputKeyJustPressed(EKeys::N))          CycleCarCountInteractive();
+	if (PC->WasInputKeyJustPressed(EKeys::M))          ToggleManualDriveInteractive();
+	if (PC->WasInputKeyJustPressed(EKeys::H))          bInteractiveHudVisible = !bInteractiveHudVisible;
+
+	if (bInteractiveManualDrive && RaceManager)
+	{
+		const float Throttle = (PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up)) ? 1.0f : 0.0f;
+		const float Brake = (PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down)) ? 1.0f : 0.0f;
+		float Steer = 0.0f;
+		if (PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left))  Steer -= 1.0f;
+		if (PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right)) Steer += 1.0f;
+		RaceManager->SetManualInputs(Throttle, Brake, Steer);
+	}
+}
+
+void UFormulaBenchmarkSubsystem::GetInteractiveHudLines(TArray<FString>& OutLines) const
+{
+	OutLines.Reset();
+	const float SpeedKmh = RaceManager ? RaceManager->GetHeroSpeedKmh() : 0.0f;
+	const float DistM = RaceManager ? RaceManager->GetHeroTrackDistM() : 0.0f;
+	const int32 ActiveCars = RaceManager ? RaceManager->GetActiveCarCount() : Config.CarCount;
+
+	OutLines.Add(TEXT("Project Slipstream — Unreal Engine 5.6 Sample (Apex Sovereign Circuit)"));
+	OutLines.Add(FString::Printf(TEXT("Speed: %5.1f km/h  |  Dist: %6.1f m  |  Cars: %d  |  Drive: %s"),
+		SpeedKmh, DistM, ActiveCars, bInteractiveManualDrive ? TEXT("MANUAL (WASD)") : TEXT("AUTO REPLAY")));
+	OutLines.Add(FString::Printf(TEXT("Camera: %s  |  Weather: %s  |  Quality: %s"),
+		*FFormulaEnumUtils::CameraToString(Config.Camera),
+		*FFormulaEnumUtils::WeatherToString(Config.Weather),
+		*FFormulaEnumUtils::QualityToString(Config.Quality)));
+	OutLines.Add(TEXT("[1-5/C] Cam  [F1-F4/V] Weather  [F5-F8] Quality  [N] Cars  [M] Drive  [H] HUD  [Esc] Quit"));
 }

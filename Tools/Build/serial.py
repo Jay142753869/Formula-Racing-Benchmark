@@ -15,17 +15,19 @@ target=sys.argv[2] if len(sys.argv)>2 else 'URP'
 kind=phase+target if phase in ('setup','build','shot') else phase
 log=work/(kind+'.log')
 env=os.environ.copy()
-env.update(DOTNET_PROCESSOR_COUNT='2',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',UNITY_SHADER_COMPILER_LIMIT='1',NUMBER_OF_PROCESSORS='2',OMP_NUM_THREADS='1')
+ue_shader_phase=phase in ('ueinit','uepack')
+env.update(DOTNET_PROCESSOR_COUNT='2',DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',UNITY_SHADER_COMPILER_LIMIT='1',NUMBER_OF_PROCESSORS='3' if ue_shader_phase else '2',OMP_NUM_THREADS='1')
 dotnet=ue/'Binaries/ThirdParty/DotNet/8.0.300/win-x64/dotnet.exe'
 ubt=ue/'Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll'
 common=['-MaxParallelActions=1','-NoUBA','-NoHotReload','-NoXGE','-NoSNDBS','-NoFASTBuild']
-unrealargs=['-unattended','-nop4','-nosplash','-nosound','-stdout','-FullStdOutLogOutput','-NoAssetRegistryCacheWrite','-corelimit=2','-NoLiveCoding']
+unrealargs=['-unattended','-nop4','-nosplash','-nosound','-stdout','-FullStdOutLogOutput','-NoAssetRegistryCacheWrite','-corelimit=3','-NoLiveCoding']
 if phase in ('ueeditor','uegame'):
- cmd=[dotnet,ubt,'FormulaBenchmarkEditor' if phase=='ueeditor' else 'FormulaBenchmark','Win64','Development' if phase=='ueeditor' else 'Shipping','-Project='+str(up),*common]
+ extra=['-NoDebugInfo','-NoLinkerDebugInfo'] if phase=='uegame' else []
+ cmd=[dotnet,ubt,'FormulaBenchmarkEditor' if phase=='ueeditor' else 'FormulaBenchmark','Win64','Development' if phase=='ueeditor' else 'Shipping','-Project='+str(up),*common,*extra]
 elif phase=='ueinit':
- cmd=[ue/'Binaries/Win64/UnrealEditor-Cmd.exe',up,'-run=pythonscript','-script='+str(up.parent/'Content/Python/setup_ue5_project.py'),'-AllowCommandletRendering',*unrealargs,*sys.argv[2:]]
+ cmd=[ue/'Binaries/Win64/UnrealEditor-Cmd.exe',up,'-run=pythonscript','-script='+str(up.parent/'Content/Python/setup_ue5_project.py'),'-NullRHI',*unrealargs,*sys.argv[2:]]
 elif phase=='uepack':
- cmd=[ue/'Build/BatchFiles/RunUAT.bat','BuildCookRun',f'-project={up}','-NoP4','-platform=Win64','-clientconfig=Shipping','-cook','-map=FormulaCircuit','-skipbuildeditor','-stage','-pak','-archive',f'-archivedirectory={root}/Builds/UE5','-utf8output','-unattended','-additionalcookeroptions=-corelimit=2','-NoCompile','-noP4',*sys.argv[2:]]
+ cmd=[ue/'Build/BatchFiles/RunUAT.bat','BuildCookRun',f'-project={up}','-NoP4','-platform=Win64','-clientconfig=Shipping','-cook','-map=FormulaCircuit','-skipbuildeditor','-stage','-pak','-archive',f'-archivedirectory={root}/Builds/UE5','-utf8output','-unattended','-additionalcookeroptions=-corelimit=3','-NoCompile','-noP4',*sys.argv[2:]]
 elif phase in ('setup','build'):
  method='SetupProject' if phase=='setup' else 'BuildWindowsRelease'
  cmd=[unity,'-batchmode','-quit','-projectPath',root/('Unity-'+target),'-executeMethod',f'FormulaBenchmark.{target}.Editor.ProjectBootstrap.{method}','-buildOutputDir',root/('Builds/Unity-'+target),'-job-worker-count','2','-force-d3d11','-logFile',log,*sys.argv[3:]]
@@ -51,8 +53,10 @@ with (work/(kind+'.memory')).open('w') as m:
  while p.poll() is None:
   free,commit=memory()
   print(time.strftime('%H:%M:%S'),round(free),round(commit),file=m,flush=True)
-  low=low+1 if free<1050 or commit<2048 else 0
-  if low>=5 or free<550 or commit<900:
+  soft_free=280 if phase in ('uegame','uepack') else 700
+  hard_free=160 if phase in ('uegame','uepack') else 450
+  low=low+1 if free<soft_free or commit<2048 else 0
+  if low>=8 or free<hard_free or commit<1024:
    print('low memory guard',free,commit,flush=True)
    try:
     proc=psutil.Process(p.pid)

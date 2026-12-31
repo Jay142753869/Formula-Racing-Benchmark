@@ -39,6 +39,7 @@ Unity-HDRP/Assets/ImportedSharedAssets.meta
 
 # Unreal Engine generated folders
 Unreal-Engine/Binaries/
+Unreal-Engine/Build/
 Unreal-Engine/DerivedDataCache/
 Unreal-Engine/Intermediate/
 Unreal-Engine/Saved/
@@ -46,6 +47,10 @@ Unreal-Engine/*.sln
 Unreal-Engine/.vs/
 Unreal-Engine/.idea/
 Unreal-Engine/Content/Imported/
+Unreal-Engine/Content/Cars/
+Unreal-Engine/Content/Environment/
+Unreal-Engine/Content/Textures/
+Unreal-Engine/Content/Tracks/
 
 # Packaged builds & heavy raw captures
 Builds/*/

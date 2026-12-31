@@ -50,6 +50,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "FormulaBenchmark")
 	void CycleWeatherInteractive();
 
+	void SetCameraInteractive(EFormulaCameraMode NewMode);
+	void SetWeatherInteractive(EFormulaWeatherPreset NewPreset);
+	void SetQualityInteractive(EFormulaQualityTier NewTier);
+	void CycleCarCountInteractive();
+	void ToggleManualDriveInteractive();
+
+	bool IsInteractiveHudVisible() const { return Phase == EBenchmarkPhase::InteractiveFreeRun && bInteractiveHudVisible; }
+	void GetInteractiveHudLines(TArray<FString>& OutLines) const;
+
 protected:
 	enum class EBenchmarkPhase : uint8
 	{
@@ -72,6 +81,7 @@ protected:
 	void BuildDefaultScreenshotPlan();
 
 	void ExecuteSyntheticCpuSimLoad();
+	void PollInteractiveInput();
 	void RecordFrameTelemetry(float DeltaTime);
 	void AdvanceScreenshotPipeline();
 	bool FinalizeAndWriteOutputs();
@@ -105,6 +115,9 @@ protected:
 	EBenchmarkPhase Phase = EBenchmarkPhase::WaitingForWorld;
 	bool bWorldReady = false;
 	bool bShouldAutoExit = false;
+	bool bInteractiveHudVisible = true;
+	bool bInteractiveManualDrive = false;
+	bool bForceWindowedMode = false;
 
 	double SubsystemInitWallTimeS = 0.0;
 	double SceneLoadTimeS = 0.0;

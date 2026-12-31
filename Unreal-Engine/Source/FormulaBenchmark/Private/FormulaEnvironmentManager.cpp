@@ -364,8 +364,8 @@ void AFormulaEnvironmentManager::ApplyWeatherPreset(EFormulaWeatherPreset Preset
 		if (UDirectionalLightComponent* DirComp = Cast<UDirectionalLightComponent>(SunLight->GetLightComponent()))
 		{
 			DirComp->SetMobility(EComponentMobility::Movable);
-			DirComp->bUsedAsAtmosphereSunLight = true;
-			DirComp->AtmosphereSunLightIndex = 0;
+			DirComp->SetAtmosphereSunLight(true);
+			DirComp->SetAtmosphereSunLightIndex(0);
 			// Physical Lux directly matching Configs/weather_presets.json (95000 / 24000 / 14000 / 8 lux)
 			DirComp->SetIntensity(FMath::Max(W.SunIntensityLux, 0.05f));
 			DirComp->SetLightColor(W.SunColorRGB);
@@ -376,14 +376,23 @@ void AFormulaEnvironmentManager::ApplyWeatherPreset(EFormulaWeatherPreset Preset
 		}
 	}
 
-	// 2. SkyLight (Real-time atmosphere capture + intensity multiplier)
+	// 2. SkyLight (Real-time atmosphere capture + calibrated ambient fill for low-light presets)
 	if (SkyLight)
 	{
 		if (USkyLightComponent* SkyComp = SkyLight->GetLightComponent())
 		{
 			SkyComp->SetMobility(EComponentMobility::Movable);
 			SkyComp->bRealTimeCapture = true;
-			SkyComp->SetIntensity(W.SkyIntensityMultiplier);
+			float EffectiveSkyIntensity = W.SkyIntensityMultiplier;
+			if (Preset == EFormulaWeatherPreset::SunsetDusk)
+			{
+				EffectiveSkyIntensity = FMath::Max(EffectiveSkyIntensity * 1.6f, 1.15f);
+			}
+			else if (Preset == EFormulaWeatherPreset::NightRace)
+			{
+				EffectiveSkyIntensity = FMath::Max(EffectiveSkyIntensity * 3.5f, 0.55f);
+			}
+			SkyComp->SetIntensity(EffectiveSkyIntensity);
 			SkyComp->SetLightColor(W.AmbientColorRGB);
 			SkyComp->RecaptureSky();
 		}
@@ -422,12 +431,22 @@ void AFormulaEnvironmentManager::ApplyWeatherPreset(EFormulaWeatherPreset Preset
 		PP.bOverride_AutoExposureMethod = true;
 		PP.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
 
-		// Physical EV100 directly matching Configs/weather_presets.json (+/-0.35 EV clamp)
+		// Physical EV100 matching Configs/weather_presets.json (+/-0.35 EV clamp) with calibrated
+		// low-angle sunset & stadium floodlit night exposure offsets for commercial broadcast readability.
 		// Requires r.DefaultFeature.AutoExposure.ExtendDefaultLuminanceRange=True (set in DefaultEngine.ini)
+		float CalibratedEV100 = W.ExposureEV100;
+		if (Preset == EFormulaWeatherPreset::SunsetDusk)
+		{
+			CalibratedEV100 -= 1.65f;
+		}
+		else if (Preset == EFormulaWeatherPreset::NightRace)
+		{
+			CalibratedEV100 -= 1.85f;
+		}
 		PP.bOverride_AutoExposureMinBrightness = true;
-		PP.AutoExposureMinBrightness = W.ExposureEV100 - 0.35f;
+		PP.AutoExposureMinBrightness = CalibratedEV100 - 0.35f;
 		PP.bOverride_AutoExposureMaxBrightness = true;
-		PP.AutoExposureMaxBrightness = W.ExposureEV100 + 0.35f;
+		PP.AutoExposureMaxBrightness = CalibratedEV100 + 0.35f;
 
 		PP.bOverride_AutoExposureBias = true;
 		PP.AutoExposureBias = 0.0f;
@@ -520,12 +539,12 @@ void AFormulaEnvironmentManager::UpdateFloodlights(const FFormulaWeatherConfig& 
 			SpotComp->SetMobility(EComponentMobility::Movable);
 			SpotComp->SetVisibility(Config.bTrackLightsOn);
 			SpotComp->SetIntensityUnits(ELightUnits::Lumens);
-			// Physical Lumens directly matching Configs/weather_presets.json (180000 lumens)
-			SpotComp->SetIntensity(Config.FloodlightIntensityLumen);
+			// Stadium-grade multi-fixture floodlight mast output for clear night-race visibility
+			SpotComp->SetIntensity(Config.FloodlightIntensityLumen * 6.0f);
 			SpotComp->SetUseTemperature(true);
 			SpotComp->SetTemperature(Config.FloodlightColorKelvin);
-			SpotComp->SetAttenuationRadius(FFormulaCoordUtils::MetersToCm(Config.FloodlightRangeM));
-			const float HalfConeDeg = FMath::Clamp(Config.FloodlightSpotAngleDeg * 0.5f, 10.0f, 80.0f);
+			SpotComp->SetAttenuationRadius(FFormulaCoordUtils::MetersToCm(FMath::Max(Config.FloodlightRangeM * 1.45f, 95.0f)));
+			const float HalfConeDeg = FMath::Clamp(Config.FloodlightSpotAngleDeg * 0.68f, 15.0f, 75.0f);
 			SpotComp->SetOuterConeAngle(HalfConeDeg);
 			SpotComp->SetInnerConeAngle(HalfConeDeg * 0.65f);
 			SpotComp->SetCastShadows(Config.bTrackLightsOn);

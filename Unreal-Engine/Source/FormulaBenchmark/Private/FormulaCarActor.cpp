@@ -17,8 +17,10 @@ namespace
 	constexpr float RearAxleX_Cm = -170.0f;    // -1.70 m
 	constexpr float HalfTrackY_Cm = 78.0f;     // 1.56 m / 2
 	constexpr float WheelCenterZ_Cm = 36.0f;   // 0.36 m radius
-	constexpr float SteeringWheelX_Cm = 38.0f;
-	constexpr float SteeringWheelZ_Cm = 53.0f;
+	// Canonical steering wheel mount [0.0, 0.50, 0.54] -> UE (+54, 0, +50) cm, tilted -14 deg toward driver
+	constexpr float SteeringWheelX_Cm = 54.0f;
+	constexpr float SteeringWheelZ_Cm = 50.0f;
+	constexpr float SteeringWheelPitchDeg = -14.0f;
 }
 
 AFormulaCarActor::AFormulaCarActor()
@@ -39,6 +41,7 @@ AFormulaCarActor::AFormulaCarActor()
 	SteeringWheelMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SteeringWheelMesh"));
 	SteeringWheelMesh->SetupAttachment(ChassisPivot);
 	SteeringWheelMesh->SetRelativeLocation(FVector(SteeringWheelX_Cm, 0.0f, SteeringWheelZ_Cm));
+	SteeringWheelMesh->SetRelativeRotation(FRotator(SteeringWheelPitchDeg, 0.0f, 0.0f));
 	SteeringWheelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SteeringWheelMesh->SetCastShadow(false);
 
@@ -51,28 +54,30 @@ AFormulaCarActor::AFormulaCarActor()
 	FrontRightSteerHub->SetupAttachment(CarRoot);
 	FrontRightSteerHub->SetRelativeLocation(FVector(FrontAxleX_Cm, HalfTrackY_Cm, WheelCenterZ_Cm));
 
-	// Four independent wheel static mesh components
+	// Four independent wheel static mesh components.
+	// Source wheel outer face (rim spokes & center-lock nut) is on +Y (Right) after glTF->UE Yaw=-90 import,
+	// so LEFT wheels mirror 180 deg around Z to face outward (-Y) while RIGHT wheels keep 0 deg (+Y).
 	WheelFrontLeft = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WheelFrontLeft"));
 	WheelFrontLeft->SetupAttachment(FrontLeftSteerHub);
+	WheelFrontLeft->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 	WheelFrontLeft->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WheelFrontLeft->SetCastShadow(true);
 
 	WheelFrontRight = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WheelFrontRight"));
 	WheelFrontRight->SetupAttachment(FrontRightSteerHub);
-	WheelFrontRight->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f)); // Mirror outward face on right side
 	WheelFrontRight->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WheelFrontRight->SetCastShadow(true);
 
 	WheelRearLeft = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WheelRearLeft"));
 	WheelRearLeft->SetupAttachment(CarRoot);
 	WheelRearLeft->SetRelativeLocation(FVector(RearAxleX_Cm, -HalfTrackY_Cm, WheelCenterZ_Cm));
+	WheelRearLeft->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 	WheelRearLeft->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WheelRearLeft->SetCastShadow(true);
 
 	WheelRearRight = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WheelRearRight"));
 	WheelRearRight->SetupAttachment(CarRoot);
 	WheelRearRight->SetRelativeLocation(FVector(RearAxleX_Cm, HalfTrackY_Cm, WheelCenterZ_Cm));
-	WheelRearRight->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 	WheelRearRight->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WheelRearRight->SetCastShadow(true);
 
@@ -154,7 +159,7 @@ void AFormulaCarActor::CreateDynamicMaterialInstances()
 			const FString SlotStr = SlotNames.IsValidIndex(Idx) ? SlotNames[Idx].ToString() : FString();
 			if (bIsBody)
 			{
-				if (SlotStr.Contains(TEXT("CarPaint_Gloss"), ESearchCase::IgnoreCase) || Idx == 0)
+				if (SlotStr.Contains(TEXT("CarPaint_Gloss"), ESearchCase::IgnoreCase))
 				{
 					GlossPaintMIDs.Add(MID);
 				}
@@ -303,16 +308,21 @@ void AFormulaCarActor::UpdateCarKinematics(
 	const float DeltaSpinDeg = FMath::RadiansToDegrees(AngularVelRadPerS * FMath::Max(DeltaTime, 0.0f));
 	WheelSpinAngleDeg = FMath::Fmod(WheelSpinAngleDeg + DeltaSpinDeg, 360.0f);
 
-	if (WheelFrontLeft)  WheelFrontLeft->SetRelativeRotation(FRotator(-WheelSpinAngleDeg, 0.0f, 0.0f));
-	if (WheelFrontRight) WheelFrontRight->SetRelativeRotation(FRotator(WheelSpinAngleDeg, 180.0f, 0.0f));
-	if (WheelRearLeft)   WheelRearLeft->SetRelativeRotation(FRotator(-WheelSpinAngleDeg, 0.0f, 0.0f));
-	if (WheelRearRight)  WheelRearRight->SetRelativeRotation(FRotator(WheelSpinAngleDeg, 180.0f, 0.0f));
+	if (WheelFrontLeft)  WheelFrontLeft->SetRelativeRotation(FRotator(WheelSpinAngleDeg, 180.0f, 0.0f));
+	if (WheelFrontRight) WheelFrontRight->SetRelativeRotation(FRotator(-WheelSpinAngleDeg, 0.0f, 0.0f));
+	if (WheelRearLeft)   WheelRearLeft->SetRelativeRotation(FRotator(WheelSpinAngleDeg, 180.0f, 0.0f));
+	if (WheelRearRight)  WheelRearRight->SetRelativeRotation(FRotator(-WheelSpinAngleDeg, 0.0f, 0.0f));
 
 	// 3. Steer front wheel hubs and cockpit steering wheel
 	const float ClampedSteerDeg = CurrentSpeedMps > 0.0f ? FMath::Clamp(TrackSample.SteerAngleDeg, -22.0f, 22.0f) : 0.0f;
 	if (FrontLeftSteerHub)  FrontLeftSteerHub->SetRelativeRotation(FRotator(0.0f, ClampedSteerDeg, 0.0f));
 	if (FrontRightSteerHub) FrontRightSteerHub->SetRelativeRotation(FRotator(0.0f, ClampedSteerDeg, 0.0f));
-	if (SteeringWheelMesh)  SteeringWheelMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, ClampedSteerDeg * 6.5f));
+	if (SteeringWheelMesh)
+	{
+		const FQuat BaseTilt = FRotator(SteeringWheelPitchDeg, 0.0f, 0.0f).Quaternion();
+		const FQuat SteerRoll = FRotator(0.0f, 0.0f, ClampedSteerDeg * 6.5f).Quaternion();
+		SteeringWheelMesh->SetRelativeRotation((BaseTilt * SteerRoll).Rotator());
+	}
 
 	// 4. Subtle deterministic suspension heave, squat/dive pitch, and cornering roll on ChassisPivot
 	// UE positive pitch lifts the nose. Roll is about local +X (forward).
